@@ -118,7 +118,7 @@ export function BusManagement() {
                 routeName: `Route 0${buses.length + 1} (Custom Transit)`,
                 vehicleNumber: 'MH-14/XX-0000',
                 driverName: 'New Driver',
-                driverPhone: '+91 98000 00000',
+                driverPhone: '+91 98000 00000 (Sample)',
                 attendantName: 'New Attendant',
                 capacity: 50,
                 status: 'Parked',
@@ -227,7 +227,7 @@ export function BusManagement() {
           <Card>
             <CardHeader
               title={`${activeBus.routeNumber} – Ordered Route Stops & Scheduled Timings`}
-              subtitle={`Vehicle: ${activeBus.vehicleNumber} • Driver: ${activeBus.driverName} • Attendant: ${activeBus.attendantName}`}
+              subtitle={`Vehicle: ${activeBus.vehicleNumber} (Sample) • Driver: ${activeBus.driverName} (Sample) • Attendant: ${activeBus.attendantName} (Sample)`}
               action={
                 <div className="flex items-center gap-2">
                   <Button
@@ -320,14 +320,14 @@ export function BusManagement() {
           {/* Driver & Bus Specs Card */}
           <Card className="p-5 space-y-4">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Vehicle & Crew Details
+              Vehicle & Crew Details (Sample Data)
             </h4>
 
             <div className="space-y-3 text-xs">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                 <span className="text-slate-500">Registration:</span>
                 <span className="font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">
-                  {activeBus.vehicleNumber}
+                  {activeBus.vehicleNumber} (Sample)
                 </span>
               </div>
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
@@ -340,7 +340,7 @@ export function BusManagement() {
               </div>
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                 <span className="text-slate-500">Driver Phone:</span>
-                <span className="font-mono font-semibold text-blue-600">{activeBus.driverPhone}</span>
+                <span className="font-mono font-semibold text-blue-600">{activeBus.driverPhone} (Sample)</span>
               </div>
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                 <span className="text-slate-500">Bus Attendant:</span>
@@ -357,7 +357,7 @@ export function BusManagement() {
           <Card className="p-5">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                Assigned Students ({assignedStudents.length})
+                Assigned Students ({assignedStudents.length} Sample Enrolled)
               </h4>
               <Badge variant="navy" size="sm">
                 Capacity: {assignedStudents.length}/{activeBus.capacity}

@@ -107,21 +107,21 @@ export function BoardingRecords() {
         <div>
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
-              MIT-VPU Biometric Audit
+              MIT-VPU Biometric Simulation Audit
             </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-1">
             Boarding & Departure Records Management
           </h2>
           <p className="text-xs sm:text-sm text-slate-500">
-            Real-time biometric boarding stamps, student drop-off verification, and duplicate-trip prevention.
+            Simulated biometric boarding stamps, student drop-off verification, and duplicate-trip prevention (Prototype Mode).
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
             <Radio className="w-3.5 h-3.5 animate-pulse text-emerald-600" />
-            Duplicate Prevention Active
+            Duplicate Prevention (Demo State)
           </span>
         </div>
       </div>
@@ -130,7 +130,7 @@ export function BoardingRecords() {
       <Card className="border-blue-200 bg-gradient-to-r from-blue-50/50 via-white to-slate-50">
         <CardHeader
           title="Terminal Event Simulator: Record Boarding / Departure"
-          subtitle="Simulate student biometric verification at bus entry door or campus drop-off terminal"
+          subtitle="Simulate student biometric verification at bus entry door or campus drop-off terminal (Demonstration Only)"
         />
         <CardContent>
           {/* Feedback message banner */}
@@ -301,7 +301,7 @@ export function BoardingRecords() {
       <Card className="overflow-hidden">
         <CardHeader
           title="Boarding & Departure Event Stream"
-          subtitle={`Displaying ${filteredRecords.length} recorded events for active session`}
+          subtitle={`Displaying ${filteredRecords.length} sample events for active demo session`}
         />
 
         <div className="overflow-x-auto">
@@ -365,7 +365,7 @@ export function BoardingRecords() {
                         <span>{r.method}</span>
                       </div>
                       {r.confidence && (
-                        <div className="text-[10px] font-mono text-slate-400">Confidence: {r.confidence}</div>
+                        <div className="text-[10px] font-mono text-slate-400">Confidence: {r.confidence} (Sample)</div>
                       )}
                     </td>
                     <td className="py-3 px-4 sm:px-6 text-right">

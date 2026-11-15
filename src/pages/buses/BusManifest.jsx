@@ -61,7 +61,7 @@ export function BusManifest() {
             Bus-Wise Student Manifest & Passenger Check Sheet
           </h2>
           <p className="text-xs sm:text-sm text-slate-500">
-            Official passenger roll for drivers and transit coordinators with morning boarding and campus departure stamps.
+            Passenger roll for drivers and transit coordinators with simulated morning boarding and campus departure stamps (Demo Mode).
           </p>
         </div>
 
@@ -75,7 +75,7 @@ export function BusManifest() {
       {/* Printable University Header */}
       <div className="hidden print:block p-4 border-b-2 border-slate-900 text-center space-y-1">
         <h1 className="text-xl font-black uppercase text-slate-900">MIT Vishwaprayag University, Solapur</h1>
-        <h2 className="text-sm font-bold text-slate-700">Official Daily Bus Passenger Manifest & Attendance Roll</h2>
+        <h2 className="text-sm font-bold text-slate-700">Daily Bus Passenger Manifest & Attendance Roll (Prototype Simulation)</h2>
         <p className="text-xs text-slate-500">Generated on {new Date().toLocaleDateString()} | Active Academic Transport</p>
       </div>
 
@@ -109,13 +109,13 @@ export function BusManifest() {
 
         <div>
           <span className="text-slate-400 block text-[10px] uppercase font-bold">Vehicle Reg #</span>
-          <span className="font-mono font-bold text-slate-900 text-sm">{selectedBus.vehicleNumber}</span>
+          <span className="font-mono font-bold text-slate-900 text-sm">{selectedBus.vehicleNumber} (Sample)</span>
         </div>
 
         <div>
           <span className="text-slate-400 block text-[10px] uppercase font-bold">Primary Driver</span>
           <span className="font-semibold text-slate-900">{selectedBus.driverName}</span>
-          <span className="text-[11px] text-blue-600 font-mono block">{selectedBus.driverPhone}</span>
+          <span className="text-[11px] text-blue-600 font-mono block">{selectedBus.driverPhone} (Sample)</span>
         </div>
 
         <div>
@@ -126,7 +126,7 @@ export function BusManifest() {
         <div>
           <span className="text-slate-400 block text-[10px] uppercase font-bold">Total Capacity</span>
           <span className="font-semibold text-slate-900">{selectedBus.capacity} Seats</span>
-          <span className="text-[11px] text-slate-500 block">{busStudents.length} Assigned</span>
+          <span className="text-[11px] text-slate-500 block">{busStudents.length} Assigned (Sample)</span>
         </div>
 
         <div>

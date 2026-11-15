@@ -12,7 +12,8 @@ import {
   Radio,
   FileSpreadsheet,
   GraduationCap,
-  Calendar
+  Calendar,
+  Info
 } from 'lucide-react';
 import { StatCard } from '../../components/common/StatCard';
 import { Card, CardHeader, CardContent } from '../../components/common/Card';
@@ -32,19 +33,19 @@ export function AdminDashboard() {
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0B132B] via-slate-900 to-blue-950 p-6 sm:p-8 text-white shadow-lg border border-slate-800">
         <div className="relative z-10 max-w-2xl space-y-2">
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-semibold border border-blue-500/30">
-            <Radio className="w-3.5 h-3.5 text-rose-400 animate-pulse" />
-            MIT Vishwaprayag University • Fleet Telemetry & Biometrics
+            <span className="w-2 h-2 rounded-full bg-blue-400"></span>
+            MIT Vishwaprayag University • Frontend Prototype (Demo Mode)
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Central University Transport Operations
+            University Transport Operations Console
           </h2>
           <p className="text-sm sm:text-base text-slate-300">
-            Real-time biometric student boarding verification, OpenStreetMap live bus tracking, and passenger manifest management across Solapur transit routes.
+            Demonstration prototype for student monitoring, OpenStreetMap simulated bus tracking, and passenger manifest management across Solapur transit corridors.
           </p>
           <div className="pt-2 flex flex-wrap gap-3">
             <NavLink to="/tracking">
               <Button variant="primary" icon={MapPin}>
-                Open Live GPS Map
+                Simulated GPS Map
               </Button>
             </NavLink>
             <NavLink to="/students">
@@ -66,43 +67,37 @@ export function AdminDashboard() {
         </div>
       </div>
 
-      {/* KPI Stats Grid */}
+      {/* KPI Stats Grid - Promotional percentage growth claims removed */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <StatCard
           title="University Students"
           value={students.length}
-          change="+4.2%"
-          trend="up"
-          changeLabel="enrolled in transit"
+          changeLabel="Sample Enrolment Metric"
           icon={GraduationCap}
           iconColor="text-blue-600"
           iconBg="bg-blue-50"
         />
         <StatCard
-          title="Active University Buses"
+          title="University Buses"
           value={`${activeBusesCount} / ${buses.length}`}
-          badge={<Badge variant="success">All Operating</Badge>}
-          changeLabel="4 Solapur routes live"
+          badge={<Badge variant="navy">Demo Fleet</Badge>}
+          changeLabel="4 Solapur Sample Routes"
           icon={Bus}
           iconColor="text-emerald-600"
           iconBg="bg-emerald-50"
         />
         <StatCard
-          title="Face ID AI Precision"
-          value={MOCK_STATS.faceRecognitionAccuracy}
-          change="99.2%"
-          trend="up"
-          changeLabel="2.4% fingerprint fallback"
+          title="Face ID AI Accuracy"
+          value="99.2%"
+          changeLabel="Offline Prototype Benchmark"
           icon={ScanFace}
           iconColor="text-indigo-600"
           iconBg="bg-indigo-50"
         />
         <StatCard
-          title="Fleet On-Time Index"
-          value={MOCK_STATS.onTimePerformance}
-          change="+1.1%"
-          trend="up"
-          changeLabel="vs campus arrival target"
+          title="Schedule Adherence"
+          value="98.1%"
+          changeLabel="Sample Timetable Metric"
           icon={Clock}
           iconColor="text-amber-600"
           iconBg="bg-amber-50"
@@ -116,7 +111,7 @@ export function AdminDashboard() {
           <Card>
             <CardHeader
               title="Recent Student Boarding & Departure Events"
-              subtitle="Real-time biometric event feed from on-bus edge cameras and fingerprint scanners"
+              subtitle="Demonstration event feed using sample records"
               action={
                 <NavLink to="/boarding-records">
                   <Button variant="ghost" size="sm" icon={ArrowRight} iconPosition="right">
@@ -150,7 +145,7 @@ export function AdminDashboard() {
                       <td className="py-3 px-4 text-slate-700">{log.stopName}</td>
                       <td className="py-3 px-4">
                         <span className="inline-flex items-center gap-1.5 font-medium">
-                          {log.method.includes('Face') ? (
+                          {log.method.includes('Face') || log.method.includes('Prototype') ? (
                             <ScanFace className="w-3.5 h-3.5 text-blue-600" />
                           ) : (
                             <Fingerprint className="w-3.5 h-3.5 text-amber-600" />
@@ -160,7 +155,7 @@ export function AdminDashboard() {
                       </td>
                       <td className="py-3 px-4 sm:px-6 text-right">
                         <span className="font-mono text-slate-900 font-semibold">{log.timestamp}</span>
-                        <span className="text-[10px] text-slate-400 block">{log.eventType}</span>
+                        <span className="text-[10px] text-slate-400 block">{log.eventType} (Demo)</span>
                       </td>
                     </tr>
                   ))}
@@ -174,8 +169,8 @@ export function AdminDashboard() {
         <div className="space-y-6">
           <Card>
             <CardHeader
-              title="University Fleet Status"
-              subtitle="4 Solapur routes in transit"
+              title="University Fleet (Demo Mode)"
+              subtitle="4 Solapur sample routes"
               action={
                 <NavLink to="/tracking">
                   <Button variant="ghost" size="sm">
@@ -203,7 +198,7 @@ export function AdminDashboard() {
                       </div>
                     </div>
                     <Badge variant={bus.status === 'In Transit' ? 'primary' : 'default'} size="sm">
-                      {bus.status}
+                      {bus.status} (Demo)
                     </Badge>
                   </div>
 
@@ -222,13 +217,13 @@ export function AdminDashboard() {
             </CardContent>
           </Card>
 
-          {/* Quick Notice */}
+          {/* Prototype Transparency Notice */}
           <Card className="p-4 bg-gradient-to-br from-blue-50/70 to-slate-50 border-blue-100">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-blue-900 mb-2">
-              Timetable Validity Note
+            <h4 className="text-xs font-bold uppercase tracking-wider text-blue-900 mb-2 flex items-center gap-1.5">
+              <Info className="w-4 h-4 text-blue-600" /> Prototype Context Note
             </h4>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Timings apply from <strong className="text-slate-800">24 August 2026 to 12 September 2026</strong>. Route stop schedules are stored as supplied university baseline schedules.
+              This application is an offline frontend demonstration prototype for MIT Vishwaprayag University. GPS positions, camera detection feeds, student logs, and driver information are simulated demo data.
             </p>
           </Card>
         </div>

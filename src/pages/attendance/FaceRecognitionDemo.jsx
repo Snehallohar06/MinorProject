@@ -100,19 +100,19 @@ export function FaceRecognitionDemo() {
         <div>
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
-              Biometric Edge Terminal Simulator
+              Biometric Terminal Simulator (Demo Mode)
             </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-1">
             Vision-Based Student Face Recognition Terminal
           </h2>
           <p className="text-xs sm:text-sm text-slate-500">
-            Simulated edge camera terminal mounted at university bus doorway for instant boarding verification.
+            Simulated edge camera terminal mounted at university bus doorway for prototype evaluation.
           </p>
         </div>
 
         <Badge variant="navy">
-          MIT-VPU Edge Camera CAM-01
+          Prototype Camera CAM-01 (Simulated)
         </Badge>
       </div>
 
@@ -166,7 +166,7 @@ export function FaceRecognitionDemo() {
 
                 <div className="flex justify-between items-center text-[10px] sm:text-xs font-mono bg-black/70 px-2.5 py-1 rounded-lg backdrop-blur self-end">
                   <span className={scanResult.status === 'unknown' ? 'text-rose-400' : 'text-emerald-400'}>
-                    CONFIDENCE: {scanResult.confidence}
+                    DEMO CONFIDENCE: {scanResult.confidence}
                   </span>
                 </div>
               </div>
@@ -183,7 +183,7 @@ export function FaceRecognitionDemo() {
                   DOORWAY CAM • BUS 01
                 </span>
                 <span className="font-mono text-slate-300 bg-black/70 px-3 py-1 rounded-xl border border-slate-700">
-                  1080p • 30 FPS • AI READY
+                  Simulated Camera Feed • Demonstration Mode
                 </span>
               </div>
             </div>
@@ -292,7 +292,7 @@ export function FaceRecognitionDemo() {
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-blue-600" /> Inference Engine Result
+                <ShieldCheck className="w-4 h-4 text-blue-600" /> Prototype Inference Result (Simulated)
               </span>
               <Badge
                 variant={
@@ -350,7 +350,7 @@ export function FaceRecognitionDemo() {
       <Card>
         <CardHeader
           title="Recent Biometric Boarding Transactions"
-          subtitle="Real-time event log generated from doorway biometric scans"
+          subtitle="Simulated event log generated from doorway biometric scans (Demo Records)"
         />
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">

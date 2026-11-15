@@ -67,7 +67,7 @@ export function StudentManagement() {
     name: '',
     id: '',
     course: courses[0]?.name || 'B.Tech Computer Science and Engineering (CSE)',
-    department: 'School of Engineering & Technology',
+    department: 'School of Computing',
     specialization: 'Cloud & Distributed Systems',
     academicYear: '1st Year',
     semester: 'Semester 1',
@@ -129,7 +129,7 @@ export function StudentManagement() {
   // Handle Course Change in Add / Edit form (Auto populates department and adjusts duration)
   const handleCourseChange = (selectedCourseName) => {
     const matchedCourse = courses.find(c => c.name === selectedCourseName);
-    const autoDept = matchedCourse?.department || 'School of Engineering & Technology';
+    const autoDept = matchedCourse?.department || 'School of Computing';
     const specs = getSpecializationOptions(selectedCourseName);
 
     setFormData(prev => ({
@@ -191,7 +191,7 @@ export function StudentManagement() {
 
   const handleOpenAdd = () => {
     const defaultCourse = courses[0]?.name || 'B.Tech Computer Science and Engineering (CSE)';
-    const autoDept = courses[0]?.department || 'School of Engineering & Technology';
+    const autoDept = courses[0]?.department || 'School of Computing';
     const specs = getSpecializationOptions(defaultCourse);
 
     setFormData({
@@ -202,9 +202,9 @@ export function StudentManagement() {
       specialization: specs[0] || 'Cloud & Distributed Systems',
       academicYear: '1st Year',
       semester: 'Semester 1',
-      phone: '+91 98' + Math.floor(10000000 + Math.random() * 90000000),
-      parentContact: '+91 94' + Math.floor(10000000 + Math.random() * 90000000),
-      parentName: 'Guardian Contact',
+      phone: '+91 98' + Math.floor(10000000 + Math.random() * 90000000) + ' (Sample)',
+      parentContact: '+91 94' + Math.floor(10000000 + Math.random() * 90000000) + ' (Sample)',
+      parentName: 'Guardian Contact (Sample)',
       assignedBus: buses[0]?.id || 'BUS-01',
       assignedRoute: buses[0]?.routeNumber || 'Route 01',
       pickupStop: buses[0]?.stops[0]?.name || 'Vimantal Gate',
@@ -288,7 +288,7 @@ export function StudentManagement() {
             University Student Directory & Transport Allocation
           </h2>
           <p className="text-xs sm:text-sm text-slate-500">
-            Comprehensive student roll across Computer Applications, Engineering, Management, Design, and Pharmacy programs.
+            Comprehensive student roll across Computing, Management, Design, and Pharmacy programs (Sample Data).
           </p>
         </div>
 
@@ -435,7 +435,7 @@ export function StudentManagement() {
         <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <h3 className="font-bold text-slate-900 text-sm sm:text-base">
-              University Enrolled Students
+              University Enrolled Students (Sample Records)
             </h3>
             <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">
               {filteredStudents.length} of {students.length}
@@ -1105,7 +1105,7 @@ export function StudentManagement() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. B.Tech Electrical Engineering"
+                      placeholder="e.g. Master of Business Administration"
                       value={newCourseName}
                       onChange={(e) => setNewCourseName(e.target.value)}
                       className="w-full px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none"
@@ -1166,7 +1166,7 @@ export function StudentManagement() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold text-slate-600 px-1">
                   <span>Available Programmes ({courses.length})</span>
-                  <span className="text-[11px] text-slate-400">Computer Apps • Engineering • Management • Design • Pharmacy</span>
+                  <span className="text-[11px] text-slate-400">Computing • Management • Design • Pharmacy</span>
                 </div>
 
                 <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl">

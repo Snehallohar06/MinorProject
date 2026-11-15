@@ -9,13 +9,12 @@ import {
 const TransportContext = createContext();
 
 export function TransportProvider({ children }) {
-  // Courses State - Merges any newly introduced catalogue programs with existing saved courses
+  // Courses State - Uses audited course catalogue (versioned to v3)
   const [courses, setCourses] = useState(() => {
-    const saved = localStorage.getItem('visiontrack_courses_v2');
+    const saved = localStorage.getItem('visiontrack_courses_v3');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        // Ensure all required initial courses exist
         const parsedNames = new Set(parsed.map(c => c.name));
         const missing = INITIAL_COURSES.filter(c => !parsedNames.has(c.name));
         return [...parsed, ...missing];
@@ -26,9 +25,9 @@ export function TransportProvider({ children }) {
     return INITIAL_COURSES;
   });
 
-  // Students State - Merges newly introduced demo students representing all disciplines
+  // Students State (versioned to v3)
   const [students, setStudents] = useState(() => {
-    const saved = localStorage.getItem('visiontrack_students_v2');
+    const saved = localStorage.getItem('visiontrack_students_v3');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
@@ -44,31 +43,31 @@ export function TransportProvider({ children }) {
 
   // Buses & Routes State
   const [buses, setBuses] = useState(() => {
-    const saved = localStorage.getItem('visiontrack_buses_v2');
+    const saved = localStorage.getItem('visiontrack_buses_v3');
     return saved ? JSON.parse(saved) : INITIAL_BUSES;
   });
 
   // Boarding & Departure Records State
   const [boardingRecords, setBoardingRecords] = useState(() => {
-    const saved = localStorage.getItem('visiontrack_records_v2');
+    const saved = localStorage.getItem('visiontrack_records_v3');
     return saved ? JSON.parse(saved) : INITIAL_BOARDING_RECORDS;
   });
 
   // Save to LocalStorage with versioned keys
   useEffect(() => {
-    localStorage.setItem('visiontrack_students_v2', JSON.stringify(students));
+    localStorage.setItem('visiontrack_students_v3', JSON.stringify(students));
   }, [students]);
 
   useEffect(() => {
-    localStorage.setItem('visiontrack_courses_v2', JSON.stringify(courses));
+    localStorage.setItem('visiontrack_courses_v3', JSON.stringify(courses));
   }, [courses]);
 
   useEffect(() => {
-    localStorage.setItem('visiontrack_buses_v2', JSON.stringify(buses));
+    localStorage.setItem('visiontrack_buses_v3', JSON.stringify(buses));
   }, [buses]);
 
   useEffect(() => {
-    localStorage.setItem('visiontrack_records_v2', JSON.stringify(boardingRecords));
+    localStorage.setItem('visiontrack_records_v3', JSON.stringify(boardingRecords));
   }, [boardingRecords]);
 
   // Student Actions
@@ -110,7 +109,7 @@ export function TransportProvider({ children }) {
       ...courseData,
       id: courseData.id || courseData.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
       level: courseData.level || 'UG',
-      department: courseData.department || 'General Academics',
+      department: courseData.department || 'School of Computing',
       durationYears: courseData.durationYears || (courseData.level === 'UG' ? 4 : 2)
     };
     setCourses(prev => [...prev, newCourse]);
@@ -155,14 +154,14 @@ export function TransportProvider({ children }) {
   // Boarding & Departure Operations
   const activeTripDate = new Date().toISOString().slice(0, 10);
 
-  const recordBoarding = ({ studentId, busId, stopName, method = 'Face Recognition AI', confidence = '99.2%' }) => {
+  const recordBoarding = ({ studentId, busId, stopName, method = 'Prototype Identification', confidence = '99.2% (Demo)' }) => {
     const student = students.find(s => s.id === studentId);
     if (!student) {
       return { success: false, message: 'Student ID not found in university directory.' };
     }
 
     if (student.status !== 'Active') {
-      return { success: false, message: 'Cannot board: Student profile is currently Inactive.' };
+      return { success: false, message: 'Cannot record boarding: Student profile is currently Inactive.' };
     }
 
     // Check duplicate boarding for current active trip
@@ -173,7 +172,7 @@ export function TransportProvider({ children }) {
     if (alreadyBoarded && student.currentTripStatus === 'Boarded') {
       return {
         success: false,
-        message: `Duplicate boarding prevented: ${student.name} is already recorded as boarded on today's trip.`
+        message: `Duplicate boarding prevented: ${student.name} is already recorded as boarded on today's trip (Demo).`
       };
     }
 
@@ -219,12 +218,12 @@ export function TransportProvider({ children }) {
 
     return {
       success: true,
-      message: `Boarding recorded successfully for ${student.name} via ${method}.`,
+      message: `Sample boarding recorded for ${student.name} via ${method}.`,
       record: newRecord
     };
   };
 
-  const recordDeparture = ({ studentId, busId, stopName, method = 'Face Recognition AI' }) => {
+  const recordDeparture = ({ studentId, busId, stopName, method = 'Prototype Identification' }) => {
     const student = students.find(s => s.id === studentId);
     if (!student) {
       return { success: false, message: 'Student ID not found.' };
@@ -243,7 +242,7 @@ export function TransportProvider({ children }) {
       stopName: stopName || 'MIT-VPU Campus',
       eventType: 'Departure',
       method,
-      confidence: '99.5%',
+      confidence: '99.5% (Demo)',
       timestamp: timeNow,
       date: activeTripDate,
       verified: true,
@@ -272,7 +271,7 @@ export function TransportProvider({ children }) {
 
     return {
       success: true,
-      message: `Campus departure recorded successfully for ${student.name}.`,
+      message: `Sample campus drop-off recorded for ${student.name}.`,
       record: newRecord
     };
   };

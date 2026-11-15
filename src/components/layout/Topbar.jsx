@@ -71,13 +71,13 @@ export function Topbar({ onMenuClick }) {
       return { title: 'Bus-Wise Passenger Manifest', category: 'Passenger Roll' };
     }
     if (path === '/tracking') {
-      return { title: 'Live GPS University Bus Tracking', category: 'Real-Time Telemetry' };
+      return { title: 'Simulated GPS Bus Tracking', category: 'Simulated Telemetry' };
     }
     if (path === '/attendance') {
-      return { title: 'Vision Face Recognition Terminal', category: 'Edge AI Biometrics' };
+      return { title: 'Prototype Face Recognition Terminal', category: 'Demonstration Engine' };
     }
     if (path === '/boarding-records') {
-      return { title: 'Boarding & Departure Event Stream', category: 'Biometric Audit' };
+      return { title: 'Boarding & Departure Event Stream', category: 'Sample Audit' };
     }
     if (path === '/reports') {
       return { title: 'Monthly Transit & Attendance Audit', category: 'Analytics' };
@@ -233,7 +233,7 @@ export function Topbar({ onMenuClick }) {
               <div className="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
                 <div>
                   <h4 className="text-sm font-bold text-slate-900">Notifications</h4>
-                  <p className="text-[11px] text-slate-500">Live safety and boarding alerts</p>
+                  <p className="text-[11px] text-slate-500">Sample transit notifications (Demo)</p>
                 </div>
                 {unreadCount > 0 && (
                   <button

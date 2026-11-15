@@ -23,13 +23,13 @@ export function StaffDashboard() {
           </div>
           <h2 className="text-xl font-bold text-slate-900">Transport Staff & Driver Console</h2>
           <p className="text-xs sm:text-sm text-slate-500">
-            Assigned Vehicle: <strong className="text-slate-800">{assignedBus.id} ({assignedBus.vehicleNumber})</strong> — {assignedBus.routeName}
+            Assigned Vehicle: <strong className="text-slate-800">{assignedBus.id} ({assignedBus.vehicleNumber} Sample)</strong> — {assignedBus.routeName}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <NavLink to="/attendance">
             <Button variant="primary" icon={ScanFace}>
-              Open Doorway Scanner
+              Doorway Scanner (Demo)
             </Button>
           </NavLink>
           <NavLink to="/manifest">
@@ -39,7 +39,7 @@ export function StaffDashboard() {
           </NavLink>
           <NavLink to="/tracking">
             <Button variant="secondary" icon={MapPin}>
-              Live Route
+              Simulated Route
             </Button>
           </NavLink>
         </div>
@@ -48,7 +48,7 @@ export function StaffDashboard() {
       {/* Grid of bus telemetry & boarding count */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <Card className="p-5">
-          <p className="text-xs font-semibold uppercase text-slate-400">Current Occupancy</p>
+          <p className="text-xs font-semibold uppercase text-slate-400">Current Occupancy (Sample)</p>
           <div className="mt-2 flex items-baseline gap-2">
             <h3 className="text-3xl font-extrabold text-slate-900">{assignedBus.currentOccupancy}</h3>
             <span className="text-sm text-slate-500">/ {assignedBus.capacity} seats</span>
@@ -59,7 +59,7 @@ export function StaffDashboard() {
               style={{ width: `${(assignedBus.currentOccupancy / assignedBus.capacity) * 100}%` }}
             />
           </div>
-          <p className="text-[11px] text-slate-400 mt-2">{assignedStudents.length} students assigned to this route</p>
+          <p className="text-[11px] text-slate-400 mt-2">{assignedStudents.length} students assigned to this route (Sample)</p>
         </Card>
 
         <Card className="p-5">
@@ -76,7 +76,7 @@ export function StaffDashboard() {
             <h3 className="text-3xl font-extrabold text-emerald-600 font-mono">{assignedBus.speed}</h3>
             <span className="text-sm text-slate-500">km/h</span>
           </div>
-          <p className="text-xs text-slate-500 mt-2">Fuel: {assignedBus.fuelLevel}% • GPS: Connected</p>
+          <p className="text-xs text-slate-500 mt-2">Fuel: {assignedBus.fuelLevel}% • GPS: Simulated (Demo Mode)</p>
         </Card>
       </div>
 
@@ -84,7 +84,7 @@ export function StaffDashboard() {
       <Card>
         <CardHeader
           title="Route 01 Morning Pickup Schedule & Stop Checklist"
-          subtitle="Official Solapur transit corridor to MIT Vishwaprayag University Campus"
+          subtitle="Solapur transit corridor to MIT Vishwaprayag University Campus (Sample Schedule)"
         />
         <CardContent>
           <div className="space-y-3">

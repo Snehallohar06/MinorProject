@@ -25,7 +25,7 @@ export function StudentDashboard() {
             />
             <div className="space-y-1">
               <Badge variant="primary" className="bg-blue-500/20 text-blue-300 border-blue-500/30">
-                MIT Vishwaprayag University • Student Pass
+                MIT Vishwaprayag University • Student Pass (Demo)
               </Badge>
               <h2 className="text-2xl font-black tracking-tight text-white">{student.name}</h2>
               <p className="text-sm text-slate-300 font-medium">
@@ -38,7 +38,7 @@ export function StudentDashboard() {
           <div className="p-4 bg-white rounded-2xl text-slate-900 flex flex-col items-center shadow-lg">
             <QrCode className="w-20 h-20 text-slate-900" />
             <span className="text-[10px] font-mono font-bold tracking-wider text-slate-500 mt-1">
-              BIO-VERIFY / RFID
+              BIO-VERIFY (DEMO)
             </span>
           </div>
         </div>
@@ -47,7 +47,7 @@ export function StudentDashboard() {
           <div>
             <span className="text-slate-400 block text-[10px] uppercase">Assigned Bus</span>
             <span className="font-semibold text-white">{student.assignedBus} ({student.assignedRoute})</span>
-            <span className="text-[10px] text-slate-400 block font-mono">{bus.vehicleNumber}</span>
+            <span className="text-[10px] text-slate-400 block font-mono">{bus.vehicleNumber} (Sample)</span>
           </div>
           <div>
             <span className="text-slate-400 block text-[10px] uppercase">Designated Pickup</span>
@@ -57,7 +57,7 @@ export function StudentDashboard() {
           <div>
             <span className="text-slate-400 block text-[10px] uppercase">Biometric Status</span>
             <span className="font-semibold text-emerald-400 flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Face Enrolled
+              <CheckCircle2 className="w-3.5 h-3.5" /> Face Enrolled (Demo)
             </span>
           </div>
           <div>
@@ -71,12 +71,12 @@ export function StudentDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Card className="p-5 flex items-center justify-between">
           <div>
-            <h4 className="text-sm font-bold text-slate-900">Track University Bus Live</h4>
-            <p className="text-xs text-slate-500 mt-0.5">Check current GPS location and arrival ETA for {student.assignedBus}</p>
+            <h4 className="text-sm font-bold text-slate-900">Track University Bus (Simulated GPS)</h4>
+            <p className="text-xs text-slate-500 mt-0.5">Check simulated GPS location and arrival ETA for {student.assignedBus}</p>
           </div>
           <NavLink to="/tracking">
             <Button variant="primary" size="sm" icon={MapPin}>
-              Live Map
+              Simulated Map
             </Button>
           </NavLink>
         </Card>
@@ -84,11 +84,11 @@ export function StudentDashboard() {
         <Card className="p-5 flex items-center justify-between">
           <div>
             <h4 className="text-sm font-bold text-slate-900">My Boarding Records</h4>
-            <p className="text-xs text-slate-500 mt-0.5">Review monthly biometric boarding and campus departure stamps</p>
+            <p className="text-xs text-slate-500 mt-0.5">Review sample biometric boarding and campus departure stamps</p>
           </div>
           <NavLink to="/boarding-records">
             <Button variant="secondary" size="sm" icon={FileText}>
-              My Logs
+              Sample Logs
             </Button>
           </NavLink>
         </Card>

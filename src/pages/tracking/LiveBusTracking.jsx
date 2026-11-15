@@ -84,10 +84,10 @@ export function LiveBusTracking() {
             </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-1">
-            Live GPS University Bus Fleet Tracking
+            Simulated GPS University Bus Fleet Tracking
           </h2>
           <p className="text-xs sm:text-sm text-slate-500">
-            OpenStreetMap live positioning for university buses operating across Solapur pickup corridors.
+            OpenStreetMap simulated positioning for university buses operating across Solapur pickup corridors (Demo Mode).
           </p>
         </div>
 
@@ -219,9 +219,9 @@ export function LiveBusTracking() {
                     <Popup>
                       <div className="p-1 space-y-1 text-slate-800">
                         <h4 className="font-bold text-xs">{bus.id} — {bus.routeNumber}</h4>
-                        <p className="text-[11px] text-slate-600 font-mono">{bus.vehicleNumber}</p>
+                        <p className="text-[11px] text-slate-600 font-mono">{bus.vehicleNumber} (Sample)</p>
                         <p className="text-[11px] text-slate-500">Speed: {bus.speed} km/h • Next: {bus.nextStop}</p>
-                        <p className="text-[11px] text-slate-500">Driver: {bus.driverName} ({bus.driverPhone})</p>
+                        <p className="text-[11px] text-slate-500">Driver: {bus.driverName} ({bus.driverPhone} Sample)</p>
                       </div>
                     </Popup>
                   </Marker>
@@ -238,7 +238,7 @@ export function LiveBusTracking() {
                 <div>
                   <h4 className="text-sm font-bold text-slate-900">{selectedBus.routeName}</h4>
                   <p className="text-xs text-slate-500 font-mono">
-                    Vehicle: {selectedBus.vehicleNumber} • Driver: {selectedBus.driverName}
+                    Vehicle: {selectedBus.vehicleNumber} (Sample) • Driver: {selectedBus.driverName} (Sample)
                   </p>
                 </div>
               </div>
@@ -271,13 +271,13 @@ export function LiveBusTracking() {
           <Card className="p-5 space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                Live Telemetry & GPS Health
+                Simulated Telemetry & Prototype GPS Health
               </h4>
               <Badge
                 variant={selectedBus.status === 'In Transit' ? 'primary' : 'default'}
                 size="sm"
               >
-                {selectedBus.status}
+                {selectedBus.status} (Demo)
               </Badge>
             </div>
 
@@ -288,23 +288,23 @@ export function LiveBusTracking() {
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Vehicle Registration:</span>
-                <span className="font-mono font-bold text-slate-900">{selectedBus.vehicleNumber}</span>
+                <span className="font-mono font-bold text-slate-900">{selectedBus.vehicleNumber} (Sample)</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Current Speed:</span>
-                <span className="font-mono font-bold text-blue-600">{selectedBus.speed} km/h</span>
+                <span className="font-mono font-bold text-blue-600">{selectedBus.speed} km/h (Simulated)</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Last GPS Ping:</span>
-                <span className="font-mono text-emerald-600 font-semibold">{selectedBus.lastGpsUpdate}</span>
+                <span className="font-mono text-emerald-600 font-semibold">{selectedBus.lastGpsUpdate} (Demo)</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Assigned Students:</span>
-                <span className="font-bold text-slate-800">{assignedStudentsCount} Enrolled</span>
+                <span className="font-bold text-slate-800">{assignedStudentsCount} Enrolled (Sample)</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">Driver Contact:</span>
-                <span className="font-mono text-blue-600 font-semibold">{selectedBus.driverPhone}</span>
+                <span className="font-mono text-blue-600 font-semibold">{selectedBus.driverPhone} (Sample)</span>
               </div>
             </div>
           </Card>
