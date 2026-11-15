@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   ShieldCheck,
@@ -10,143 +10,400 @@ import {
   Calendar,
   AlertCircle,
   ScanFace,
-  GraduationCap
+  GraduationCap,
+  Bell,
+  Check,
+  Filter,
+  FileSpreadsheet,
+  Download,
+  AlertTriangle,
+  Info,
+  ChevronRight
 } from 'lucide-react';
 import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { useTransport } from '../../context/TransportContext';
+import { useNotifications } from '../../context/NotificationContext';
 
 export function ParentDashboard() {
   const { students, buses, boardingRecords } = useTransport();
+  const { notifications, markAsRead, markAllAsRead } = useNotifications();
 
+  const [notifFilter, setNotifFilter] = useState('ALL');
+  const [downloadSuccess, setDownloadSuccess] = useState(false);
+
+  // Parent persona is linked strictly to ward Aryan Kulkarni
   const wardStudent = students.find(s => s.id === 'MITVPU-2024-CSE-042') || students[0];
   const assignedBus = buses.find(b => b.id === wardStudent.assignedBus) || buses[0];
 
+  // Ward-specific travel records
   const wardRecords = boardingRecords.filter(r => r.studentId === wardStudent.id);
+
+  // Ward-specific notifications (student-specific or assigned route alerts)
+  const wardNotifications = notifications.filter(
+    n => n.studentId === wardStudent.id || n.busId === wardStudent.assignedBus
+  );
+
+  const filteredWardNotifications = wardNotifications.filter(n => {
+    if (notifFilter === 'UNREAD') return !n.read;
+    if (notifFilter === 'ALL') return true;
+    return n.category === notifFilter;
+  });
+
+  const unreadWardCount = wardNotifications.filter(n => !n.read).length;
+
+  const handleExportWardLogs = () => {
+    const csvContent =
+      'Date,Time,Event,Stop,Method,Bus,Route,Status\n' +
+      wardRecords
+        .map(
+          r =>
+            `"${r.date}","${r.timestamp}","${r.eventType}","${r.stopName}","${r.method}","${r.busId}","${r.routeNumber}","Completed (Sample)"`
+        )
+        .join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `${wardStudent.name.replace(/\s+/g, '_')}_Travel_History.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    setDownloadSuccess(true);
+    setTimeout(() => setDownloadSuccess(false), 3000);
+  };
 
   return (
     <div className="space-y-6">
       {/* Student Transit Status Hero Card */}
-      <div className="bg-gradient-to-br from-white to-blue-50/50 rounded-2xl border border-blue-100 p-6 shadow-sm">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-slate-200/70">
-          <div className="flex items-center gap-4">
+      <div className="bg-gradient-to-br from-white via-blue-50/40 to-slate-50 rounded-3xl border border-blue-200/80 p-6 sm:p-7 shadow-sm">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pb-6 border-b border-slate-200/70">
+          <div className="flex items-center gap-4 sm:gap-5">
             <img
               src={wardStudent.avatar}
               alt={wardStudent.name}
-              className="w-16 h-16 rounded-2xl object-cover ring-2 ring-blue-500/20 shadow-md"
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-4 ring-blue-500/20 shadow-md"
             />
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold text-slate-900">{wardStudent.name}</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-100/70 px-2.5 py-0.5 rounded-full border border-blue-200">
+                  Enrolled Ward • Parent Portal
+                </span>
                 <Badge variant={wardStudent.currentTripStatus === 'Boarded' ? 'success' : 'primary'}>
-                  {wardStudent.currentTripStatus === 'Boarded' ? 'On University Bus' : wardStudent.currentTripStatus}
+                  {wardStudent.currentTripStatus === 'Boarded' ? 'On University Bus (Morning Run)' : wardStudent.currentTripStatus}
                 </Badge>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
-                {wardStudent.course} • <span className="font-semibold text-slate-700">{wardStudent.semester} ({wardStudent.academicYear})</span>
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-1">{wardStudent.name}</h2>
+              <p className="text-xs sm:text-sm text-slate-600 font-medium">
+                {wardStudent.course} • <span className="text-slate-700 font-semibold">{wardStudent.department}</span>
               </p>
-              <p className="text-[11px] font-mono text-blue-600 mt-0.5">
-                University ID: {wardStudent.id}
-              </p>
+              <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-slate-500">
+                <span className="font-mono text-blue-600 font-semibold">{wardStudent.id}</span>
+                <span>•</span>
+                <span>{wardStudent.academicYear} ({wardStudent.semester})</span>
+                <span>•</span>
+                <span className="text-blue-700 font-medium">{wardStudent.specialization}</span>
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
             <NavLink to="/tracking" className="flex-1 sm:flex-initial">
               <Button variant="primary" icon={MapPin} className="w-full">
-                Track Bus Live
+                Track Bus Live (Simulated)
               </Button>
             </NavLink>
+            <Button
+              variant="secondary"
+              icon={Download}
+              onClick={handleExportWardLogs}
+              title="Download travel history CSV"
+            >
+              Export Records
+            </Button>
           </div>
         </div>
 
+        {downloadSuccess && (
+          <div className="mt-4 p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>Ward travel history CSV exported successfully.</span>
+          </div>
+        )}
+
         {/* Boarding status timeline */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-5">
-          <div className="p-3.5 bg-white rounded-xl border border-slate-200/80">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Morning Boarding</p>
-            <div className="flex items-center gap-2 mt-1">
-              <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-              <span className="text-base font-bold text-slate-900">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-6">
+          <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Morning Boarding Stamp</p>
+            <div className="flex items-center gap-2 mt-1.5">
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+              <span className="text-lg font-extrabold text-slate-900">
                 {wardStudent.lastBoardingTime !== '—' ? wardStudent.lastBoardingTime : wardStudent.scheduledTime}
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 mt-1">
-              Verified at {wardStudent.pickupStop} ({wardStudent.assignedBus})
+            <p className="text-xs text-slate-600 mt-1">
+              Verified at <strong className="text-slate-800">{wardStudent.pickupStop}</strong>
             </p>
+            <span className="text-[10px] text-emerald-700 font-medium bg-emerald-50 px-2 py-0.5 rounded-full inline-block mt-2">
+              Biometric Verified
+            </span>
           </div>
 
-          <div className="p-3.5 bg-white rounded-xl border border-slate-200/80">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Campus Arrival ETA</p>
-            <div className="flex items-center gap-2 mt-1">
-              <Clock className="w-5 h-5 text-blue-500" />
-              <span className="text-base font-bold text-slate-900 font-mono">08:10 AM</span>
+          <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Campus Arrival ETA</p>
+            <div className="flex items-center gap-2 mt-1.5">
+              <Clock className="w-5 h-5 text-blue-600 shrink-0" />
+              <span className="text-lg font-extrabold text-blue-600 font-mono">08:10 AM</span>
             </div>
-            <p className="text-[11px] text-slate-500 mt-1">MIT-VPU Campus Terminal • On Schedule</p>
+            <p className="text-xs text-slate-600 mt-1">
+              MIT-VPU Campus Terminal Porch
+            </p>
+            <span className="text-[10px] text-blue-700 font-medium bg-blue-50 px-2 py-0.5 rounded-full inline-block mt-2">
+              On Schedule (Simulated)
+            </span>
           </div>
 
-          <div className="p-3.5 bg-white rounded-xl border border-slate-200/80">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Assigned Driver</p>
-            <div className="flex items-center gap-2 mt-1">
-              <Phone className="w-4 h-4 text-slate-400" />
-              <span className="text-sm font-semibold text-slate-800">{assignedBus.driverName}</span>
+          <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Assigned Bus & Route</p>
+            <div className="flex items-center gap-2 mt-1.5">
+              <Bus className="w-5 h-5 text-indigo-600 shrink-0" />
+              <span className="text-base font-extrabold text-slate-900">
+                {wardStudent.assignedBus}
+              </span>
+              <span className="text-xs text-slate-500 font-normal">({wardStudent.assignedRoute})</span>
             </div>
-            <p className="text-[11px] text-slate-500 mt-1 font-mono">{assignedBus.driverPhone}</p>
+            <p className="text-xs text-slate-600 mt-1 font-mono">
+              Vehicle: {assignedBus.vehicleNumber} (Sample)
+            </p>
+            <span className="text-[10px] text-slate-600 font-medium bg-slate-100 px-2 py-0.5 rounded-full inline-block mt-2">
+              Seat: {wardStudent.seatNumber}
+            </span>
+          </div>
+
+          <div className="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs">
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Primary Bus Driver</p>
+            <div className="flex items-center gap-2 mt-1.5">
+              <Phone className="w-4 h-4 text-slate-500 shrink-0" />
+              <span className="text-sm font-bold text-slate-800">{assignedBus.driverName} (Sample)</span>
+            </div>
+            <p className="text-xs text-blue-600 font-mono mt-1 font-semibold">
+              {assignedBus.driverPhone} (Sample)
+            </p>
+            <span className="text-[10px] text-amber-700 font-medium bg-amber-50 px-2 py-0.5 rounded-full inline-block mt-2">
+              Attendant: {assignedBus.attendantName}
+            </span>
           </div>
         </div>
       </div>
 
-      {/* Transit Logs & Monthly History */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
-          <Card>
+      {/* Main Grid: Left Column Travel Logs, Right Column Notifications & Support */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left Column (7 cols): Recent Boarding & Travel History */}
+        <div className="lg:col-span-7 space-y-6">
+          <Card className="overflow-hidden">
             <CardHeader
               title="Recent Boarding & Campus Drop-Off History"
-              subtitle="Tamper-proof biometric scan events for your enrolled ward"
+              subtitle={`Biometric transit stamps logged for ${wardStudent.name} (Sample Records)`}
+              action={
+                <span className="text-xs bg-blue-50 text-blue-700 px-2.5 py-1 rounded-lg font-semibold border border-blue-100">
+                  {wardRecords.length} Recorded Trips
+                </span>
+              }
             />
-            <div className="p-5 space-y-3.5">
-              {wardRecords.length === 0 ? (
-                <p className="text-xs text-slate-400 py-4 text-center">No recent records found.</p>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100 text-[11px] uppercase tracking-wider">
+                  <tr>
+                    <th className="py-3 px-4 sm:px-6">Event & Stop</th>
+                    <th className="py-3 px-4">Bus & Route</th>
+                    <th className="py-3 px-4">Verification</th>
+                    <th className="py-3 px-4 sm:px-6 text-right">Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-slate-700">
+                  {wardRecords.length === 0 ? (
+                    <tr>
+                      <td colSpan="4" className="py-8 text-center text-slate-400 text-xs">
+                        No recent travel records available for this student.
+                      </td>
+                    </tr>
+                  ) : (
+                    wardRecords.map((log) => (
+                      <tr key={log.id} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="py-3 px-4 sm:px-6">
+                          <div className="flex items-center gap-2.5">
+                            <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                              log.eventType === 'Boarding' ? 'bg-emerald-100 text-emerald-700' : 'bg-sky-100 text-sky-700'
+                            }`}>
+                              <ScanFace className="w-4 h-4" />
+                            </div>
+                            <div>
+                              <p className="font-bold text-slate-900">{log.eventType}</p>
+                              <p className="text-[11px] text-slate-500">{log.stopName}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-3 px-4">
+                          <span className="font-semibold text-slate-800">{log.busId}</span>
+                          <span className="text-[11px] text-slate-400 block">{log.routeNumber}</span>
+                        </td>
+                        <td className="py-3 px-4">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                            {log.method}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 sm:px-6 text-right">
+                          <span className="font-mono font-bold text-slate-900 text-xs">{log.timestamp}</span>
+                          <span className="text-[10px] text-slate-400 block">{log.date}</span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </div>
+
+        {/* Right Column (5 cols): Ward-Specific Notification History */}
+        <div className="lg:col-span-5 space-y-6">
+          <Card className="overflow-hidden">
+            <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h4 className="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-1.5">
+                    <Bell className="w-4 h-4 text-blue-600" /> Ward Notification Feed
+                  </h4>
+                  {unreadWardCount > 0 && (
+                    <span className="bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                      {unreadWardCount} New
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Automated alerts for Aryan Kulkarni (Demo Stream)
+                </p>
+              </div>
+
+              {unreadWardCount > 0 && (
+                <button
+                  onClick={markAllAsRead}
+                  className="text-xs text-blue-600 hover:text-blue-800 font-semibold"
+                >
+                  Mark All Read
+                </button>
+              )}
+            </div>
+
+            {/* Notification Filters */}
+            <div className="px-4 py-2 border-b border-slate-100 flex items-center gap-1.5 overflow-x-auto bg-white text-xs">
+              {[
+                { id: 'ALL', label: 'All Alerts' },
+                { id: 'UNREAD', label: `Unread (${unreadWardCount})` },
+                { id: 'boarding', label: 'Boarding' },
+                { id: 'delay', label: 'Delays' },
+                { id: 'arrival', label: 'Arrivals' }
+              ].map(f => (
+                <button
+                  key={f.id}
+                  onClick={() => setNotifFilter(f.id)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors ${
+                    notifFilter === f.id
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Notification Cards */}
+            <div className="divide-y divide-slate-100 max-h-[460px] overflow-y-auto">
+              {filteredWardNotifications.length === 0 ? (
+                <div className="p-8 text-center text-xs text-slate-400">
+                  No alerts match your filter for this student.
+                </div>
               ) : (
-                wardRecords.map((log) => (
-                  <div key={log.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50/60 border border-slate-100">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
-                        <ScanFace className="w-4 h-4" />
+                filteredWardNotifications.map((notif) => (
+                  <div
+                    key={notif.id}
+                    className={`p-4 transition-colors hover:bg-slate-50/80 ${
+                      !notif.read ? 'bg-blue-50/30' : ''
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="mt-0.5 shrink-0">
+                        {notif.type === 'success' && (
+                          <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                            <CheckCircle2 className="w-4 h-4" />
+                          </div>
+                        )}
+                        {notif.type === 'warning' && (
+                          <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+                            <AlertTriangle className="w-4 h-4" />
+                          </div>
+                        )}
+                        {notif.type === 'info' && (
+                          <div className="w-7 h-7 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+                            <Info className="w-4 h-4" />
+                          </div>
+                        )}
                       </div>
-                      <div>
-                        <p className="text-xs sm:text-sm font-semibold text-slate-900">
-                          {log.eventType} Verified at {log.stopName}
+
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-1">
+                          <p className={`text-xs ${!notif.read ? 'font-bold text-slate-900' : 'font-semibold text-slate-700'}`}>
+                            {notif.title}
+                          </p>
+                          <span className="text-[10px] text-slate-400 font-mono shrink-0">
+                            {notif.time || notif.timestamp}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-600 mt-1 leading-snug">
+                          {notif.description}
                         </p>
-                        <p className="text-[11px] text-slate-500">{log.method} • {log.busId}</p>
+                        <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400">
+                          <span className="bg-slate-100 px-2 py-0.5 rounded font-mono text-slate-600">
+                            {notif.timestamp} • {notif.date}
+                          </span>
+                          {!notif.read && (
+                            <button
+                              onClick={() => markAsRead(notif.id)}
+                              className="text-blue-600 hover:underline font-semibold flex items-center gap-1"
+                            >
+                              <Check className="w-3 h-3" /> Mark Read
+                            </button>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-xs font-mono font-semibold text-slate-800">{log.timestamp}</span>
-                      <p className="text-[10px] text-slate-400">{log.date}</p>
                     </div>
                   </div>
                 ))
               )}
             </div>
           </Card>
-        </div>
 
-        <div>
-          <Card className="p-5 space-y-4">
-            <h4 className="text-sm font-bold text-slate-900">University Safety & Support</h4>
-            <div className="p-3 bg-blue-50/60 rounded-xl border border-blue-100 text-xs text-blue-900 space-y-2">
-              <p className="font-semibold flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-blue-600" /> Biometric Identity Verification
+          {/* Emergency Contacts Card */}
+          <Card className="p-5 space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-blue-600" /> University Safety & Helpline (Sample)
+            </h4>
+            <div className="p-3 bg-blue-50/70 rounded-xl border border-blue-100 text-xs text-blue-900 space-y-1.5">
+              <p className="font-semibold">MIT-VPU Solapur Transport Control Desk</p>
+              <p className="text-[11px] text-blue-700 leading-relaxed">
+                Parents are alerted via SMS and portal notifications upon doorway biometric verification. For questions, contact:
               </p>
-              <p className="text-blue-700 leading-relaxed">
-                Parents receive automated notifications the instant your ward boards or departs the university transport vehicle.
-              </p>
-            </div>
-            <div className="text-xs text-slate-500 space-y-1.5 pt-2 border-t border-slate-100">
-              <p>• MIT-VPU Transport Office: +91 (0217) 2744-800</p>
-              <p>• Campus Emergency Dispatch: Ext. 108</p>
-              <p>• Vehicle: {assignedBus.vehicleNumber} ({assignedBus.routeNumber})</p>
+              <div className="font-mono text-[11px] text-blue-900 pt-1 space-y-0.5">
+                <p>• Dispatch: +91 (0217) 2744-800 (Sample)</p>
+                <p>• Emergency Transit Coordinator: Ext. 108 (Sample)</p>
+                <p>• Assigned Vehicle: {assignedBus.vehicleNumber} ({assignedBus.routeNumber})</p>
+              </div>
             </div>
           </Card>
         </div>

@@ -1,6 +1,8 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { useAuth, getRoleDefaultPath } from '../context/AuthContext';
 import { AppLayout } from '../components/layout/AppLayout';
+import { LoginPage } from '../pages/auth/LoginPage';
 import { AdminDashboard } from '../pages/admin/AdminDashboard';
 import { StaffDashboard } from '../pages/staff/StaffDashboard';
 import { ParentDashboard } from '../pages/parent/ParentDashboard';
@@ -15,34 +17,163 @@ import { TravelReports } from '../pages/reports/TravelReports';
 import { SystemSettings } from '../pages/settings/SystemSettings';
 import { NotFound } from '../pages/NotFound';
 
+// ProtectedRoute: Ensures user is authenticated before accessing layout & pages
+export function ProtectedRoute({ children }) {
+  const { isAuthenticated } = useAuth();
+  const location = useLocation();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  return children;
+}
+
+// RoleGuard: Restricts route to specific permitted roles
+export function RoleGuard({ allowedRoles, children }) {
+  const { currentRoleId } = useAuth();
+
+  if (!currentRoleId || !allowedRoles.includes(currentRoleId)) {
+    const destination = getRoleDefaultPath(currentRoleId);
+    return <Navigate to={destination} replace />;
+  }
+
+  return children;
+}
+
+// RootRedirect: Directs root / to login if unauthenticated or to user's dashboard if logged in
+function RootRedirect() {
+  const { isAuthenticated, currentRoleId } = useAuth();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <Navigate to={getRoleDefaultPath(currentRoleId)} replace />;
+}
+
 export function AppRoutes() {
   return (
     <Routes>
-      <Route element={<AppLayout />}>
-        {/* Default route redirects to admin dashboard */}
-        <Route path="/" element={<Navigate to="/admin" replace />} />
-        
-        {/* Role-Specific Dashboards */}
-        <Route path="/admin" element={<AdminDashboard />} />
-        <Route path="/staff" element={<StaffDashboard />} />
-        <Route path="/parent" element={<ParentDashboard />} />
-        <Route path="/student" element={<StudentDashboard />} />
+      {/* Public Login Route */}
+      <Route path="/login" element={<LoginPage />} />
 
-        {/* Academic & Fleet Management */}
-        <Route path="/students" element={<StudentManagement />} />
-        <Route path="/buses" element={<BusManagement />} />
-        <Route path="/manifest" element={<BusManifest />} />
+      {/* Root Path Redirect */}
+      <Route path="/" element={<RootRedirect />} />
+
+      {/* Protected Application Routes wrapped in AppLayout */}
+      <Route
+        element={
+          <ProtectedRoute>
+            <AppLayout />
+          </ProtectedRoute>
+        }
+      >
+        {/* Role-Specific Primary Dashboards */}
+        <Route
+          path="/admin"
+          element={
+            <RoleGuard allowedRoles={['admin']}>
+              <AdminDashboard />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="/staff"
+          element={
+            <RoleGuard allowedRoles={['admin', 'staff']}>
+              <StaffDashboard />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="/parent"
+          element={
+            <RoleGuard allowedRoles={['admin', 'parent']}>
+              <ParentDashboard />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="/student"
+          element={
+            <RoleGuard allowedRoles={['admin', 'student']}>
+              <StudentDashboard />
+            </RoleGuard>
+          }
+        />
+
+        {/* Academic & Fleet Operations */}
+        <Route
+          path="/students"
+          element={
+            <RoleGuard allowedRoles={['admin']}>
+              <StudentManagement />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="/buses"
+          element={
+            <RoleGuard allowedRoles={['admin', 'staff']}>
+              <BusManagement />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="/manifest"
+          element={
+            <RoleGuard allowedRoles={['admin', 'staff']}>
+              <BusManifest />
+            </RoleGuard>
+          }
+        />
 
         {/* Live Transit & Biometrics */}
-        <Route path="/tracking" element={<LiveBusTracking />} />
-        <Route path="/attendance" element={<FaceRecognitionDemo />} />
-        <Route path="/boarding-records" element={<BoardingRecords />} />
+        <Route
+          path="/tracking"
+          element={
+            <RoleGuard allowedRoles={['admin', 'staff', 'parent', 'student']}>
+              <LiveBusTracking />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="/attendance"
+          element={
+            <RoleGuard allowedRoles={['admin', 'staff']}>
+              <FaceRecognitionDemo />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="/boarding-records"
+          element={
+            <RoleGuard allowedRoles={['admin', 'staff', 'student']}>
+              <BoardingRecords />
+            </RoleGuard>
+          }
+        />
 
-        {/* Intelligence & Settings */}
-        <Route path="/reports" element={<TravelReports />} />
-        <Route path="/settings" element={<SystemSettings />} />
+        {/* Intelligence, Reports & Settings */}
+        <Route
+          path="/reports"
+          element={
+            <RoleGuard allowedRoles={['admin']}>
+              <TravelReports />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <RoleGuard allowedRoles={['admin']}>
+              <SystemSettings />
+            </RoleGuard>
+          }
+        />
 
-        {/* 404 Catch-All */}
+        {/* 404 Catch-All within layout */}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

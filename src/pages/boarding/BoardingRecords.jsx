@@ -21,20 +21,25 @@ import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { useTransport } from '../../context/TransportContext';
+import { useAuth } from '../../context/AuthContext';
 
 export function BoardingRecords() {
   const { students, buses, boardingRecords, recordBoarding, recordDeparture } = useTransport();
+  const { currentRoleId, currentUser } = useAuth();
+
+  const isStudent = currentRoleId === 'student';
+  const isStaff = currentRoleId === 'staff';
 
   // Manual / Scanner event simulator form state
   const [selectedStudentId, setSelectedStudentId] = useState(students[0]?.id || '');
-  const [selectedBusId, setSelectedBusId] = useState(buses[0]?.id || 'BUS-01');
+  const [selectedBusId, setSelectedBusId] = useState(isStaff ? 'BUS-01' : buses[0]?.id || 'BUS-01');
   const [selectedStop, setSelectedStop] = useState(buses[0]?.stops[0]?.name || '');
   const [eventType, setEventType] = useState('Boarding'); // 'Boarding' | 'Departure'
   const [method, setMethod] = useState('Face Recognition AI');
 
   // Filter & Search state for logs table
   const [searchTerm, setSearchTerm] = useState('');
-  const [busFilter, setBusFilter] = useState('ALL');
+  const [busFilter, setBusFilter] = useState(isStaff ? 'BUS-01' : 'ALL');
   const [typeFilter, setTypeFilter] = useState('ALL');
   const [methodFilter, setMethodFilter] = useState('ALL');
 
@@ -88,6 +93,16 @@ export function BoardingRecords() {
 
   // Filter records
   const filteredRecords = boardingRecords.filter(record => {
+    // If student role, restrict strictly to own records
+    if (isStudent && record.studentId !== 'MITVPU-2024-CSE-042') {
+      return false;
+    }
+
+    // If staff role, restrict strictly to assigned bus BUS-01
+    if (isStaff && record.busId !== 'BUS-01') {
+      return false;
+    }
+
     const matchesSearch =
       record.studentName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       record.studentId.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -107,14 +122,16 @@ export function BoardingRecords() {
         <div>
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
-              MIT-VPU Biometric Simulation Audit
+              {isStudent ? 'Student Transit Portal' : isStaff ? 'Transport Staff Console' : 'MIT-VPU Biometric Simulation Audit'}
             </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-1">
-            Boarding & Departure Records Management
+            {isStudent ? 'My Boarding & Departure Event History' : 'Boarding & Departure Records Management'}
           </h2>
           <p className="text-xs sm:text-sm text-slate-500">
-            Simulated biometric boarding stamps, student drop-off verification, and duplicate-trip prevention (Prototype Mode).
+            {isStudent
+              ? 'Personal biometric transit timestamps and drop-off verification records for Aryan Kulkarni.'
+              : 'Simulated biometric boarding stamps, student drop-off verification, and duplicate-trip prevention (Prototype Mode).'}
           </p>
         </div>
 
@@ -126,12 +143,13 @@ export function BoardingRecords() {
         </div>
       </div>
 
-      {/* Simulator / Manual Recording Terminal */}
-      <Card className="border-blue-200 bg-gradient-to-r from-blue-50/50 via-white to-slate-50">
-        <CardHeader
-          title="Terminal Event Simulator: Record Boarding / Departure"
-          subtitle="Simulate student biometric verification at bus entry door or campus drop-off terminal (Demonstration Only)"
-        />
+      {/* Simulator / Manual Recording Terminal (Restricted to Admin and Staff) */}
+      {!isStudent && (
+        <Card className="border-blue-200 bg-gradient-to-r from-blue-50/50 via-white to-slate-50">
+          <CardHeader
+            title="Terminal Event Simulator: Record Boarding / Departure"
+            subtitle="Simulate student biometric verification at bus entry door or campus drop-off terminal (Demonstration Only)"
+          />
         <CardContent>
           {/* Feedback message banner */}
           {feedback && (
@@ -242,6 +260,7 @@ export function BoardingRecords() {
           </form>
         </CardContent>
       </Card>
+      )}
 
       {/* Filter and Search */}
       <Card className="p-4 sm:p-5">
@@ -250,7 +269,7 @@ export function BoardingRecords() {
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Search by student, ID, stop..."
+              placeholder={isStudent ? "Search your stops or events..." : "Search by student, ID, stop..."}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
@@ -258,16 +277,28 @@ export function BoardingRecords() {
           </div>
 
           <div>
-            <select
-              value={busFilter}
-              onChange={(e) => setBusFilter(e.target.value)}
-              className="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700"
-            >
-              <option value="ALL">All University Buses</option>
-              {buses.map(b => (
-                <option key={b.id} value={b.id}>{b.id} ({b.routeNumber})</option>
-              ))}
-            </select>
+            {isStudent ? (
+              <div className="py-2 px-3 bg-slate-100 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-600 font-medium flex items-center justify-between">
+                <span>Bus: BUS-01 (Assigned)</span>
+                <span className="text-[10px] bg-blue-100 text-blue-700 font-bold px-1.5 py-0.5 rounded">Personal</span>
+              </div>
+            ) : isStaff ? (
+              <div className="py-2 px-3 bg-slate-100 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-600 font-medium flex items-center justify-between">
+                <span>Fleet: BUS-01</span>
+                <span className="text-[10px] bg-emerald-100 text-emerald-700 font-bold px-1.5 py-0.5 rounded">Staff Assigned</span>
+              </div>
+            ) : (
+              <select
+                value={busFilter}
+                onChange={(e) => setBusFilter(e.target.value)}
+                className="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700"
+              >
+                <option value="ALL">All University Buses</option>
+                {buses.map(b => (
+                  <option key={b.id} value={b.id}>{b.id} ({b.routeNumber})</option>
+                ))}
+              </select>
+            )}
           </div>
 
           <div>
@@ -300,8 +331,12 @@ export function BoardingRecords() {
       {/* Records History Table */}
       <Card className="overflow-hidden">
         <CardHeader
-          title="Boarding & Departure Event Stream"
-          subtitle={`Displaying ${filteredRecords.length} sample events for active demo session`}
+          title={isStudent ? 'My Transit Activity Log' : 'Boarding & Departure Event Stream'}
+          subtitle={
+            isStudent
+              ? `Displaying personal transit logs for Aryan Kulkarni (${filteredRecords.length} records)`
+              : `Displaying ${filteredRecords.length} sample events for active demo session`
+          }
         />
 
         <div className="overflow-x-auto">

@@ -21,23 +21,28 @@ import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { useTransport } from '../../context/TransportContext';
+import { useAuth } from '../../context/AuthContext';
 import { UNIVERSITY_INFO } from '../../data/mockData';
 
 export function FaceRecognitionDemo() {
   const { students, buses, boardingRecords, recordBoarding } = useTransport();
+  const { currentRoleId } = useAuth();
 
-  const [selectedStudentId, setSelectedStudentId] = useState(students[0]?.id || '');
+  const isStaff = currentRoleId === 'staff';
+  const scanTargetStudents = isStaff ? students.filter(s => s.assignedBus === 'BUS-01') : students;
+
+  const [selectedStudentId, setSelectedStudentId] = useState(scanTargetStudents[0]?.id || students[0]?.id || '');
   const [activeMode, setActiveMode] = useState('face'); // 'face' | 'fingerprint'
   const [isScanning, setIsScanning] = useState(false);
   const [scanResult, setScanResult] = useState({
     status: 'idle', // 'idle' | 'success' | 'unknown' | 'error'
-    student: students[0],
+    student: scanTargetStudents[0] || students[0],
     confidence: '99.4%',
     latency: '0.19s',
     message: 'Awaiting biometric scan sequence...'
   });
 
-  const selectedStudent = students.find(s => s.id === selectedStudentId) || students[0];
+  const selectedStudent = scanTargetStudents.find(s => s.id === selectedStudentId) || scanTargetStudents[0] || students[0];
 
   // Trigger simulated successful identification
   const handleSimulateKnownScan = () => {
@@ -141,20 +146,18 @@ export function FaceRecognitionDemo() {
                     : selectedStudent.avatar
                 }
                 alt="Subject Feed"
-                className={`w-full h-full object-cover transition-all duration-500 ${
-                  isScanning ? 'scale-105 filter brightness-110' : 'opacity-80'
-                }`}
+                className={`w-full h-full object-cover transition-all duration-500 ${isScanning ? 'scale-105 filter brightness-110' : 'opacity-80'
+                  }`}
               />
 
               {/* HUD Bounding Box */}
               <div
-                className={`absolute inset-10 sm:inset-16 border-2 border-dashed rounded-3xl pointer-events-none flex flex-col justify-between p-3.5 transition-colors duration-300 ${
-                  scanResult.status === 'unknown'
-                    ? 'border-rose-500 bg-rose-500/10'
-                    : scanResult.status === 'success'
+                className={`absolute inset-10 sm:inset-16 border-2 border-dashed rounded-3xl pointer-events-none flex flex-col justify-between p-3.5 transition-colors duration-300 ${scanResult.status === 'unknown'
+                  ? 'border-rose-500 bg-rose-500/10'
+                  : scanResult.status === 'success'
                     ? 'border-emerald-400 bg-emerald-500/10'
                     : 'border-blue-400 bg-blue-500/5 animate-pulse'
-                }`}
+                  }`}
               >
                 <div className="flex justify-between items-center text-[10px] sm:text-xs font-mono bg-black/70 px-2.5 py-1 rounded-lg backdrop-blur self-start">
                   <span>
@@ -193,21 +196,19 @@ export function FaceRecognitionDemo() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setActiveMode('face')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                    activeMode === 'face'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-slate-800 text-slate-400 hover:text-white'
-                  }`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${activeMode === 'face'
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-slate-800 text-slate-400 hover:text-white'
+                    }`}
                 >
                   <ScanFace className="w-4 h-4" /> Face Recognition
                 </button>
                 <button
                   onClick={() => setActiveMode('fingerprint')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                    activeMode === 'fingerprint'
-                      ? 'bg-amber-600 text-white'
-                      : 'bg-slate-800 text-slate-400 hover:text-white'
-                  }`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${activeMode === 'fingerprint'
+                    ? 'bg-amber-600 text-white'
+                    : 'bg-slate-800 text-slate-400 hover:text-white'
+                    }`}
                 >
                   <Fingerprint className="w-4 h-4" /> Fallback Fingerprint
                 </button>
@@ -254,7 +255,7 @@ export function FaceRecognitionDemo() {
               onChange={(e) => setSelectedStudentId(e.target.value)}
               className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:ring-2 focus:ring-blue-500/20"
             >
-              {students.map((st) => (
+              {scanTargetStudents.map((st) => (
                 <option key={st.id} value={st.id}>
                   {st.name} — {st.course.split('–')[0]} ({st.id})
                 </option>
@@ -280,15 +281,14 @@ export function FaceRecognitionDemo() {
 
           {/* Verification Status Card */}
           <Card
-            className={`p-5 transition-all ${
-              scanResult.status === 'success'
-                ? 'border-emerald-300 bg-emerald-50/30'
-                : scanResult.status === 'unknown'
+            className={`p-5 transition-all ${scanResult.status === 'success'
+              ? 'border-emerald-300 bg-emerald-50/30'
+              : scanResult.status === 'unknown'
                 ? 'border-rose-300 bg-rose-50/30'
                 : scanResult.status === 'warning'
-                ? 'border-amber-300 bg-amber-50/30'
-                : 'border-slate-200'
-            }`}
+                  ? 'border-amber-300 bg-amber-50/30'
+                  : 'border-slate-200'
+              }`}
           >
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
@@ -299,10 +299,10 @@ export function FaceRecognitionDemo() {
                   scanResult.status === 'success'
                     ? 'success'
                     : scanResult.status === 'unknown'
-                    ? 'danger'
-                    : scanResult.status === 'warning'
-                    ? 'warning'
-                    : 'default'
+                      ? 'danger'
+                      : scanResult.status === 'warning'
+                        ? 'warning'
+                        : 'default'
                 }
               >
                 {scanResult.status.toUpperCase()}

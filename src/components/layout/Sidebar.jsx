@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   ShieldAlert,
   Users,
@@ -14,49 +14,113 @@ import {
   FileSpreadsheet,
   BookOpen,
   ClipboardCheck,
-  X
+  LogOut,
+  X,
+  Shield
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { UNIVERSITY_INFO } from '../../data/mockData';
 
 export function Sidebar({ isOpen, onClose }) {
-  const { currentRoleId, currentUser } = useAuth();
+  const { currentRoleId, currentUser, logout } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
 
-  const navigationSections = [
-    {
-      title: 'Role Dashboards',
-      items: [
-        { name: 'Admin Dashboard', path: '/admin', icon: ShieldAlert, badge: 'Full Access' },
-        { name: 'Transport Staff', path: '/staff', icon: Bus, badge: 'Live Ops' },
-        { name: 'Parent Portal', path: '/parent', icon: Users, badge: 'Family' },
-        { name: 'University Student', path: '/student', icon: GraduationCap, badge: 'Pass' },
-      ],
-    },
-    {
-      title: 'Academic & Fleet Management',
-      items: [
-        { name: 'Student Directory', path: '/students', icon: Users, highlight: true },
-        { name: 'Bus & Route Timetables', path: '/buses', icon: Bus },
-        { name: 'Bus-Wise Manifest', path: '/manifest', icon: FileSpreadsheet },
-      ],
-    },
-    {
-      title: 'Live Transit & Biometrics',
-      items: [
-        { name: 'Live GPS Bus Tracking', path: '/tracking', icon: MapPin, live: true },
-        { name: 'Face ID Terminal', path: '/attendance', icon: ScanFace, highlight: true },
-        { name: 'Boarding & Departure', path: '/boarding-records', icon: ClipboardCheck },
-      ],
-    },
-    {
-      title: 'Intelligence & Records',
-      items: [
-        { name: 'Transport Reports & Audit', path: '/reports', icon: FileBarChart2 },
-        { name: 'System Settings', path: '/settings', icon: Settings },
-      ],
-    },
-  ];
+  const handleLogout = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
+
+  // Role-Specific Navigation Definitions
+  const getRoleSections = () => {
+    switch (currentRoleId) {
+      case 'admin':
+        return [
+          {
+            title: 'Executive Operations',
+            items: [
+              { name: 'Admin Dashboard', path: '/admin', icon: ShieldAlert, badge: 'Full Access' },
+            ],
+          },
+          {
+            title: 'Academic & Fleet Management',
+            items: [
+              { name: 'Student Directory', path: '/students', icon: Users, highlight: true },
+              { name: 'Bus Management', path: '/buses', icon: Bus },
+              { name: 'Bus-Wise Manifest', path: '/manifest', icon: FileSpreadsheet },
+            ],
+          },
+          {
+            title: 'Live Transit & Biometrics',
+            items: [
+              { name: 'Live GPS Bus Tracking', path: '/tracking', icon: MapPin, live: true },
+              { name: 'Face ID Terminal', path: '/attendance', icon: ScanFace, highlight: true },
+              { name: 'Boarding & Departure', path: '/boarding-records', icon: ClipboardCheck },
+            ],
+          },
+          {
+            title: 'Intelligence & Preferences',
+            items: [
+              { name: 'Transport Reports & Audit', path: '/reports', icon: FileBarChart2 },
+              { name: 'System Settings', path: '/settings', icon: Settings },
+            ],
+          },
+        ];
+
+      case 'staff':
+        return [
+          {
+            title: 'Transport Operations',
+            items: [
+              { name: 'Staff Console', path: '/staff', icon: Bus, badge: 'Driver' },
+            ],
+          },
+          {
+            title: 'Assigned Fleet & Manifest',
+            items: [
+              { name: 'Bus & Route Timetables', path: '/buses', icon: Bus },
+              { name: 'Passenger Manifest', path: '/manifest', icon: FileSpreadsheet },
+              { name: 'Live Route Tracking', path: '/tracking', icon: MapPin, live: true },
+            ],
+          },
+          {
+            title: 'Doorway Biometrics',
+            items: [
+              { name: 'Doorway Face ID Scanner', path: '/attendance', icon: ScanFace, highlight: true },
+              { name: 'Boarding & Departure Log', path: '/boarding-records', icon: ClipboardCheck },
+            ],
+          },
+        ];
+
+      case 'parent':
+        return [
+          {
+            title: 'Family Transit Portal',
+            items: [
+              { name: 'Parent Dashboard', path: '/parent', icon: Users, badge: 'Ward Status' },
+              { name: 'Assigned Bus Tracking', path: '/tracking', icon: MapPin, live: true },
+            ],
+          },
+        ];
+
+      case 'student':
+        return [
+          {
+            title: 'Student Transit Portal',
+            items: [
+              { name: 'Student Portal & Pass', path: '/student', icon: GraduationCap, badge: 'Transit Pass' },
+              { name: 'Assigned Bus Tracking', path: '/tracking', icon: MapPin, live: true },
+              { name: 'My Travel Records', path: '/boarding-records', icon: ClipboardCheck },
+            ],
+          },
+        ];
+
+      default:
+        return [];
+    }
+  };
+
+  const navigationSections = getRoleSections();
 
   return (
     <>
@@ -103,27 +167,31 @@ export function Sidebar({ isOpen, onClose }) {
           </button>
         </div>
 
-        {/* Current Active Role Indicator */}
-        <div className="px-4 py-3 bg-slate-900/40 border-b border-slate-800/50">
-          <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
-            <span className="uppercase tracking-wider font-semibold text-[10px] text-slate-400">Active View</span>
-            <span className="flex items-center gap-1 text-[11px] text-blue-400 font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
-              Demo Mode
-            </span>
-          </div>
-          <div className="flex items-center gap-2.5 p-2 rounded-xl bg-slate-800/50 border border-slate-700/60">
-            <img
-              src={currentUser.avatar}
-              alt={currentUser.name}
-              className="w-8 h-8 rounded-lg object-cover ring-1 ring-blue-500/30"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-white truncate">{currentUser.name}</p>
-              <p className="text-[11px] text-blue-400 font-medium truncate">{currentUser.label}</p>
+        {/* Current Active Account Card */}
+        {currentUser && (
+          <div className="px-4 py-3 bg-slate-900/40 border-b border-slate-800/50">
+            <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
+              <span className="uppercase tracking-wider font-semibold text-[10px] text-slate-400">
+                Authenticated
+              </span>
+              <span className="flex items-center gap-1 text-[11px] text-emerald-400 font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                Active Session
+              </span>
+            </div>
+            <div className="flex items-center gap-2.5 p-2 rounded-xl bg-slate-800/50 border border-slate-700/60">
+              <img
+                src={currentUser.avatar}
+                alt={currentUser.name}
+                className="w-8 h-8 rounded-lg object-cover ring-1 ring-blue-500/30"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-semibold text-white truncate">{currentUser.name}</p>
+                <p className="text-[11px] text-blue-400 font-medium truncate">{currentUser.label}</p>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Navigation Links */}
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
@@ -135,7 +203,6 @@ export function Sidebar({ isOpen, onClose }) {
               <div className="space-y-1">
                 {section.items.map((item) => {
                   const Icon = item.icon;
-                  const isActive = location.pathname === item.path;
 
                   return (
                     <NavLink
@@ -155,9 +222,7 @@ export function Sidebar({ isOpen, onClose }) {
                       <div className="flex items-center gap-2.5 min-w-0">
                         <Icon
                           className={`w-4 h-4 shrink-0 transition-colors ${
-                            isActive
-                              ? 'text-white'
-                              : item.highlight
+                            item.highlight
                               ? 'text-blue-400 group-hover:text-blue-300'
                               : 'text-slate-400 group-hover:text-slate-200'
                           }`}
@@ -173,13 +238,7 @@ export function Sidebar({ isOpen, onClose }) {
                       )}
 
                       {item.badge && !item.live && (
-                        <span
-                          className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
-                            isActive
-                              ? 'bg-blue-700 text-blue-100'
-                              : 'bg-slate-800 text-slate-400 group-hover:text-slate-300'
-                          }`}
-                        >
+                        <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 group-hover:text-slate-300">
                           {item.badge}
                         </span>
                       )}
@@ -191,19 +250,19 @@ export function Sidebar({ isOpen, onClose }) {
           ))}
         </div>
 
-        {/* System Telemetry Footer */}
-        <div className="p-4 border-t border-slate-800/80 bg-slate-950/40">
-          <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-xs space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-slate-400 font-medium">University Fleet</span>
-              <span className="text-emerald-400 font-semibold flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 4 Solapur Buses
-              </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-slate-400 font-medium">Campus Gateway</span>
-              <span className="text-blue-400 font-semibold truncate max-w-[110px]">MIT-VPU Campus</span>
-            </div>
+        {/* Footer with Clearly Visible Logout Button */}
+        <div className="p-4 border-t border-slate-800/80 bg-slate-950/40 space-y-2.5">
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold text-rose-300 hover:text-white bg-rose-500/10 hover:bg-rose-600 border border-rose-500/25 transition-all shadow-xs"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Sign Out ({currentUser?.label || 'Account'})</span>
+          </button>
+
+          <div className="flex items-center justify-between text-[11px] text-slate-500 px-1 pt-1">
+            <span>VisionTrack Prototype</span>
+            <span className="font-mono text-[10px]">v1.0-DEMO</span>
           </div>
         </div>
       </aside>

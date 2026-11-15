@@ -19,6 +19,7 @@ import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { useTransport } from '../../context/TransportContext';
+import { useAuth } from '../../context/AuthContext';
 import { UNIVERSITY_INFO } from '../../data/mockData';
 
 // Custom Marker Generator
@@ -52,17 +53,21 @@ const createStopIcon = (order, isCampus = false) => {
 
 export function LiveBusTracking() {
   const { buses, students } = useTransport();
+  const { currentRoleId } = useAuth();
 
-  const [selectedBusId, setSelectedBusId] = useState(buses[0]?.id || 'BUS-01');
+  const isAssignedOnly = currentRoleId === 'parent' || currentRoleId === 'student' || currentRoleId === 'staff';
+  const displayBuses = isAssignedOnly ? buses.filter(b => b.id === 'BUS-01') : buses;
+
+  const [selectedBusId, setSelectedBusId] = useState(isAssignedOnly ? 'BUS-01' : buses[0]?.id || 'BUS-01');
   const [filterRoute, setFilterRoute] = useState('ALL');
   const [filterStatus, setFilterStatus] = useState('ALL');
 
-  const selectedBus = buses.find(b => b.id === selectedBusId) || buses[0];
+  const selectedBus = displayBuses.find(b => b.id === selectedBusId) || displayBuses[0] || buses[0];
 
   const assignedStudentsCount = students.filter(s => s.assignedBus === selectedBus.id).length;
 
   // Filtered buses list
-  const filteredBuses = buses.filter(bus => {
+  const filteredBuses = displayBuses.filter(bus => {
     const matchesRoute = filterRoute === 'ALL' || bus.routeNumber === filterRoute;
     const matchesStatus = filterStatus === 'ALL' || bus.status === filterStatus;
     return matchesRoute && matchesStatus;
@@ -119,7 +124,7 @@ export function LiveBusTracking() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Bus Toggles */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          {buses.map((bus) => {
+          {displayBuses.map((bus) => {
             const isSelected = bus.id === selectedBus.id;
             return (
               <button
@@ -201,7 +206,7 @@ export function LiveBusTracking() {
               ))}
 
               {/* All Buses Markers */}
-              {buses.map((bus) => {
+              {displayBuses.map((bus) => {
                 const isSelected = bus.id === selectedBus.id;
                 return (
                   <Marker

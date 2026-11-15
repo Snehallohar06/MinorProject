@@ -21,12 +21,18 @@ import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { useTransport } from '../../context/TransportContext';
+import { useAuth } from '../../context/AuthContext';
 import { UNIVERSITY_INFO } from '../../data/mockData';
 
 export function BusManagement() {
   const { buses, students, updateBus, addBus, updateBusStop } = useTransport();
+  const { currentRoleId } = useAuth();
 
-  const [selectedBusId, setSelectedBusId] = useState(buses[0]?.id || 'BUS-01');
+  const isStaff = currentRoleId === 'staff';
+  const isAdmin = currentRoleId === 'admin';
+  const managedBuses = isStaff ? buses.filter(b => b.id === 'BUS-01') : buses;
+
+  const [selectedBusId, setSelectedBusId] = useState(isStaff ? 'BUS-01' : buses[0]?.id || 'BUS-01');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
 
@@ -41,13 +47,13 @@ export function BusManagement() {
   const [busForm, setBusForm] = useState({});
   const [stopForm, setStopForm] = useState({ name: '', scheduledTime: '' });
 
-  const activeBus = buses.find(b => b.id === selectedBusId) || buses[0];
+  const activeBus = managedBuses.find(b => b.id === selectedBusId) || managedBuses[0] || buses[0];
 
   // Assigned students for selected bus
   const assignedStudents = students.filter(s => s.assignedBus === activeBus.id);
 
   // Filtered bus list
-  const filteredBuses = buses.filter(b => {
+  const filteredBuses = managedBuses.filter(b => {
     const matchesSearch =
       b.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
       b.vehicleNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -59,18 +65,21 @@ export function BusManagement() {
   });
 
   const handleOpenEditBus = (bus) => {
+    if (!isAdmin) return;
     setBusForm({ ...bus });
     setShowEditBusModal(true);
   };
 
   const handleSaveBusEdit = (e) => {
     e.preventDefault();
+    if (!isAdmin) return;
     updateBus(busForm.id, busForm);
     setShowEditBusModal(false);
     triggerAlert(`Bus ${busForm.id} (${busForm.vehicleNumber}) details updated successfully.`);
   };
 
   const handleOpenEditStop = (stop) => {
+    if (!isAdmin) return;
     setSelectedStop(stop);
     setStopForm({ name: stop.name, scheduledTime: stop.scheduledTime });
     setShowEditStopModal(true);
@@ -78,6 +87,7 @@ export function BusManagement() {
 
   const handleSaveStopEdit = (e) => {
     e.preventDefault();
+    if (!isAdmin) return;
     updateBusStop(activeBus.id, selectedStop.id, stopForm);
     setShowEditStopModal(false);
     triggerAlert(`Route stop ${stopForm.name} updated to ${stopForm.scheduledTime}.`);
@@ -107,34 +117,36 @@ export function BusManagement() {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <Button
-            variant="primary"
-            size="sm"
-            icon={Plus}
-            onClick={() => {
-              setBusForm({
-                id: `BUS-0${buses.length + 1}`,
-                routeNumber: `Route 0${buses.length + 1}`,
-                routeName: `Route 0${buses.length + 1} (Custom Transit)`,
-                vehicleNumber: 'MH-14/XX-0000',
-                driverName: 'New Driver',
-                driverPhone: '+91 98000 00000 (Sample)',
-                attendantName: 'New Attendant',
-                capacity: 50,
-                status: 'Parked',
-                speed: 0,
-                nextStop: 'MIT-VPU Campus',
-                etaNextStop: '08:10 AM',
-                stops: [
-                  { id: 'S-01', name: 'Starting Point', scheduledTime: '07:15 AM', order: 1 },
-                  { id: 'S-02', name: 'MIT-VPU Campus', scheduledTime: '08:10 AM', order: 2 }
-                ]
-              });
-              setShowAddBusModal(true);
-            }}
-          >
-            Register University Bus
-          </Button>
+          {isAdmin && (
+            <Button
+              variant="primary"
+              size="sm"
+              icon={Plus}
+              onClick={() => {
+                setBusForm({
+                  id: `BUS-0${buses.length + 1}`,
+                  routeNumber: `Route 0${buses.length + 1}`,
+                  routeName: `Route 0${buses.length + 1} (Custom Transit)`,
+                  vehicleNumber: 'MH-14/XX-0000',
+                  driverName: 'New Driver',
+                  driverPhone: '+91 98000 00000 (Sample)',
+                  attendantName: 'New Attendant',
+                  capacity: 50,
+                  status: 'Parked',
+                  speed: 0,
+                  nextStop: 'MIT-VPU Campus',
+                  etaNextStop: '08:10 AM',
+                  stops: [
+                    { id: 'S-01', name: 'Starting Point', scheduledTime: '07:15 AM', order: 1 },
+                    { id: 'S-02', name: 'MIT-VPU Campus', scheduledTime: '08:10 AM', order: 2 }
+                  ]
+                });
+                setShowAddBusModal(true);
+              }}
+            >
+              Register University Bus
+            </Button>
+          )}
         </div>
       </div>
 
@@ -229,16 +241,18 @@ export function BusManagement() {
               title={`${activeBus.routeNumber} – Ordered Route Stops & Scheduled Timings`}
               subtitle={`Vehicle: ${activeBus.vehicleNumber} (Sample) • Driver: ${activeBus.driverName} (Sample) • Attendant: ${activeBus.attendantName} (Sample)`}
               action={
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    icon={Edit3}
-                    onClick={() => handleOpenEditBus(activeBus)}
-                  >
-                    Edit Bus Info
-                  </Button>
-                </div>
+                isAdmin && (
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      icon={Edit3}
+                      onClick={() => handleOpenEditBus(activeBus)}
+                    >
+                      Edit Bus Info
+                    </Button>
+                  </div>
+                )
               }
             />
 
@@ -250,7 +264,7 @@ export function BusManagement() {
                     <th className="py-3 px-4">Designated Location / Chowk</th>
                     <th className="py-3 px-4">Scheduled Morning Time</th>
                     <th className="py-3 px-4">Allocated Students</th>
-                    <th className="py-3 px-4 sm:px-6 text-right">Edit Timing</th>
+                    {isAdmin && <th className="py-3 px-4 sm:px-6 text-right">Edit Timing</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-slate-700">
@@ -297,15 +311,17 @@ export function BusManagement() {
                             {stopStudentCount} student{stopStudentCount !== 1 ? 's' : ''}
                           </span>
                         </td>
-                        <td className="py-3 px-4 sm:px-6 text-right">
-                          <button
-                            onClick={() => handleOpenEditStop(stop)}
-                            className="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                            title="Edit Timing"
-                          >
-                            <Edit3 className="w-3.5 h-3.5" />
-                          </button>
-                        </td>
+                        {isAdmin && (
+                          <td className="py-3 px-4 sm:px-6 text-right">
+                            <button
+                              onClick={() => handleOpenEditStop(stop)}
+                              className="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                              title="Edit Timing"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+                          </td>
+                        )}
                       </tr>
                     );
                   })}
@@ -386,7 +402,7 @@ export function BusManagement() {
       </div>
 
       {/* EDIT BUS MODAL */}
-      {showEditBusModal && (
+      {showEditBusModal && isAdmin && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -491,7 +507,7 @@ export function BusManagement() {
       )}
 
       {/* EDIT STOP MODAL */}
-      {showEditStopModal && selectedStop && (
+      {showEditStopModal && selectedStop && isAdmin && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -539,7 +555,7 @@ export function BusManagement() {
       )}
 
       {/* ADD BUS MODAL */}
-      {showAddBusModal && (
+      {showAddBusModal && isAdmin && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">

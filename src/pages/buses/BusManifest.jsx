@@ -16,16 +16,21 @@ import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { useTransport } from '../../context/TransportContext';
+import { useAuth } from '../../context/AuthContext';
 import { UNIVERSITY_INFO } from '../../data/mockData';
 
 export function BusManifest() {
   const { buses, students, boardingRecords } = useTransport();
+  const { currentRoleId } = useAuth();
 
-  const [selectedBusId, setSelectedBusId] = useState(buses[0]?.id || 'BUS-01');
+  const isStaff = currentRoleId === 'staff';
+  const availableBuses = isStaff ? buses.filter(b => b.id === 'BUS-01') : buses;
+
+  const [selectedBusId, setSelectedBusId] = useState(isStaff ? 'BUS-01' : buses[0]?.id || 'BUS-01');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
 
-  const selectedBus = buses.find(b => b.id === selectedBusId) || buses[0];
+  const selectedBus = availableBuses.find(b => b.id === selectedBusId) || availableBuses[0] || buses[0];
 
   // Assigned students for selected bus
   const busStudents = students.filter(s => s.assignedBus === selectedBus.id);
@@ -81,7 +86,7 @@ export function BusManifest() {
 
       {/* Bus Selectors (hidden in print) */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 print:hidden">
-        {buses.map((b) => (
+        {availableBuses.map((b) => (
           <button
             key={b.id}
             onClick={() => setSelectedBusId(b.id)}
