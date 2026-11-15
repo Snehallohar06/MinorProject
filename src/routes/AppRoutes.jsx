@@ -5,9 +5,12 @@ import { AdminDashboard } from '../pages/admin/AdminDashboard';
 import { StaffDashboard } from '../pages/staff/StaffDashboard';
 import { ParentDashboard } from '../pages/parent/ParentDashboard';
 import { StudentDashboard } from '../pages/student/StudentDashboard';
+import { StudentManagement } from '../pages/students/StudentManagement';
+import { BusManagement } from '../pages/buses/BusManagement';
+import { BusManifest } from '../pages/buses/BusManifest';
 import { LiveBusTracking } from '../pages/tracking/LiveBusTracking';
 import { FaceRecognitionDemo } from '../pages/attendance/FaceRecognitionDemo';
-import { BusManifest } from '../pages/buses/BusManifest';
+import { BoardingRecords } from '../pages/boarding/BoardingRecords';
 import { TravelReports } from '../pages/reports/TravelReports';
 import { SystemSettings } from '../pages/settings/SystemSettings';
 import { NotFound } from '../pages/NotFound';
@@ -25,10 +28,17 @@ export function AppRoutes() {
         <Route path="/parent" element={<ParentDashboard />} />
         <Route path="/student" element={<StudentDashboard />} />
 
-        {/* Core System Features */}
+        {/* Academic & Fleet Management */}
+        <Route path="/students" element={<StudentManagement />} />
+        <Route path="/buses" element={<BusManagement />} />
+        <Route path="/manifest" element={<BusManifest />} />
+
+        {/* Live Transit & Biometrics */}
         <Route path="/tracking" element={<LiveBusTracking />} />
         <Route path="/attendance" element={<FaceRecognitionDemo />} />
-        <Route path="/buses" element={<BusManifest />} />
+        <Route path="/boarding-records" element={<BoardingRecords />} />
+
+        {/* Intelligence & Settings */}
         <Route path="/reports" element={<TravelReports />} />
         <Route path="/settings" element={<SystemSettings />} />
 

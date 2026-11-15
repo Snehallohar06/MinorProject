@@ -2,21 +2,22 @@ import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   ShieldAlert,
-  LayoutDashboard,
   Users,
   Bus,
   ScanFace,
   MapPin,
   FileBarChart2,
   Settings,
-  UserCheck,
   GraduationCap,
   Sparkles,
-  ChevronRight,
   Radio,
+  FileSpreadsheet,
+  BookOpen,
+  ClipboardCheck,
   X
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { UNIVERSITY_INFO } from '../../data/mockData';
 
 export function Sidebar({ isOpen, onClose }) {
   const { currentRoleId, currentUser } = useAuth();
@@ -29,21 +30,29 @@ export function Sidebar({ isOpen, onClose }) {
         { name: 'Admin Dashboard', path: '/admin', icon: ShieldAlert, badge: 'Full Access' },
         { name: 'Transport Staff', path: '/staff', icon: Bus, badge: 'Live Ops' },
         { name: 'Parent Portal', path: '/parent', icon: Users, badge: 'Family' },
-        { name: 'Student Portal', path: '/student', icon: GraduationCap, badge: 'Pass' },
+        { name: 'University Student', path: '/student', icon: GraduationCap, badge: 'Pass' },
       ],
     },
     {
-      title: 'Monitoring & Safety',
+      title: 'Academic & Fleet Management',
       items: [
-        { name: 'Live GPS Tracking', path: '/tracking', icon: MapPin, live: true },
-        { name: 'Face ID & Attendance', path: '/attendance', icon: ScanFace, highlight: true },
-        { name: 'Bus Roster & Manifest', path: '/buses', icon: UserCheck },
+        { name: 'Student Directory', path: '/students', icon: Users, highlight: true },
+        { name: 'Bus & Route Timetables', path: '/buses', icon: Bus },
+        { name: 'Bus-Wise Manifest', path: '/manifest', icon: FileSpreadsheet },
+      ],
+    },
+    {
+      title: 'Live Transit & Biometrics',
+      items: [
+        { name: 'Live GPS Bus Tracking', path: '/tracking', icon: MapPin, live: true },
+        { name: 'Face ID Terminal', path: '/attendance', icon: ScanFace, highlight: true },
+        { name: 'Boarding & Departure', path: '/boarding-records', icon: ClipboardCheck },
       ],
     },
     {
       title: 'Intelligence & Records',
       items: [
-        { name: 'Travel & Log Reports', path: '/reports', icon: FileBarChart2 },
+        { name: 'Transport Reports & Audit', path: '/reports', icon: FileBarChart2 },
         { name: 'System Settings', path: '/settings', icon: Settings },
       ],
     },
@@ -66,7 +75,7 @@ export function Sidebar({ isOpen, onClose }) {
         }`}
       >
         {/* Brand Header */}
-        <div className="h-18 px-6 flex items-center justify-between border-b border-slate-800/80 bg-slate-950/30">
+        <div className="h-18 px-5 flex items-center justify-between border-b border-slate-800/80 bg-slate-950/40">
           <NavLink to="/" className="flex items-center gap-3 group">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/25 group-hover:scale-105 transition-transform">
               <ScanFace className="w-6 h-6 text-white" />
@@ -75,10 +84,12 @@ export function Sidebar({ isOpen, onClose }) {
               <div className="flex items-center gap-1.5">
                 <span className="text-lg font-bold tracking-tight text-white">VisionTrack</span>
                 <span className="text-[10px] font-bold uppercase tracking-wider bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded border border-blue-500/30">
-                  AI v1.0
+                  MIT-VPU
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400">Student & Fleet Safety</p>
+              <p className="text-[10px] text-slate-400 truncate max-w-[170px]">
+                MIT Vishwaprayag University
+              </p>
             </div>
           </NavLink>
 
@@ -115,10 +126,10 @@ export function Sidebar({ isOpen, onClose }) {
         </div>
 
         {/* Navigation Links */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6">
+        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
           {navigationSections.map((section, idx) => (
             <div key={idx} className="space-y-1">
-              <h5 className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+              <h5 className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
                 {section.title}
               </h5>
               <div className="space-y-1">
@@ -134,16 +145,16 @@ export function Sidebar({ isOpen, onClose }) {
                         if (window.innerWidth < 1024) onClose();
                       }}
                       className={({ isActive }) =>
-                        `group flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
+                        `group flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-150 ${
                           isActive
                             ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
                             : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
                         }`
                       }
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         <Icon
-                          className={`w-5 h-5 shrink-0 transition-colors ${
+                          className={`w-4 h-4 shrink-0 transition-colors ${
                             isActive
                               ? 'text-white'
                               : item.highlight
@@ -155,7 +166,7 @@ export function Sidebar({ isOpen, onClose }) {
                       </div>
 
                       {item.live && (
-                        <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider bg-rose-500/20 text-rose-300 px-1.5 py-0.5 rounded border border-rose-500/30">
+                        <span className="flex items-center gap-1 text-[9px] font-semibold uppercase tracking-wider bg-rose-500/20 text-rose-300 px-1.5 py-0.5 rounded border border-rose-500/30">
                           <Radio className="w-2.5 h-2.5 animate-pulse text-rose-400" />
                           Live
                         </span>
@@ -184,17 +195,14 @@ export function Sidebar({ isOpen, onClose }) {
         <div className="p-4 border-t border-slate-800/80 bg-slate-950/40">
           <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-xs space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-slate-400 font-medium">GPS Satellites</span>
+              <span className="text-slate-400 font-medium">University Fleet</span>
               <span className="text-emerald-400 font-semibold flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 18 Active
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 4 Solapur Buses
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-400 font-medium">Edge AI Camera</span>
-              <span className="text-blue-400 font-semibold">Ready (99.4%)</span>
-            </div>
-            <div className="w-full bg-slate-800 h-1 rounded-full overflow-hidden">
-              <div className="bg-blue-500 h-full w-[99%]" />
+              <span className="text-slate-400 font-medium">Campus Gateway</span>
+              <span className="text-blue-400 font-semibold truncate max-w-[110px]">MIT-VPU Campus</span>
             </div>
           </div>
         </div>

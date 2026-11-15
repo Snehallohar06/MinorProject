@@ -10,15 +10,22 @@ import {
   ArrowRight,
   Fingerprint,
   Radio,
-  FileSpreadsheet
+  FileSpreadsheet,
+  GraduationCap,
+  Calendar
 } from 'lucide-react';
 import { StatCard } from '../../components/common/StatCard';
 import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
-import { MOCK_STATS, MOCK_BUSES, MOCK_RECENT_LOGS } from '../../data/mockData';
+import { useTransport } from '../../context/TransportContext';
+import { MOCK_STATS, UNIVERSITY_INFO } from '../../data/mockData';
 
 export function AdminDashboard() {
+  const { students, buses, boardingRecords } = useTransport();
+
+  const activeBusesCount = buses.filter(b => b.status === 'In Transit').length;
+
   return (
     <div className="space-y-6">
       {/* Banner / Welcome */}
@@ -26,13 +33,13 @@ export function AdminDashboard() {
         <div className="relative z-10 max-w-2xl space-y-2">
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-semibold border border-blue-500/30">
             <Radio className="w-3.5 h-3.5 text-rose-400 animate-pulse" />
-            Active Fleet Telemetry & AI Verification
+            MIT Vishwaprayag University • Fleet Telemetry & Biometrics
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Central Safety & Transit Operations
+            Central University Transport Operations
           </h2>
           <p className="text-sm sm:text-base text-slate-300">
-            Real-time biometric boarding verification, continuous GPS tracking, and safety monitoring across all school transit routes.
+            Real-time biometric student boarding verification, OpenStreetMap live bus tracking, and passenger manifest management across Solapur transit routes.
           </p>
           <div className="pt-2 flex flex-wrap gap-3">
             <NavLink to="/tracking">
@@ -40,9 +47,14 @@ export function AdminDashboard() {
                 Open Live GPS Map
               </Button>
             </NavLink>
-            <NavLink to="/attendance">
-              <Button variant="secondary" icon={ScanFace}>
-                Launch Face Recognition Demo
+            <NavLink to="/students">
+              <Button variant="secondary" icon={Users}>
+                Student Directory ({students.length})
+              </Button>
+            </NavLink>
+            <NavLink to="/buses">
+              <Button variant="secondary" icon={Bus}>
+                Bus & Timetables
               </Button>
             </NavLink>
           </div>
@@ -57,58 +69,58 @@ export function AdminDashboard() {
       {/* KPI Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <StatCard
-          title="Students Monitored"
-          value={MOCK_STATS.totalStudents}
-          change="+3.4%"
+          title="University Students"
+          value={students.length}
+          change="+4.2%"
           trend="up"
-          changeLabel="enrolled transit"
-          icon={Users}
+          changeLabel="enrolled in transit"
+          icon={GraduationCap}
           iconColor="text-blue-600"
           iconBg="bg-blue-50"
         />
         <StatCard
-          title="Active Buses In Transit"
-          value={MOCK_STATS.activeBuses}
-          badge={<Badge variant="success">All Connected</Badge>}
-          changeLabel="18 of 18 on schedule"
+          title="Active University Buses"
+          value={`${activeBusesCount} / ${buses.length}`}
+          badge={<Badge variant="success">All Operating</Badge>}
+          changeLabel="4 Solapur routes live"
           icon={Bus}
           iconColor="text-emerald-600"
           iconBg="bg-emerald-50"
         />
         <StatCard
-          title="Face ID AI Accuracy"
+          title="Face ID AI Precision"
           value={MOCK_STATS.faceRecognitionAccuracy}
-          change="99.4%"
+          change="99.2%"
           trend="up"
-          changeLabel="2.1% fingerprint fallback"
+          changeLabel="2.4% fingerprint fallback"
           icon={ScanFace}
           iconColor="text-indigo-600"
           iconBg="bg-indigo-50"
         />
         <StatCard
-          title="On-Time Fleet Index"
+          title="Fleet On-Time Index"
           value={MOCK_STATS.onTimePerformance}
-          change="+0.8%"
+          change="+1.1%"
           trend="up"
-          changeLabel="vs target (95%)"
+          changeLabel="vs campus arrival target"
           icon={Clock}
           iconColor="text-amber-600"
           iconBg="bg-amber-50"
         />
       </div>
 
-      {/* Two Column Layout: Live Fleet Status & Recent Biometric Boardings */}
+      {/* Two Column Layout: Recent Biometric Boardings & Active Fleet Snapshot */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column (2 cols): Recent Biometric Boarding Logs */}
+        {/* Left Column (2 cols): Boarding Stream */}
         <div className="lg:col-span-2 space-y-6">
           <Card>
             <CardHeader
-              title="Recent Boarding & Departure Events"
-              subtitle="Real-time log stream from on-bus edge cameras and fingerprint scanners"
+              title="Recent Student Boarding & Departure Events"
+              subtitle="Real-time biometric event feed from on-bus edge cameras and fingerprint scanners"
               action={
-                <NavLink to="/attendance">
+                <NavLink to="/boarding-records">
                   <Button variant="ghost" size="sm" icon={ArrowRight} iconPosition="right">
-                    View Camera Feed
+                    View All Records
                   </Button>
                 </NavLink>
               }
@@ -119,19 +131,23 @@ export function AdminDashboard() {
                   <tr>
                     <th className="py-3 px-4 sm:px-6">Student</th>
                     <th className="py-3 px-4">Bus / Route</th>
+                    <th className="py-3 px-4">Stop / Chowk</th>
                     <th className="py-3 px-4">Method</th>
-                    <th className="py-3 px-4">Timestamp</th>
-                    <th className="py-3 px-4 sm:px-6 text-right">Status</th>
+                    <th className="py-3 px-4 sm:px-6 text-right">Timestamp</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-slate-700">
-                  {MOCK_RECENT_LOGS.map((log) => (
+                  {boardingRecords.slice(0, 5).map((log) => (
                     <tr key={log.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="py-3 px-4 sm:px-6">
-                        <div className="font-semibold text-slate-900">{log.student}</div>
-                        <div className="text-[11px] text-slate-400">{log.studentId}</div>
+                        <div className="font-semibold text-slate-900">{log.studentName}</div>
+                        <div className="text-[11px] text-blue-600 font-mono">{log.studentId}</div>
                       </td>
-                      <td className="py-3 px-4 font-medium text-slate-800">{log.bus}</td>
+                      <td className="py-3 px-4">
+                        <span className="font-medium text-slate-800">{log.busId}</span>
+                        <span className="text-[11px] text-slate-400 block">{log.routeNumber}</span>
+                      </td>
+                      <td className="py-3 px-4 text-slate-700">{log.stopName}</td>
                       <td className="py-3 px-4">
                         <span className="inline-flex items-center gap-1.5 font-medium">
                           {log.method.includes('Face') ? (
@@ -140,12 +156,11 @@ export function AdminDashboard() {
                             <Fingerprint className="w-3.5 h-3.5 text-amber-600" />
                           )}
                           <span className="text-xs">{log.method}</span>
-                          <span className="text-[10px] text-slate-400">({log.confidence})</span>
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-slate-500 font-mono text-xs">{log.time}</td>
                       <td className="py-3 px-4 sm:px-6 text-right">
-                        <Badge variant="success">Verified</Badge>
+                        <span className="font-mono text-slate-900 font-semibold">{log.timestamp}</span>
+                        <span className="text-[10px] text-slate-400 block">{log.eventType}</span>
                       </td>
                     </tr>
                   ))}
@@ -159,8 +174,8 @@ export function AdminDashboard() {
         <div className="space-y-6">
           <Card>
             <CardHeader
-              title="Active Fleet Snapshot"
-              subtitle="Current positions & telemetry"
+              title="University Fleet Status"
+              subtitle="4 Solapur routes in transit"
               action={
                 <NavLink to="/tracking">
                   <Button variant="ghost" size="sm">
@@ -169,8 +184,8 @@ export function AdminDashboard() {
                 </NavLink>
               }
             />
-            <CardContent className="space-y-4">
-              {MOCK_BUSES.map((bus) => (
+            <CardContent className="space-y-3.5">
+              {buses.map((bus) => (
                 <div
                   key={bus.id}
                   className="p-3.5 rounded-xl border border-slate-100 bg-slate-50/50 hover:bg-slate-50 transition-colors space-y-2"
@@ -184,10 +199,10 @@ export function AdminDashboard() {
                         <h4 className="text-xs font-bold text-slate-900 leading-tight">
                           {bus.routeNumber}
                         </h4>
-                        <p className="text-[11px] text-slate-500">{bus.driverName}</p>
+                        <p className="text-[10px] text-slate-400 font-mono">{bus.vehicleNumber}</p>
                       </div>
                     </div>
-                    <Badge variant={bus.status === 'In Transit' ? 'primary' : 'default'}>
+                    <Badge variant={bus.status === 'In Transit' ? 'primary' : 'default'} size="sm">
                       {bus.status}
                     </Badge>
                   </div>
@@ -195,11 +210,11 @@ export function AdminDashboard() {
                   <div className="grid grid-cols-2 gap-2 text-[11px] pt-1 border-t border-slate-200/60 text-slate-600">
                     <div>
                       <span className="text-slate-400">Next: </span>
-                      <span className="font-semibold">{bus.nextStop}</span>
+                      <span className="font-semibold text-slate-800">{bus.nextStop}</span>
                     </div>
                     <div className="text-right">
-                      <span className="text-slate-400">Speed: </span>
-                      <span className="font-mono font-semibold">{bus.speed} km/h</span>
+                      <span className="text-slate-400">ETA: </span>
+                      <span className="font-mono font-semibold text-blue-600">{bus.etaNextStop}</span>
                     </div>
                   </div>
                 </div>
@@ -207,29 +222,14 @@ export function AdminDashboard() {
             </CardContent>
           </Card>
 
-          {/* Quick Shortcuts */}
+          {/* Quick Notice */}
           <Card className="p-4 bg-gradient-to-br from-blue-50/70 to-slate-50 border-blue-100">
             <h4 className="text-xs font-bold uppercase tracking-wider text-blue-900 mb-2">
-              Minor Project Modules
+              Timetable Validity Note
             </h4>
-            <div className="space-y-1.5 text-xs text-slate-600">
-              <div className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-                <span>Face Recognition AI with confidence metrics</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-                <span>Live OpenStreetMap GPS Tracking</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-                <span>Separate Staff, Parent & Student Dashboards</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-                <span>Automated Boarding/Departure Logs & Reports</span>
-              </div>
-            </div>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Timings apply from <strong className="text-slate-800">24 August 2026 to 12 September 2026</strong>. Route stop schedules are stored as supplied university baseline schedules.
+            </p>
           </Card>
         </div>
       </div>

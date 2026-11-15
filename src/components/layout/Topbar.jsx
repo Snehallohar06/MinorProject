@@ -50,33 +50,42 @@ export function Topbar({ onMenuClick }) {
   const getHeaderMeta = () => {
     const path = location.pathname;
     if (path === '/' || path === '/admin') {
-      return { title: 'Executive Admin Dashboard', category: 'System Overview' };
+      return { title: 'Executive Admin Operations', category: 'MIT Vishwaprayag University' };
     }
     if (path === '/staff') {
       return { title: 'Transport Staff Console', category: 'Fleet Operations' };
     }
     if (path === '/parent') {
-      return { title: 'Parent Portal & Child Transit', category: 'Family Security' };
+      return { title: 'Parent Portal & Transit Status', category: 'Family Portal' };
     }
     if (path === '/student') {
-      return { title: 'Student Pass & Trip History', category: 'Student ID' };
+      return { title: 'University Student Transit Pass', category: 'Digital Pass' };
     }
-    if (path === '/tracking') {
-      return { title: 'Live GPS Bus Tracking', category: 'Real-Time Map' };
-    }
-    if (path === '/attendance') {
-      return { title: 'Vision Face Recognition', category: 'Biometric AI Engine' };
+    if (path === '/students') {
+      return { title: 'University Student Directory', category: 'Academic Transit' };
     }
     if (path === '/buses') {
-      return { title: 'Bus-wise Student Manifest', category: 'Fleet Roster' };
+      return { title: 'University Bus & Route Timetables', category: 'Fleet Schedules' };
+    }
+    if (path === '/manifest') {
+      return { title: 'Bus-Wise Passenger Manifest', category: 'Passenger Roll' };
+    }
+    if (path === '/tracking') {
+      return { title: 'Live GPS University Bus Tracking', category: 'Real-Time Telemetry' };
+    }
+    if (path === '/attendance') {
+      return { title: 'Vision Face Recognition Terminal', category: 'Edge AI Biometrics' };
+    }
+    if (path === '/boarding-records') {
+      return { title: 'Boarding & Departure Event Stream', category: 'Biometric Audit' };
     }
     if (path === '/reports') {
-      return { title: 'Monthly Travel Analytics & Audit', category: 'Reports' };
+      return { title: 'Monthly Transit & Attendance Audit', category: 'Analytics' };
     }
     if (path === '/settings') {
-      return { title: 'System Configuration', category: 'Preferences' };
+      return { title: 'System Settings & Parameters', category: 'Preferences' };
     }
-    return { title: 'VisionTrack Portal', category: 'Dashboard' };
+    return { title: 'VisionTrack MIT-VPU Portal', category: 'Dashboard' };
   };
 
   const headerMeta = getHeaderMeta();

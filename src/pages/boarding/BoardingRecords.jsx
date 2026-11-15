@@ -1,0 +1,384 @@
+import React, { useState } from 'react';
+import {
+  ScanFace,
+  Fingerprint,
+  CheckCircle,
+  XCircle,
+  AlertTriangle,
+  Clock,
+  Bus,
+  Search,
+  Filter,
+  ArrowUpRight,
+  ArrowDownLeft,
+  Calendar,
+  UserCheck,
+  ShieldCheck,
+  Radio,
+  FileSpreadsheet
+} from 'lucide-react';
+import { Card, CardHeader, CardContent } from '../../components/common/Card';
+import { Badge } from '../../components/common/Badge';
+import { Button } from '../../components/common/Button';
+import { useTransport } from '../../context/TransportContext';
+
+export function BoardingRecords() {
+  const { students, buses, boardingRecords, recordBoarding, recordDeparture } = useTransport();
+
+  // Manual / Scanner event simulator form state
+  const [selectedStudentId, setSelectedStudentId] = useState(students[0]?.id || '');
+  const [selectedBusId, setSelectedBusId] = useState(buses[0]?.id || 'BUS-01');
+  const [selectedStop, setSelectedStop] = useState(buses[0]?.stops[0]?.name || '');
+  const [eventType, setEventType] = useState('Boarding'); // 'Boarding' | 'Departure'
+  const [method, setMethod] = useState('Face Recognition AI');
+
+  // Filter & Search state for logs table
+  const [searchTerm, setSearchTerm] = useState('');
+  const [busFilter, setBusFilter] = useState('ALL');
+  const [typeFilter, setTypeFilter] = useState('ALL');
+  const [methodFilter, setMethodFilter] = useState('ALL');
+
+  // Feedback banner state
+  const [feedback, setFeedback] = useState(null);
+
+  const activeBus = buses.find(b => b.id === selectedBusId) || buses[0];
+
+  const handleBusSelection = (busId) => {
+    setSelectedBusId(busId);
+    const bus = buses.find(b => b.id === busId);
+    setSelectedStop(bus?.stops[0]?.name || '');
+  };
+
+  const handleRecordSubmit = (e) => {
+    e.preventDefault();
+    if (!selectedStudentId) {
+      setFeedback({ type: 'error', message: 'Please select a university student.' });
+      return;
+    }
+
+    if (eventType === 'Boarding') {
+      const res = recordBoarding({
+        studentId: selectedStudentId,
+        busId: selectedBusId,
+        stopName: selectedStop,
+        method,
+        confidence: method.includes('Face') ? '99.4%' : '99.8%'
+      });
+
+      if (res.success) {
+        setFeedback({ type: 'success', message: res.message });
+      } else {
+        setFeedback({ type: 'error', message: res.message });
+      }
+    } else {
+      const res = recordDeparture({
+        studentId: selectedStudentId,
+        busId: selectedBusId,
+        stopName: selectedStop || 'MIT-VPU Campus',
+        method
+      });
+
+      if (res.success) {
+        setFeedback({ type: 'success', message: res.message });
+      } else {
+        setFeedback({ type: 'error', message: res.message });
+      }
+    }
+  };
+
+  // Filter records
+  const filteredRecords = boardingRecords.filter(record => {
+    const matchesSearch =
+      record.studentName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      record.studentId.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      record.stopName.toLowerCase().includes(searchTerm.toLowerCase());
+
+    const matchesBus = busFilter === 'ALL' || record.busId === busFilter;
+    const matchesType = typeFilter === 'ALL' || record.eventType === typeFilter;
+    const matchesMethod = methodFilter === 'ALL' || record.method === methodFilter;
+
+    return matchesSearch && matchesBus && matchesType && matchesMethod;
+  });
+
+  return (
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
+              MIT-VPU Biometric Audit
+            </span>
+          </div>
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-1">
+            Boarding & Departure Records Management
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-500">
+            Real-time biometric boarding stamps, student drop-off verification, and duplicate-trip prevention.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
+            <Radio className="w-3.5 h-3.5 animate-pulse text-emerald-600" />
+            Duplicate Prevention Active
+          </span>
+        </div>
+      </div>
+
+      {/* Simulator / Manual Recording Terminal */}
+      <Card className="border-blue-200 bg-gradient-to-r from-blue-50/50 via-white to-slate-50">
+        <CardHeader
+          title="Terminal Event Simulator: Record Boarding / Departure"
+          subtitle="Simulate student biometric verification at bus entry door or campus drop-off terminal"
+        />
+        <CardContent>
+          {/* Feedback message banner */}
+          {feedback && (
+            <div
+              className={`mb-4 p-3.5 rounded-xl text-xs sm:text-sm flex items-center justify-between border ${
+                feedback.type === 'success'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : 'bg-rose-50 text-rose-800 border-rose-200'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                {feedback.type === 'success' ? (
+                  <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                ) : (
+                  <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                )}
+                <span>{feedback.message}</span>
+              </div>
+              <button onClick={() => setFeedback(null)} className="font-bold text-xs underline ml-2">
+                Dismiss
+              </button>
+            </div>
+          )}
+
+          <form onSubmit={handleRecordSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            {/* Student Picker */}
+            <div className="lg:col-span-1">
+              <label className="block text-xs font-bold text-slate-700 mb-1">University Student</label>
+              <select
+                value={selectedStudentId}
+                onChange={(e) => setSelectedStudentId(e.target.value)}
+                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-blue-500/20"
+              >
+                {students.map(s => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({s.id.split('-').pop()})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Bus Picker */}
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">University Bus</label>
+              <select
+                value={selectedBusId}
+                onChange={(e) => handleBusSelection(e.target.value)}
+                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm"
+              >
+                {buses.map(b => (
+                  <option key={b.id} value={b.id}>{b.id} – {b.routeNumber}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Stop Picker */}
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Current Transit Stop</label>
+              <select
+                value={selectedStop}
+                onChange={(e) => setSelectedStop(e.target.value)}
+                className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm"
+              >
+                {activeBus.stops?.map(st => (
+                  <option key={st.id} value={st.name}>{st.name} ({st.scheduledTime})</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Action & Method */}
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Action</label>
+                <select
+                  value={eventType}
+                  onChange={(e) => setEventType(e.target.value)}
+                  className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs"
+                >
+                  <option value="Boarding">Boarding</option>
+                  <option value="Departure">Drop-off / Depart</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Method</label>
+                <select
+                  value={method}
+                  onChange={(e) => setMethod(e.target.value)}
+                  className="w-full px-2 py-2 bg-white border border-slate-200 rounded-xl text-xs"
+                >
+                  <option value="Face Recognition AI">Face AI</option>
+                  <option value="Fallback Fingerprint">Fingerprint</option>
+                  <option value="Manual Verification">Manual Pass</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Action Button */}
+            <div>
+              <Button
+                type="submit"
+                variant={eventType === 'Boarding' ? 'primary' : 'secondary'}
+                className="w-full"
+                icon={eventType === 'Boarding' ? ArrowUpRight : ArrowDownLeft}
+              >
+                Record {eventType}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      {/* Filter and Search */}
+      <Card className="p-4 sm:p-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="relative">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search by student, ID, stop..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            />
+          </div>
+
+          <div>
+            <select
+              value={busFilter}
+              onChange={(e) => setBusFilter(e.target.value)}
+              className="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700"
+            >
+              <option value="ALL">All University Buses</option>
+              {buses.map(b => (
+                <option key={b.id} value={b.id}>{b.id} ({b.routeNumber})</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <select
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              className="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700"
+            >
+              <option value="ALL">All Event Types</option>
+              <option value="Boarding">Boarding Only</option>
+              <option value="Departure">Departure / Drop-off</option>
+            </select>
+          </div>
+
+          <div>
+            <select
+              value={methodFilter}
+              onChange={(e) => setMethodFilter(e.target.value)}
+              className="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700"
+            >
+              <option value="ALL">All Verification Methods</option>
+              <option value="Face Recognition AI">Face Recognition AI</option>
+              <option value="Fallback Fingerprint">Fallback Fingerprint</option>
+              <option value="Manual Verification">Manual Verification</option>
+            </select>
+          </div>
+        </div>
+      </Card>
+
+      {/* Records History Table */}
+      <Card className="overflow-hidden">
+        <CardHeader
+          title="Boarding & Departure Event Stream"
+          subtitle={`Displaying ${filteredRecords.length} recorded events for active session`}
+        />
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs sm:text-sm">
+            <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100 text-[11px] uppercase tracking-wider">
+              <tr>
+                <th className="py-3 px-4 sm:px-6">Record ID</th>
+                <th className="py-3 px-4">University Student</th>
+                <th className="py-3 px-4">Bus & Route</th>
+                <th className="py-3 px-4">Stop Location</th>
+                <th className="py-3 px-4">Event Type</th>
+                <th className="py-3 px-4">Method & Confidence</th>
+                <th className="py-3 px-4 sm:px-6 text-right">Timestamp</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-slate-700">
+              {filteredRecords.length === 0 ? (
+                <tr>
+                  <td colSpan="7" className="py-8 text-center text-slate-400">
+                    No boarding or departure records match your search criteria.
+                  </td>
+                </tr>
+              ) : (
+                filteredRecords.map((r) => (
+                  <tr key={r.id} className="hover:bg-slate-50/80 transition-colors">
+                    <td className="py-3 px-4 sm:px-6 font-mono text-xs text-slate-500">
+                      {r.id}
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="font-bold text-slate-900">{r.studentName}</div>
+                      <div className="text-[11px] font-mono text-blue-600">{r.studentId}</div>
+                      <div className="text-[10px] text-slate-400">{r.course}</div>
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="font-semibold text-slate-800">{r.busId}</div>
+                      <div className="text-[11px] text-slate-500">{r.routeNumber}</div>
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="font-medium text-slate-800">{r.stopName}</div>
+                    </td>
+                    <td className="py-3 px-4">
+                      <Badge
+                        variant={r.eventType === 'Boarding' ? 'success' : 'info'}
+                        className="font-medium"
+                      >
+                        {r.eventType === 'Boarding' ? (
+                          <ArrowUpRight className="w-3 h-3 text-emerald-600" />
+                        ) : (
+                          <ArrowDownLeft className="w-3 h-3 text-sky-600" />
+                        )}
+                        {r.eventType}
+                      </Badge>
+                    </td>
+                    <td className="py-3 px-4">
+                      <div className="flex items-center gap-1.5 font-medium text-slate-800">
+                        {r.method.includes('Face') ? (
+                          <ScanFace className="w-3.5 h-3.5 text-blue-600" />
+                        ) : (
+                          <Fingerprint className="w-3.5 h-3.5 text-amber-600" />
+                        )}
+                        <span>{r.method}</span>
+                      </div>
+                      {r.confidence && (
+                        <div className="text-[10px] font-mono text-slate-400">Confidence: {r.confidence}</div>
+                      )}
+                    </td>
+                    <td className="py-3 px-4 sm:px-6 text-right">
+                      <div className="font-mono font-semibold text-slate-900 text-xs">{r.timestamp}</div>
+                      <div className="text-[10px] text-slate-400">{r.date}</div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+  );
+}

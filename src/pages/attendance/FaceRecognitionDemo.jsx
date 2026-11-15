@@ -3,107 +3,192 @@ import {
   ScanFace,
   Fingerprint,
   CheckCircle,
-  AlertCircle,
+  XCircle,
+  AlertTriangle,
   Camera,
   RefreshCw,
   Clock,
   ShieldCheck,
   UserCheck,
-  Sparkles
+  UserX,
+  Search,
+  Bus,
+  GraduationCap,
+  Sparkles,
+  Info
 } from 'lucide-react';
 import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
-import { MOCK_RECENT_LOGS } from '../../data/mockData';
+import { useTransport } from '../../context/TransportContext';
+import { UNIVERSITY_INFO } from '../../data/mockData';
 
 export function FaceRecognitionDemo() {
+  const { students, buses, boardingRecords, recordBoarding } = useTransport();
+
+  const [selectedStudentId, setSelectedStudentId] = useState(students[0]?.id || '');
+  const [activeMode, setActiveMode] = useState('face'); // 'face' | 'fingerprint'
   const [isScanning, setIsScanning] = useState(false);
-  const [activeMode, setActiveMode] = useState('face'); // 'face' or 'fingerprint'
-  const [verifiedStudent, setVerifiedStudent] = useState({
-    name: 'Leo Jenkins',
-    studentId: 'VT-2026-081',
+  const [scanResult, setScanResult] = useState({
+    status: 'idle', // 'idle' | 'success' | 'unknown' | 'error'
+    student: students[0],
     confidence: '99.4%',
-    matchTime: '0.18s',
-    bus: 'BUS-01 (Route 4A)',
-    status: 'Boarded Successfully',
-    avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=200&auto=format&fit=crop&q=80',
-    parentContact: '+1 (555) 321-7654',
+    latency: '0.19s',
+    message: 'Awaiting biometric scan sequence...'
   });
 
-  const [logs, setLogs] = useState(MOCK_RECENT_LOGS);
+  const selectedStudent = students.find(s => s.id === selectedStudentId) || students[0];
 
-  const simulateScan = () => {
+  // Trigger simulated successful identification
+  const handleSimulateKnownScan = () => {
     setIsScanning(true);
+    setScanResult(prev => ({ ...prev, status: 'scanning', message: 'Analyzing facial embeddings against university directory...' }));
+
     setTimeout(() => {
       setIsScanning(false);
-      const newLog = {
-        id: `LOG-${Math.floor(1000 + Math.random() * 9000)}`,
-        student: activeMode === 'face' ? 'Leo Jenkins' : 'Maya Thorne',
-        studentId: activeMode === 'face' ? 'VT-2026-081' : 'VT-2026-103',
-        bus: 'BUS-01',
-        type: 'Boarding',
-        method: activeMode === 'face' ? 'Face Recognition' : 'Fingerprint (Fallback)',
-        confidence: activeMode === 'face' ? '99.6%' : '99.9%',
-        time: new Date().toLocaleTimeString(),
-        status: 'Success'
-      };
-      setLogs([newLog, ...logs]);
+      const student = selectedStudent;
+
+      const recordRes = recordBoarding({
+        studentId: student.id,
+        busId: student.assignedBus,
+        stopName: student.pickupStop,
+        method: activeMode === 'face' ? 'Face Recognition AI' : 'Fallback Fingerprint',
+        confidence: activeMode === 'face' ? '99.4%' : '99.8%'
+      });
+
+      if (recordRes.success) {
+        setScanResult({
+          status: 'success',
+          student,
+          confidence: activeMode === 'face' ? '99.4%' : '99.8%',
+          latency: '0.18s',
+          message: `Identified: ${student.name} (${student.id}). Boarding logged at ${student.pickupStop}.`
+        });
+      } else {
+        setScanResult({
+          status: 'warning',
+          student,
+          confidence: '99.2%',
+          latency: '0.15s',
+          message: recordRes.message
+        });
+      }
+    }, 1200);
+  };
+
+  // Trigger simulated unidentified / unregistered face scan
+  const handleSimulateUnknownScan = () => {
+    setIsScanning(true);
+    setScanResult(prev => ({ ...prev, status: 'scanning', message: 'Scanning subject face...' }));
+
+    setTimeout(() => {
+      setIsScanning(false);
+      setScanResult({
+        status: 'unknown',
+        student: null,
+        confidence: '42.1%',
+        latency: '0.34s',
+        message: 'Unidentified Person: Face embeddings do not match any enrolled student in MIT Vishwaprayag University.'
+      });
     }, 1200);
   };
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-          Vision-Based Face Recognition & Biometric Terminal
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-500">
-          Simulated high-speed edge camera recognition terminal mounted at school bus entry doors.
-        </p>
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
+              Biometric Edge Terminal Simulator
+            </span>
+          </div>
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-1">
+            Vision-Based Student Face Recognition Terminal
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-500">
+            Simulated edge camera terminal mounted at university bus doorway for instant boarding verification.
+          </p>
+        </div>
+
+        <Badge variant="navy">
+          MIT-VPU Edge Camera CAM-01
+        </Badge>
       </div>
 
+      {/* Prototype Notice Banner */}
+      <div className="p-4 bg-blue-50/80 rounded-2xl border border-blue-200 text-blue-900 flex items-start gap-3 text-xs sm:text-sm">
+        <Info className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <p className="font-bold text-blue-950">Demonstration Prototype Notice</p>
+          <p className="text-blue-800 text-xs leading-relaxed">
+            {UNIVERSITY_INFO.faceAiNotice} This terminal demonstrates biometric boarding workflows, matching algorithms, fallback fingerprint verification, and duplicate-trip prevention.
+          </p>
+        </div>
+      </div>
+
+      {/* Main Terminal View */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: Camera Feed Simulator */}
+        {/* Left Column (7 cols): Camera Scanner Feed */}
         <div className="lg:col-span-7 space-y-4">
           <Card className="overflow-hidden border-slate-800 bg-slate-950 text-white relative">
             <div className="relative aspect-video sm:h-96 w-full bg-slate-900 flex items-center justify-center overflow-hidden">
-              {/* Simulated camera background */}
+              {/* Background Photo */}
               <img
-                src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=800&auto=format&fit=crop&q=80"
-                alt="Camera Subject"
-                className={`w-full h-full object-cover opacity-70 transition-transform duration-500 ${
-                  isScanning ? 'scale-105 filter brightness-110' : ''
+                src={
+                  scanResult.status === 'unknown'
+                    ? 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=800&auto=format&fit=crop&q=80'
+                    : selectedStudent.avatar
+                }
+                alt="Subject Feed"
+                className={`w-full h-full object-cover transition-all duration-500 ${
+                  isScanning ? 'scale-105 filter brightness-110' : 'opacity-80'
                 }`}
               />
 
-              {/* Bounding Box HUD */}
-              <div className="absolute inset-8 sm:inset-16 border-2 border-dashed border-blue-400/80 rounded-2xl pointer-events-none flex flex-col justify-between p-3 animate-pulse">
-                <div className="flex justify-between items-center text-[10px] sm:text-xs font-mono text-blue-300 bg-black/60 px-2 py-0.5 rounded backdrop-blur self-start">
-                  <span>AI EDGE DETECTOR: TRACKING [FACE_01]</span>
+              {/* HUD Bounding Box */}
+              <div
+                className={`absolute inset-10 sm:inset-16 border-2 border-dashed rounded-3xl pointer-events-none flex flex-col justify-between p-3.5 transition-colors duration-300 ${
+                  scanResult.status === 'unknown'
+                    ? 'border-rose-500 bg-rose-500/10'
+                    : scanResult.status === 'success'
+                    ? 'border-emerald-400 bg-emerald-500/10'
+                    : 'border-blue-400 bg-blue-500/5 animate-pulse'
+                }`}
+              >
+                <div className="flex justify-between items-center text-[10px] sm:text-xs font-mono bg-black/70 px-2.5 py-1 rounded-lg backdrop-blur self-start">
+                  <span>
+                    {scanResult.status === 'unknown'
+                      ? 'ALERT: UNREGISTERED FACE DETECTED'
+                      : `SUBJECT: [${selectedStudent.id}]`}
+                  </span>
                 </div>
-                <div className="flex justify-between items-center text-[10px] sm:text-xs font-mono text-emerald-400 bg-black/60 px-2 py-0.5 rounded backdrop-blur self-end">
-                  <span>CONFIDENCE: {verifiedStudent.confidence}</span>
+
+                <div className="flex justify-between items-center text-[10px] sm:text-xs font-mono bg-black/70 px-2.5 py-1 rounded-lg backdrop-blur self-end">
+                  <span className={scanResult.status === 'unknown' ? 'text-rose-400' : 'text-emerald-400'}>
+                    CONFIDENCE: {scanResult.confidence}
+                  </span>
                 </div>
               </div>
 
-              {/* Scanning horizontal laser bar */}
+              {/* Scanning Laser */}
               {isScanning && (
-                <div className="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_15px_#22d3ee] animate-bounce top-1/2" />
+                <div className="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_20px_#22d3ee] animate-bounce top-1/2" />
               )}
 
-              {/* Status Header Overlay */}
+              {/* Camera Header Meta */}
               <div className="absolute top-3 left-3 right-3 flex items-center justify-between text-xs">
-                <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur border border-slate-700 text-slate-200">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  CAM-01 [BUS DOOR ENTRY]
+                <span className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-black/70 backdrop-blur border border-slate-700 text-slate-200">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  DOORWAY CAM • BUS 01
                 </span>
-                <span className="font-mono text-slate-300 bg-black/70 px-2.5 py-1 rounded-lg border border-slate-700">
-                  30 FPS • 1080p
+                <span className="font-mono text-slate-300 bg-black/70 px-3 py-1 rounded-xl border border-slate-700">
+                  1080p • 30 FPS • AI READY
                 </span>
               </div>
             </div>
 
-            {/* Terminal Control bar */}
+            {/* Terminal Actions Bar */}
             <div className="p-4 bg-slate-900 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <button
@@ -128,88 +213,168 @@ export function FaceRecognitionDemo() {
                 </button>
               </div>
 
-              <Button
-                variant={activeMode === 'face' ? 'primary' : 'secondary'}
-                size="sm"
-                onClick={simulateScan}
-                disabled={isScanning}
-                icon={RefreshCw}
-                className={isScanning ? 'animate-spin' : ''}
-              >
-                {isScanning ? 'Analyzing Biometrics...' : 'Trigger Scan Demo'}
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={handleSimulateUnknownScan}
+                  disabled={isScanning}
+                  icon={UserX}
+                >
+                  Test Unregistered
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={handleSimulateKnownScan}
+                  disabled={isScanning}
+                  icon={RefreshCw}
+                  className={isScanning ? 'animate-spin' : ''}
+                >
+                  {isScanning ? 'Verifying...' : 'Simulate Match'}
+                </Button>
+              </div>
             </div>
           </Card>
         </div>
 
-        {/* Right: Verification Match Card */}
+        {/* Right Column (5 cols): Student Target & Verification Result */}
         <div className="lg:col-span-5 space-y-4">
-          <Card className="p-5 border-blue-200 bg-gradient-to-b from-blue-50/40 to-white">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <span className="text-xs font-bold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-blue-600" /> Biometric Identity Match
-              </span>
-              <Badge variant="success">Verified & Logged</Badge>
-            </div>
+          {/* Target Student Selector Card */}
+          <Card className="p-5">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2 flex items-center gap-1.5">
+              <Search className="w-4 h-4 text-blue-600" /> Select Enrolled Student Target
+            </h4>
+            <p className="text-xs text-slate-500 mb-3">
+              Choose a registered student profile to position in front of the doorway scanner:
+            </p>
 
-            <div className="flex items-center gap-4 mt-4">
+            <select
+              value={selectedStudentId}
+              onChange={(e) => setSelectedStudentId(e.target.value)}
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:ring-2 focus:ring-blue-500/20"
+            >
+              {students.map((st) => (
+                <option key={st.id} value={st.id}>
+                  {st.name} — {st.course.split('–')[0]} ({st.id})
+                </option>
+              ))}
+            </select>
+
+            <div className="mt-4 p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-center gap-3">
               <img
-                src={verifiedStudent.avatar}
-                alt={verifiedStudent.name}
-                className="w-16 h-16 rounded-2xl object-cover ring-2 ring-blue-500 shadow-md"
+                src={selectedStudent.avatar}
+                alt={selectedStudent.name}
+                className="w-12 h-12 rounded-xl object-cover ring-1 ring-slate-200"
               />
-              <div>
-                <h3 className="text-lg font-bold text-slate-900">{verifiedStudent.name}</h3>
-                <p className="text-xs text-slate-500">ID: {verifiedStudent.studentId}</p>
-                <p className="text-xs font-semibold text-blue-600 mt-0.5">{verifiedStudent.bus}</p>
+              <div className="min-w-0 flex-1">
+                <h5 className="font-bold text-slate-900 text-xs sm:text-sm truncate">{selectedStudent.name}</h5>
+                <p className="text-[11px] text-blue-600 font-mono">{selectedStudent.id}</p>
+                <p className="text-[10px] text-slate-400 truncate">{selectedStudent.course}</p>
               </div>
+              <Badge variant={selectedStudent.biometricStatus === 'Enrolled' ? 'success' : 'warning'} size="sm">
+                {selectedStudent.biometricStatus}
+              </Badge>
+            </div>
+          </Card>
+
+          {/* Verification Status Card */}
+          <Card
+            className={`p-5 transition-all ${
+              scanResult.status === 'success'
+                ? 'border-emerald-300 bg-emerald-50/30'
+                : scanResult.status === 'unknown'
+                ? 'border-rose-300 bg-rose-50/30'
+                : scanResult.status === 'warning'
+                ? 'border-amber-300 bg-amber-50/30'
+                : 'border-slate-200'
+            }`}
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-blue-600" /> Inference Engine Result
+              </span>
+              <Badge
+                variant={
+                  scanResult.status === 'success'
+                    ? 'success'
+                    : scanResult.status === 'unknown'
+                    ? 'danger'
+                    : scanResult.status === 'warning'
+                    ? 'warning'
+                    : 'default'
+                }
+              >
+                {scanResult.status.toUpperCase()}
+              </Badge>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-slate-100 text-xs">
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-400 block text-[10px] uppercase font-bold">Match Confidence</span>
-                <span className="font-mono text-emerald-600 font-bold text-sm">{verifiedStudent.confidence}</span>
-              </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-slate-400 block text-[10px] uppercase font-bold">Latency</span>
-                <span className="font-mono text-slate-800 font-bold text-sm">{verifiedStudent.matchTime}</span>
-              </div>
-            </div>
+            <div className="mt-3 space-y-2">
+              <p className="text-xs font-medium text-slate-800 leading-relaxed">
+                {scanResult.message}
+              </p>
 
-            <div className="mt-4 p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 shrink-0 text-emerald-600" />
-              <span>SMS & App notification dispatched to parent: {verifiedStudent.parentContact}</span>
+              {scanResult.student && scanResult.status === 'success' && (
+                <div className="pt-2 text-xs text-slate-600 space-y-1">
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Assigned Bus:</span>
+                    <span className="font-bold text-slate-800">{scanResult.student.assignedBus} ({scanResult.student.assignedRoute})</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Pickup Stop:</span>
+                    <span className="font-medium text-slate-800">{scanResult.student.pickupStop}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Scheduled Time:</span>
+                    <span className="font-mono text-slate-800">{scanResult.student.scheduledTime}</span>
+                  </div>
+                </div>
+              )}
+
+              {scanResult.status === 'unknown' && (
+                <div className="p-3 bg-rose-100/70 border border-rose-200 rounded-xl text-rose-900 text-xs">
+                  <p className="font-bold flex items-center gap-1.5">
+                    <AlertTriangle className="w-4 h-4 text-rose-600" /> Identification Failed
+                  </p>
+                  <p className="mt-1 leading-snug">
+                    Unrecognized person at bus doorway. Driver and attendant alerted to request physical university identity card.
+                  </p>
+                </div>
+              )}
             </div>
           </Card>
         </div>
       </div>
 
-      {/* Live Stream Boarding History */}
+      {/* Live Boarding Audit Table */}
       <Card>
         <CardHeader
-          title="Terminal Event Feed"
-          subtitle="Real-time biometric boarding and departure transactions"
+          title="Recent Biometric Boarding Transactions"
+          subtitle="Real-time event log generated from doorway biometric scans"
         />
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
             <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100 text-[11px] uppercase tracking-wider">
               <tr>
-                <th className="py-3 px-4 sm:px-6">Log ID</th>
+                <th className="py-3 px-4 sm:px-6">Record ID</th>
                 <th className="py-3 px-4">Student</th>
-                <th className="py-3 px-4">Vehicle</th>
+                <th className="py-3 px-4">Bus & Route</th>
                 <th className="py-3 px-4">Method</th>
                 <th className="py-3 px-4">Time</th>
                 <th className="py-3 px-4 sm:px-6 text-right">Result</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
-              {logs.map((log) => (
+              {boardingRecords.slice(0, 5).map((log) => (
                 <tr key={log.id} className="hover:bg-slate-50/80">
                   <td className="py-3 px-4 sm:px-6 font-mono text-xs text-slate-500">{log.id}</td>
-                  <td className="py-3 px-4 font-semibold text-slate-900">{log.student}</td>
-                  <td className="py-3 px-4 font-medium">{log.bus}</td>
+                  <td className="py-3 px-4 font-bold text-slate-900">
+                    <div>{log.studentName}</div>
+                    <div className="text-[11px] font-mono text-blue-600 font-normal">{log.studentId}</div>
+                  </td>
+                  <td className="py-3 px-4 font-medium">{log.busId} ({log.routeNumber})</td>
                   <td className="py-3 px-4">
-                    <span className="inline-flex items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1.5 font-medium">
                       {log.method.includes('Face') ? (
                         <ScanFace className="w-3.5 h-3.5 text-blue-600" />
                       ) : (
@@ -218,9 +383,9 @@ export function FaceRecognitionDemo() {
                       <span>{log.method}</span>
                     </span>
                   </td>
-                  <td className="py-3 px-4 font-mono text-xs text-slate-500">{log.time}</td>
+                  <td className="py-3 px-4 font-mono text-xs text-slate-500">{log.timestamp}</td>
                   <td className="py-3 px-4 sm:px-6 text-right">
-                    <Badge variant="success">Verified</Badge>
+                    <Badge variant="success">Verified & Boarded</Badge>
                   </td>
                 </tr>
               ))}

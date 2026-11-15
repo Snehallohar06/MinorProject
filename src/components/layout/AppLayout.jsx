@@ -25,7 +25,7 @@ export function AppLayout() {
         <footer className="border-t border-slate-200/80 bg-white py-4 px-6 text-center text-xs text-slate-400">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
             <p>
-              <strong className="text-slate-600 font-semibold">VisionTrack</strong> — Vision-Based Student Monitoring & School Bus Tracking System
+              <strong className="text-slate-700 font-semibold">VisionTrack</strong> — Vision-Based Student Monitoring & University Bus Tracking System • MIT Vishwaprayag University
             </p>
             <p className="text-[11px] text-slate-400">
               College Minor Project Prototype • Built with React & Vite
