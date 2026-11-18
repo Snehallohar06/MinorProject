@@ -26,7 +26,7 @@ export function AppLayout() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [location.pathname]);
 
-  // Snappy, smooth scroll-reveal for below-the-fold cards, panels & rows on every scrollable page
+  // Bi-directional repeatable scroll-reveal (animates smoothly both scrolling down & scrolling up)
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
 
@@ -40,23 +40,31 @@ export function AppLayout() {
       const observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
+            const el = entry.target;
             if (entry.isIntersecting) {
-              entry.target.classList.add('scroll-reveal-visible');
-              observer.unobserve(entry.target);
+              el.classList.add('scroll-reveal-visible');
+            } else {
+              el.classList.remove('scroll-reveal-visible');
+              // Direction-aware exit so re-entering from top glides down, from bottom glides up
+              if (entry.boundingClientRect.top < 0) {
+                el.classList.add('scroll-reveal-from-top');
+              } else {
+                el.classList.remove('scroll-reveal-from-top');
+              }
             }
           });
         },
-        { threshold: 0.02, rootMargin: '0px 0px -10px 0px' }
+        { threshold: 0.04, rootMargin: '-12px 0px -12px 0px' }
       );
 
       targets.forEach((el, idx) => {
-        el.classList.remove('scroll-reveal-init', 'scroll-reveal-visible');
+        el.classList.add('scroll-reveal-init');
+        el.style.transitionDelay = `${Math.min((idx % 3) * 28, 56)}ms`;
         const rect = el.getBoundingClientRect();
-        if (rect.top > viewportH * 0.92) {
-          el.classList.add('scroll-reveal-init');
-          el.style.transitionDelay = `${Math.min((idx % 3) * 35, 70)}ms`;
-          observer.observe(el);
+        if (rect.top < viewportH * 0.96 && rect.bottom > 0) {
+          el.classList.add('scroll-reveal-visible');
         }
+        observer.observe(el);
       });
 
       return () => observer.disconnect();
