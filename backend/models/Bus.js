@@ -53,7 +53,7 @@ const busSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['In Transit', 'Parked', 'Maintenance', 'Completed'],
+      enum: ['In Transit', 'Parked', 'Stopped', 'Delayed', 'Maintenance', 'Completed', 'GPS Unavailable'],
       default: 'In Transit'
     },
     speed: {
