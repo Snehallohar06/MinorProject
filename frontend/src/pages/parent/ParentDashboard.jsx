@@ -80,7 +80,7 @@ export function ParentDashboard() {
   return (
     <div className="space-y-6">
       {/* Student Transit Status Hero Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-white/90 dark:bg-[#0a081d] border border-slate-200/80 dark:border-violet-400/25 p-6 sm:p-7 shadow-sm dark:shadow-glass">
+      <div className="liquid-glass relative overflow-hidden rounded-3xl p-6 sm:p-7">
         <div
           className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full opacity-0 dark:opacity-45 blur-[80px]"
           style={{

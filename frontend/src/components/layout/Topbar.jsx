@@ -79,7 +79,7 @@ export function Topbar({ onMenuClick }) {
   const headerMeta = getHeaderMeta();
 
   return (
-    <header className="sticky top-0 z-30 h-18 py-3 bg-white/80 dark:bg-[#080716]/75 backdrop-blur-2xl border-b border-slate-200/80 dark:border-white/[0.07] px-4 sm:px-6 flex items-center justify-between transition-colors duration-200">
+    <header className="sticky top-0 z-30 py-3 topbar-liquid-glass px-4 sm:px-6 flex items-center justify-between transition-colors duration-200">
       {/* Left: Mobile hamburger & Page Title */}
       <div className="flex items-center gap-3 sm:gap-4 min-w-0">
         <button

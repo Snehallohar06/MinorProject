@@ -26,8 +26,8 @@ export function AdminDashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Hero Command Banner — Inspired by Obsidian Bento & Eclipse Glow */}
-      <div className="relative overflow-hidden rounded-3xl bg-[#0a081d] p-6 sm:p-8 lg:p-9 text-white border border-white/[0.1] shadow-glass">
+      {/* Hero Command Banner — Liquid Glass + Eclipse Glow */}
+      <div className="liquid-glass relative overflow-hidden rounded-3xl p-6 sm:p-8 lg:p-9 text-slate-900 dark:text-white">
         {/* Radiant violet-indigo eclipse arc glow on right */}
         <div
           className="pointer-events-none absolute -right-24 -top-24 w-[440px] h-[440px] rounded-full opacity-55 blur-[70px]"
@@ -41,19 +41,19 @@ export function AdminDashboard() {
         />
 
         <div className="relative z-10 max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 text-violet-200 text-xs font-semibold border border-violet-400/30 backdrop-blur-md">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] animate-pulse" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 text-violet-700 dark:text-violet-200 text-xs font-semibold border border-violet-300/60 dark:border-violet-400/30 backdrop-blur-md">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 shadow-[0_0_10px_#34d399] animate-pulse" />
             MIT Vishwaprayag University • Command Center
           </div>
 
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-light tracking-[-0.025em] text-white leading-tight">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-light tracking-[-0.025em] text-slate-900 dark:text-white leading-tight">
             All of your university transit{' '}
-            <strong className="font-extrabold bg-gradient-to-r from-white via-violet-200 to-indigo-300 bg-clip-text text-transparent">
+            <strong className="font-extrabold bg-gradient-to-r from-violet-700 via-indigo-600 to-purple-600 dark:from-white dark:via-violet-200 dark:to-indigo-300 bg-clip-text text-transparent">
               in one place.
             </strong>
           </h2>
 
-          <p className="text-xs sm:text-sm text-indigo-200/75 leading-relaxed max-w-xl">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-indigo-200/75 leading-relaxed max-w-xl">
             Real-time student monitoring, live OpenStreetMap GPS telemetry, and biometric doorway boarding management across all Solapur corridors.
           </p>
 
@@ -64,20 +64,12 @@ export function AdminDashboard() {
               </Button>
             </NavLink>
             <NavLink to="/students">
-              <Button
-                variant="secondary"
-                className="!bg-white/[0.06] !text-white !border-white/[0.14] hover:!bg-white/[0.12]"
-                icon={Users}
-              >
+              <Button variant="secondary" icon={Users}>
                 Student Directory ({students.length})
               </Button>
             </NavLink>
             <NavLink to="/buses">
-              <Button
-                variant="secondary"
-                className="!bg-white/[0.06] !text-white !border-white/[0.14] hover:!bg-white/[0.12]"
-                icon={Bus}
-              >
+              <Button variant="secondary" icon={Bus}>
                 Bus &amp; Timetables
               </Button>
             </NavLink>

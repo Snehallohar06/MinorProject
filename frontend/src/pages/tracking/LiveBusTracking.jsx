@@ -223,8 +223,8 @@ export function LiveBusTracking() {
               })}
             </MapContainer>
 
-            {/* Floating Glassmorphic Telemetry HUD */}
-            <div className="absolute bottom-4 left-4 right-4 z-[400] bg-white/92 dark:bg-[#0a081d]/88 backdrop-blur-2xl rounded-2xl p-4 border border-slate-200 dark:border-white/[0.12] shadow-glass flex flex-wrap items-center justify-between gap-4">
+            {/* Floating Liquid Glass Telemetry HUD */}
+            <div className="liquid-glass absolute bottom-4 left-4 right-4 z-[400] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-500 text-white flex items-center justify-center font-bold text-sm shadow-violet-glow">
                   {selectedBus.id}

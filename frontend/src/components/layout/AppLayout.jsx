@@ -62,7 +62,7 @@ export function AppLayout() {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen bg-[#eef0f8] dark:bg-[#05040c] text-slate-800 dark:text-slate-100 flex flex-col relative transition-colors duration-300">
+    <div className="min-h-screen bg-[#dce2f4] dark:bg-[#05040d] text-slate-800 dark:text-slate-100 flex flex-col relative">
       {/* Top Glowing Scroll Progress Beam */}
       <div className="fixed top-0 left-0 right-0 h-[2.5px] z-50 pointer-events-none">
         <div
@@ -71,19 +71,27 @@ export function AppLayout() {
         />
       </div>
 
-      {/* Cosmic Architectural Grid & Ambient Violet Aurora (Enhanced in BOTH Light & Dark Modes) */}
-      <div className="fixed inset-0 cosmic-grid pointer-events-none z-0 opacity-90" />
+      {/* Rich Multi-Tone Refraction Backdrop (Gives Liquid Glass Real Color to Refract in Both Light & Dark Modes) */}
+      <div className="fixed inset-0 cosmic-grid pointer-events-none z-0 opacity-85" />
       <div
-        className="fixed top-0 inset-x-0 h-[440px] pointer-events-none z-0 opacity-75 dark:opacity-100 transition-opacity duration-500"
+        className="fixed -top-24 left-1/4 w-[680px] h-[500px] rounded-full pointer-events-none z-0 blur-[110px]"
         style={{
           background:
-            'radial-gradient(ellipse 75% 55% at 58% -12%, rgba(124, 58, 237, 0.22) 0%, rgba(99, 102, 241, 0.08) 45%, transparent 72%)',
+            'radial-gradient(circle, rgba(139, 92, 246, 0.42) 0%, rgba(99, 102, 241, 0.22) 48%, transparent 74%)',
         }}
       />
       <div
-        className="fixed bottom-0 right-0 w-[520px] h-[520px] rounded-full pointer-events-none z-0 opacity-35 dark:opacity-45 blur-[130px]"
+        className="fixed top-1/3 -right-24 w-[560px] h-[560px] rounded-full pointer-events-none z-0 blur-[120px]"
         style={{
-          background: 'radial-gradient(circle, rgba(99, 102, 241, 0.26) 0%, transparent 70%)',
+          background:
+            'radial-gradient(circle, rgba(56, 189, 248, 0.34) 0%, rgba(168, 85, 247, 0.24) 50%, transparent 74%)',
+        }}
+      />
+      <div
+        className="fixed -bottom-24 left-10 w-[520px] h-[460px] rounded-full pointer-events-none z-0 blur-[120px]"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(236, 72, 153, 0.22) 0%, rgba(99, 102, 241, 0.26) 52%, transparent 76%)',
         }}
       />
 
@@ -102,8 +110,8 @@ export function AppLayout() {
           </div>
         </main>
 
-        {/* Minimal Beveled Glass Footer */}
-        <footer className="border-t border-indigo-200/60 dark:border-white/[0.07] bg-white/75 dark:bg-[#080716]/75 backdrop-blur-xl py-4 px-6 text-center text-xs text-slate-500 dark:text-slate-400 transition-colors">
+        {/* Liquid Glass Footer */}
+        <footer className="footer-liquid-glass py-4 px-6 text-center text-xs text-slate-500 dark:text-slate-400 transition-colors">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
             <p>
               <strong className="text-slate-800 dark:text-slate-200 font-semibold">VisionTrack</strong> — Smart Student Monitoring &amp; University Bus Tracking • MIT Vishwaprayag University
