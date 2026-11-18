@@ -310,31 +310,31 @@ export function FaceRecognitionDemo() {
             </div>
 
             <div className="mt-3 space-y-2">
-              <p className="text-xs font-medium text-slate-800 leading-relaxed">
+              <p className="text-xs font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
                 {scanResult.message}
               </p>
 
               {scanResult.student && scanResult.status === 'success' && (
-                <div className="pt-2 text-xs text-slate-600 space-y-1">
+                <div className="pt-2 text-xs text-slate-600 dark:text-slate-300 space-y-1">
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Assigned Bus:</span>
-                    <span className="font-bold text-slate-800">{scanResult.student.assignedBus} ({scanResult.student.assignedRoute})</span>
+                    <span className="text-slate-400 dark:text-slate-500">Assigned Bus:</span>
+                    <span className="font-bold text-slate-800 dark:text-slate-200">{scanResult.student.assignedBus} ({scanResult.student.assignedRoute})</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Pickup Stop:</span>
-                    <span className="font-medium text-slate-800">{scanResult.student.pickupStop}</span>
+                    <span className="text-slate-400 dark:text-slate-500">Pickup Stop:</span>
+                    <span className="font-medium text-slate-800 dark:text-slate-200">{scanResult.student.pickupStop}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Scheduled Time:</span>
-                    <span className="font-mono text-slate-800">{scanResult.student.scheduledTime}</span>
+                    <span className="text-slate-400 dark:text-slate-500">Scheduled Time:</span>
+                    <span className="font-mono text-slate-800 dark:text-slate-200">{scanResult.student.scheduledTime}</span>
                   </div>
                 </div>
               )}
 
               {scanResult.status === 'unknown' && (
-                <div className="p-3 bg-rose-100/70 border border-rose-200 rounded-xl text-rose-900 text-xs">
+                <div className="p-3 bg-rose-100/70 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900/60 rounded-xl text-rose-900 dark:text-rose-200 text-xs">
                   <p className="font-bold flex items-center gap-1.5">
-                    <AlertTriangle className="w-4 h-4 text-rose-600" /> Identification Failed
+                    <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400" /> Identification Failed
                   </p>
                   <p className="mt-1 leading-snug">
                     Unrecognized person at bus doorway. Driver and attendant alerted to request physical university identity card.
@@ -354,7 +354,7 @@ export function FaceRecognitionDemo() {
         />
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100 text-[11px] uppercase tracking-wider">
+            <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-100 dark:border-slate-800 text-[11px] uppercase tracking-wider">
               <tr>
                 <th className="py-3 px-4 sm:px-6">Record ID</th>
                 <th className="py-3 px-4">Student</th>
@@ -364,21 +364,21 @@ export function FaceRecognitionDemo() {
                 <th className="py-3 px-4 sm:px-6 text-right">Result</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               {boardingRecords.slice(0, 5).map((log) => (
-                <tr key={log.id} className="hover:bg-slate-50/80">
-                  <td className="py-3 px-4 sm:px-6 font-mono text-xs text-slate-500">{log.id}</td>
-                  <td className="py-3 px-4 font-bold text-slate-900">
+                <tr key={log.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50">
+                  <td className="py-3 px-4 sm:px-6 font-mono text-xs text-slate-500 dark:text-slate-400">{log.id}</td>
+                  <td className="py-3 px-4 font-bold text-slate-900 dark:text-white">
                     <div>{log.studentName}</div>
-                    <div className="text-[11px] font-mono text-blue-600 font-normal">{log.studentId}</div>
+                    <div className="text-[11px] font-mono text-blue-600 dark:text-blue-400 font-normal">{log.studentId}</div>
                   </td>
-                  <td className="py-3 px-4 font-medium">{log.busId} ({log.routeNumber})</td>
+                  <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">{log.busId} ({log.routeNumber})</td>
                   <td className="py-3 px-4">
                     <span className="inline-flex items-center gap-1.5 font-medium">
                       {log.method.includes('Face') ? (
-                        <ScanFace className="w-3.5 h-3.5 text-blue-600" />
+                        <ScanFace className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                       ) : (
-                        <Fingerprint className="w-3.5 h-3.5 text-amber-600" />
+                        <Fingerprint className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                       )}
                       <span>{log.method}</span>
                     </span>

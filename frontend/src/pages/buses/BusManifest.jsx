@@ -159,7 +159,7 @@ export function BusManifest() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full sm:w-auto px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700"
+            className="w-full sm:w-auto px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200"
           >
             <option value="ALL">All Passenger Statuses</option>
             <option value="Boarded">Boarded Passengers</option>
@@ -173,7 +173,7 @@ export function BusManifest() {
       <Card className="overflow-hidden print:border-slate-300 print:shadow-none">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200 text-[11px] uppercase tracking-wider print:bg-slate-100">
+            <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider print:bg-slate-100">
               <tr>
                 <th className="py-3 px-4 sm:px-6 w-12">#</th>
                 <th className="py-3 px-4">University Student Details</th>
@@ -185,47 +185,47 @@ export function BusManifest() {
                 <th className="py-3 px-4 sm:px-6 text-right">Current Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               {filteredStudents.length === 0 ? (
                 <tr>
-                  <td colSpan="8" className="py-8 text-center text-slate-400">
+                  <td colSpan="8" className="py-8 text-center text-slate-400 dark:text-slate-500">
                     No students currently allocated to {selectedBus.id} match the filter.
                   </td>
                 </tr>
               ) : (
                 filteredStudents.map((st, idx) => (
-                  <tr key={st.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="py-3 px-4 sm:px-6 font-mono text-slate-400">
+                  <tr key={st.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
+                    <td className="py-3 px-4 sm:px-6 font-mono text-slate-400 dark:text-slate-500">
                       {idx + 1}
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-bold text-slate-900">{st.name}</div>
-                      <div className="text-[11px] font-mono text-blue-600 font-semibold">{st.id}</div>
-                      <div className="text-[10px] text-slate-400">{st.seatNumber} • {st.phone}</div>
+                      <div className="font-bold text-slate-900 dark:text-white">{st.name}</div>
+                      <div className="text-[11px] font-mono text-blue-600 dark:text-blue-400 font-semibold">{st.id}</div>
+                      <div className="text-[10px] text-slate-400 dark:text-slate-500">{st.seatNumber} • {st.phone}</div>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-semibold text-slate-800">{st.course}</div>
-                      <div className="text-[11px] text-slate-500">{st.department}</div>
-                      <div className="text-[10px] text-slate-400">{st.academicYear} • {st.semester}</div>
+                      <div className="font-semibold text-slate-800 dark:text-slate-200">{st.course}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">{st.department}</div>
+                      <div className="text-[10px] text-slate-400 dark:text-slate-500">{st.academicYear} • {st.semester}</div>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-medium text-slate-900">{st.pickupStop}</div>
+                      <div className="font-medium text-slate-900 dark:text-white">{st.pickupStop}</div>
                     </td>
-                    <td className="py-3 px-4 font-mono font-medium text-slate-700">
+                    <td className="py-3 px-4 font-mono font-medium text-slate-700 dark:text-slate-300">
                       {st.scheduledTime}
                     </td>
                     <td className="py-3 px-4 font-mono text-xs">
                       {st.lastBoardingTime !== '—' ? (
-                        <span className="text-emerald-700 font-semibold">{st.lastBoardingTime} ✓</span>
+                        <span className="text-emerald-700 dark:text-emerald-300 font-semibold">{st.lastBoardingTime} ✓</span>
                       ) : (
-                        <span className="text-slate-400">—</span>
+                        <span className="text-slate-400 dark:text-slate-500">—</span>
                       )}
                     </td>
                     <td className="py-3 px-4 font-mono text-xs">
                       {st.lastDepartureTime !== '—' ? (
-                        <span className="text-sky-700 font-semibold">{st.lastDepartureTime} ✓</span>
+                        <span className="text-sky-700 dark:text-sky-300 font-semibold">{st.lastDepartureTime} ✓</span>
                       ) : (
-                        <span className="text-slate-400">—</span>
+                        <span className="text-slate-400 dark:text-slate-500">—</span>
                       )}
                     </td>
                     <td className="py-3 px-4 sm:px-6 text-right">

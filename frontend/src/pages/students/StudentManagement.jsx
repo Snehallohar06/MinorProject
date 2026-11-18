@@ -432,12 +432,12 @@ export function StudentManagement() {
 
       {/* Students Data Table */}
       <Card className="overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h3 className="font-bold text-slate-900 text-sm sm:text-base">
+            <h3 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base">
               University Enrolled Students (Sample Records)
             </h3>
-            <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">
+            <span className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-full font-medium">
               {filteredStudents.length} of {students.length}
             </span>
           </div>
@@ -452,7 +452,7 @@ export function StudentManagement() {
                 setBusFilter('ALL');
                 setSearchTerm('');
               }}
-              className="text-xs text-blue-600 hover:text-blue-800 font-semibold"
+              className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-semibold"
             >
               Reset All Filters
             </button>
@@ -461,7 +461,7 @@ export function StudentManagement() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100 text-[11px] uppercase tracking-wider">
+            <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-100 dark:border-slate-800 text-[11px] uppercase tracking-wider">
               <tr>
                 <th className="py-3 px-4 sm:px-6">University Student</th>
                 <th className="py-3 px-4">Program & Department</th>
@@ -472,42 +472,42 @@ export function StudentManagement() {
                 <th className="py-3 px-4 sm:px-6 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               {filteredStudents.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="py-10 text-center text-slate-400 text-sm">
+                  <td colSpan="7" className="py-10 text-center text-slate-400 dark:text-slate-500 text-sm">
                     No university students match the selected filter combination.
                   </td>
                 </tr>
               ) : (
                 filteredStudents.map((student) => (
-                  <tr key={student.id} className="hover:bg-slate-50/80 transition-colors">
+                  <tr key={student.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
                     {/* Student Info */}
                     <td className="py-3 px-4 sm:px-6">
                       <div className="flex items-center gap-3">
                         <img
                           src={student.avatar}
                           alt={student.name}
-                          className="w-9 h-9 rounded-xl object-cover ring-1 ring-slate-200 shrink-0"
+                          className="w-9 h-9 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-700 shrink-0"
                         />
                         <div>
-                          <div className="font-bold text-slate-900 flex items-center gap-1.5">
+                          <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                             {student.name}
                           </div>
-                          <div className="text-[11px] font-mono text-blue-600 font-semibold">
+                          <div className="text-[11px] font-mono text-blue-600 dark:text-blue-400 font-semibold">
                             {student.id}
                           </div>
-                          <div className="text-[11px] text-slate-400">{student.phone}</div>
+                          <div className="text-[11px] text-slate-400 dark:text-slate-500">{student.phone}</div>
                         </div>
                       </div>
                     </td>
 
                     {/* Program & Department */}
                     <td className="py-3 px-4">
-                      <div className="font-semibold text-slate-800">{student.course}</div>
-                      <div className="text-[11px] text-slate-500 font-medium">{student.department}</div>
+                      <div className="font-semibold text-slate-800 dark:text-slate-200">{student.course}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">{student.department}</div>
                       {student.specialization && (
-                        <div className="text-[10px] text-blue-600 font-mono mt-0.5">
+                        <div className="text-[10px] text-blue-600 dark:text-blue-400 font-mono mt-0.5">
                           {student.specialization}
                         </div>
                       )}
@@ -515,36 +515,36 @@ export function StudentManagement() {
 
                     {/* Year & Semester */}
                     <td className="py-3 px-4">
-                      <div className="font-bold text-slate-800">{student.academicYear}</div>
-                      <div className="text-[11px] text-slate-500">{student.semester}</div>
+                      <div className="font-bold text-slate-800 dark:text-slate-200">{student.academicYear}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">{student.semester}</div>
                     </td>
 
                     {/* Bus & Stop */}
                     <td className="py-3 px-4">
-                      <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                        <Bus className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                      <div className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-200">
+                        <Bus className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
                         <span>{student.assignedBus}</span>
-                        <span className="text-[11px] text-slate-400 font-normal">({student.assignedRoute})</span>
+                        <span className="text-[11px] text-slate-400 dark:text-slate-500 font-normal">({student.assignedRoute})</span>
                       </div>
-                      <div className="text-xs text-slate-600 mt-0.5">{student.pickupStop}</div>
-                      <div className="text-[11px] font-mono text-slate-400">{student.scheduledTime}</div>
+                      <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{student.pickupStop}</div>
+                      <div className="text-[11px] font-mono text-slate-400 dark:text-slate-500">{student.scheduledTime}</div>
                     </td>
 
                     {/* Biometric Status */}
                     <td className="py-3 px-4">
                       {student.biometricStatus === 'Enrolled' ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                           Face Enrolled
                         </span>
                       ) : student.biometricStatus === 'Pending' ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                          <Clock className="w-3.5 h-3.5 text-amber-600" />
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-800">
+                          <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                           Pending Face ID
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
-                          <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 rounded-full border border-rose-200 dark:border-rose-800">
+                          <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                           Not Enrolled
                         </span>
                       )}
@@ -556,8 +556,8 @@ export function StudentManagement() {
                         onClick={() => toggleStudentStatus(student.id)}
                         className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-all ${
                           student.status === 'Active'
-                            ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900 border border-emerald-200 dark:border-emerald-800'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
                         }`}
                         title="Click to toggle status"
                       >
@@ -570,14 +570,14 @@ export function StudentManagement() {
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => handleOpenView(student)}
-                          className="p-1.5 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                          className="p-1.5 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-slate-800 rounded-lg transition-colors"
                           title="View Profile"
                         >
                           <Eye className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handleOpenEdit(student)}
-                          className="p-1.5 text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                          className="p-1.5 text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-slate-800 rounded-lg transition-colors"
                           title="Edit Student"
                         >
                           <Edit2 className="w-4 h-4" />
@@ -589,7 +589,7 @@ export function StudentManagement() {
                               showNotification(`Student removed.`);
                             }
                           }}
-                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                          className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-800 rounded-lg transition-colors"
                           title="Delete Student"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -999,8 +999,8 @@ export function StudentManagement() {
       {/* VIEW PROFILE MODAL */}
       {showViewModal && selectedStudent && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="bg-gradient-to-r from-[#0B132B] to-blue-900 p-6 text-white relative">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="bg-gradient-to-r from-[#0B132B] to-blue-900 dark:from-slate-900 dark:to-blue-950 p-6 text-white border-b border-blue-900/40 relative">
               <button
                 onClick={() => setShowViewModal(false)}
                 className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-white rounded-lg bg-black/20"
@@ -1018,58 +1018,58 @@ export function StudentManagement() {
                   <Badge variant="primary" className="bg-blue-500/20 text-blue-200 border-blue-400/30">
                     {selectedStudent.status} University Student
                   </Badge>
-                  <h3 className="text-xl font-bold mt-1">{selectedStudent.name}</h3>
+                  <h3 className="text-xl font-bold mt-1 text-white">{selectedStudent.name}</h3>
                   <p className="text-xs font-mono text-blue-300">{selectedStudent.id}</p>
                 </div>
               </div>
             </div>
 
             <div className="p-6 space-y-4 text-xs sm:text-sm">
-              <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-100 dark:border-slate-700">
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Academic Program</span>
-                  <span className="font-semibold text-slate-800">{selectedStudent.course}</span>
+                  <span className="text-slate-400 dark:text-slate-400 block text-[10px] uppercase font-bold">Academic Program</span>
+                  <span className="font-semibold text-slate-800 dark:text-slate-200">{selectedStudent.course}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Academic Stage</span>
-                  <span className="font-semibold text-slate-800">{selectedStudent.academicYear} • {selectedStudent.semester}</span>
+                  <span className="text-slate-400 dark:text-slate-400 block text-[10px] uppercase font-bold">Academic Stage</span>
+                  <span className="font-semibold text-slate-800 dark:text-slate-200">{selectedStudent.academicYear} • {selectedStudent.semester}</span>
                 </div>
               </div>
 
-              <div className="space-y-2 border-t border-slate-100 pt-3">
+              <div className="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-3 text-slate-700 dark:text-slate-300">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Department:</span>
-                  <span className="font-medium text-slate-800">{selectedStudent.department}</span>
+                  <span className="text-slate-500 dark:text-slate-400">Department:</span>
+                  <span className="font-medium text-slate-800 dark:text-slate-200">{selectedStudent.department}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Specialization:</span>
-                  <span className="font-medium text-blue-700">{selectedStudent.specialization || 'General Studies'}</span>
+                  <span className="text-slate-500 dark:text-slate-400">Specialization:</span>
+                  <span className="font-medium text-blue-700 dark:text-blue-400">{selectedStudent.specialization || 'General Studies'}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Assigned Bus:</span>
-                  <span className="font-semibold text-blue-600">{selectedStudent.assignedBus} ({selectedStudent.assignedRoute})</span>
+                  <span className="text-slate-500 dark:text-slate-400">Assigned Bus:</span>
+                  <span className="font-semibold text-blue-600 dark:text-blue-400">{selectedStudent.assignedBus} ({selectedStudent.assignedRoute})</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Designated Pickup Stop:</span>
-                  <span className="font-medium text-slate-800">{selectedStudent.pickupStop}</span>
+                  <span className="text-slate-500 dark:text-slate-400">Designated Pickup Stop:</span>
+                  <span className="font-medium text-slate-800 dark:text-slate-200">{selectedStudent.pickupStop}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Scheduled Morning Pickup:</span>
-                  <span className="font-mono font-medium text-slate-700">{selectedStudent.scheduledTime}</span>
+                  <span className="text-slate-500 dark:text-slate-400">Scheduled Morning Pickup:</span>
+                  <span className="font-mono font-medium text-slate-700 dark:text-slate-300">{selectedStudent.scheduledTime}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Biometric Face ID Status:</span>
+                  <span className="text-slate-500 dark:text-slate-400">Biometric Face ID Status:</span>
                   <Badge variant={selectedStudent.biometricStatus === 'Enrolled' ? 'success' : 'warning'}>
                     {selectedStudent.biometricStatus}
                   </Badge>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Parent / Guardian:</span>
-                  <span className="font-medium text-slate-800">{selectedStudent.parentName} ({selectedStudent.parentContact})</span>
+                  <span className="text-slate-500 dark:text-slate-400">Parent / Guardian:</span>
+                  <span className="font-medium text-slate-800 dark:text-slate-200">{selectedStudent.parentName} ({selectedStudent.parentContact})</span>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 flex justify-end">
+              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
                 <Button variant="secondary" onClick={() => setShowViewModal(false)}>
                   Close
                 </Button>

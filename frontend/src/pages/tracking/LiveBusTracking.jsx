@@ -84,21 +84,21 @@ export function LiveBusTracking() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-full border border-blue-100 dark:border-blue-900">
               MIT Vishwaprayag University • Solapur Region
             </span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-1">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight mt-1">
             Simulated GPS University Bus Fleet Tracking
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             OpenStreetMap simulated positioning for university buses operating across Solapur pickup corridors (Demo Mode).
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
-            <Radio className="w-3.5 h-3.5 animate-pulse text-emerald-600" />
+          <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold border border-emerald-200 dark:border-emerald-800">
+            <Radio className="w-3.5 h-3.5 animate-pulse text-emerald-600 dark:text-emerald-400" />
             Simulated GPS Feed Active
           </span>
         </div>
@@ -235,14 +235,14 @@ export function LiveBusTracking() {
             </MapContainer>
 
             {/* Float Overlay on Map */}
-            <div className="absolute bottom-4 left-4 right-4 z-[400] bg-white/95 backdrop-blur-md rounded-2xl p-4 border border-slate-200 shadow-xl flex flex-wrap items-center justify-between gap-3">
+            <div className="absolute bottom-4 left-4 right-4 z-[400] bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-xl flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm">
                   {selectedBus.id}
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-slate-900">{selectedBus.routeName}</h4>
-                  <p className="text-xs text-slate-500 font-mono">
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">{selectedBus.routeName}</h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                     Vehicle: {selectedBus.vehicleNumber} (Sample) • Driver: {selectedBus.driverName} (Sample)
                   </p>
                 </div>
@@ -250,20 +250,20 @@ export function LiveBusTracking() {
 
               <div className="flex items-center gap-4 text-xs font-semibold">
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase">Speed</span>
-                  <span className="text-slate-800 font-mono">{selectedBus.speed} km/h</span>
+                  <span className="text-slate-400 dark:text-slate-500 block text-[10px] uppercase">Speed</span>
+                  <span className="text-slate-800 dark:text-slate-200 font-mono">{selectedBus.speed} km/h</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase">Approaching</span>
-                  <span className="text-blue-600 truncate max-w-[140px] block">{selectedBus.nextStop}</span>
+                  <span className="text-slate-400 dark:text-slate-500 block text-[10px] uppercase">Approaching</span>
+                  <span className="text-blue-600 dark:text-blue-400 truncate max-w-[140px] block">{selectedBus.nextStop}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase">ETA Stop</span>
-                  <span className="text-emerald-600 font-mono">{selectedBus.etaNextStop}</span>
+                  <span className="text-slate-400 dark:text-slate-500 block text-[10px] uppercase">ETA Stop</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 font-mono">{selectedBus.etaNextStop}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase">Occupancy</span>
-                  <span className="text-slate-800">{selectedBus.currentOccupancy}/{selectedBus.capacity}</span>
+                  <span className="text-slate-400 dark:text-slate-500 block text-[10px] uppercase">Occupancy</span>
+                  <span className="text-slate-800 dark:text-slate-200">{selectedBus.currentOccupancy}/{selectedBus.capacity}</span>
                 </div>
               </div>
             </div>
@@ -274,8 +274,8 @@ export function LiveBusTracking() {
         <div className="lg:col-span-4 space-y-4">
           {/* Active Bus Telemetry Card */}
           <Card className="p-5 space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                 Simulated Telemetry & Prototype GPS Health
               </h4>
               <Badge
@@ -286,37 +286,37 @@ export function LiveBusTracking() {
               </Badge>
             </div>
 
-            <div className="space-y-2.5 text-xs">
+            <div className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
               <div className="flex justify-between">
-                <span className="text-slate-500">Route Corridor:</span>
-                <span className="font-semibold text-slate-800">{selectedBus.routeNumber}</span>
+                <span className="text-slate-500 dark:text-slate-400">Route Corridor:</span>
+                <span className="font-semibold text-slate-800 dark:text-slate-200">{selectedBus.routeNumber}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Vehicle Registration:</span>
-                <span className="font-mono font-bold text-slate-900">{selectedBus.vehicleNumber} (Sample)</span>
+                <span className="text-slate-500 dark:text-slate-400">Vehicle Registration:</span>
+                <span className="font-mono font-bold text-slate-900 dark:text-white">{selectedBus.vehicleNumber} (Sample)</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Current Speed:</span>
-                <span className="font-mono font-bold text-blue-600">{selectedBus.speed} km/h (Simulated)</span>
+                <span className="text-slate-500 dark:text-slate-400">Current Speed:</span>
+                <span className="font-mono font-bold text-blue-600 dark:text-blue-400">{selectedBus.speed} km/h (Simulated)</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Last GPS Ping:</span>
-                <span className="font-mono text-emerald-600 font-semibold">{selectedBus.lastGpsUpdate} (Demo)</span>
+                <span className="text-slate-500 dark:text-slate-400">Last GPS Ping:</span>
+                <span className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">{selectedBus.lastGpsUpdate} (Demo)</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Assigned Students:</span>
-                <span className="font-bold text-slate-800">{assignedStudentsCount} Enrolled (Sample)</span>
+                <span className="text-slate-500 dark:text-slate-400">Assigned Students:</span>
+                <span className="font-bold text-slate-800 dark:text-slate-200">{assignedStudentsCount} Enrolled (Sample)</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Driver Contact:</span>
-                <span className="font-mono text-blue-600 font-semibold">{selectedBus.driverPhone} (Sample)</span>
+                <span className="text-slate-500 dark:text-slate-400">Driver Contact:</span>
+                <span className="font-mono text-blue-600 dark:text-blue-400 font-semibold">{selectedBus.driverPhone} (Sample)</span>
               </div>
             </div>
           </Card>
 
           {/* Route Stops Sequence */}
           <Card className="p-5">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-3">
               Route Stop Progression ({selectedBus.stops?.length || 0} Stops)
             </h4>
 
@@ -330,10 +330,10 @@ export function LiveBusTracking() {
                     key={stop.id || idx}
                     className={`p-2.5 rounded-xl border flex items-center justify-between text-xs transition-colors ${
                       isNext
-                        ? 'bg-blue-50 border-blue-400 font-bold text-blue-900'
+                        ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-400 dark:border-blue-700 font-bold text-blue-900 dark:text-blue-200'
                         : isCampus
-                        ? 'bg-emerald-50/60 border-emerald-300 font-semibold text-emerald-900'
-                        : 'bg-slate-50 border-slate-100 text-slate-700'
+                        ? 'bg-emerald-50/60 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 font-semibold text-emerald-900 dark:text-emerald-200'
+                        : 'bg-slate-50 dark:bg-slate-800/50 border-slate-100 dark:border-slate-800 text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     <div className="flex items-center gap-2">

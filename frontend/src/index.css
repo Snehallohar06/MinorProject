@@ -4,7 +4,11 @@
 
 @layer base {
   * {
-    border-color: #e2e8f0;
+    border-color: rgba(226, 232, 240, 0.8);
+  }
+
+  .dark * {
+    border-color: rgba(51, 65, 85, 0.7);
   }
 
   body {
@@ -13,6 +17,12 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .dark body, body.dark {
+    background-color: #020617;
+    color: #f8fafc;
   }
 
   /* Smooth focus outlines for accessibility */
@@ -40,6 +50,14 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
 }
 
 /* Leaflet map fix */

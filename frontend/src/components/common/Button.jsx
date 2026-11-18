@@ -12,11 +12,11 @@ export function Button({
 }) {
   const variantStyles = {
     primary: 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-500/20 active:bg-blue-800 active:scale-[0.98]',
-    secondary: 'bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-sm active:bg-slate-100 active:scale-[0.98]',
-    outline: 'border border-blue-600 text-blue-600 hover:bg-blue-50 active:bg-blue-100',
-    ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+    secondary: 'bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-sm active:bg-slate-100 dark:active:bg-slate-700/80 active:scale-[0.98]',
+    outline: 'border border-blue-600 dark:border-blue-500 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 active:bg-blue-100 dark:active:bg-blue-900/50',
+    ghost: 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white',
     danger: 'bg-rose-600 hover:bg-rose-700 text-white shadow-sm shadow-rose-500/20 active:scale-[0.98]',
-    dark: 'bg-slate-900 hover:bg-slate-800 text-white shadow-sm active:scale-[0.98]',
+    dark: 'bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white shadow-sm active:scale-[0.98]',
     success: 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-500/20 active:scale-[0.98]',
   };
 
