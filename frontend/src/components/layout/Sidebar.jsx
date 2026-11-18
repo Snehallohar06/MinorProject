@@ -216,8 +216,8 @@ export function Sidebar({ isOpen, onClose }) {
                       className={({ isActive }) =>
                         `relative group flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 ${
                           isActive
-                            ? 'bg-gradient-to-b from-violet-500 via-violet-600 to-indigo-700 text-white border border-violet-300/35 shadow-[0_3px_0_#3b1578,0_10px_24px_-6px_rgba(124,58,237,0.65),inset_0_1.5px_0_rgba(255,255,255,0.4)]'
-                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/[0.06] hover:border-white/80 dark:hover:border-white/[0.1] border border-transparent'
+                            ? 'liquid-selected text-white'
+                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/[0.06] hover:border-white/60 dark:hover:border-white/[0.1] border border-transparent'
                         }`
                       }
                     >

@@ -141,7 +141,7 @@ export function Topbar({ onMenuClick }) {
           </button>
 
           {notificationDropdownOpen && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-[420px] obsidian-card rounded-2xl shadow-glass py-2 z-50 animate-scale-in overflow-hidden">
+            <div className="!absolute right-0 top-full mt-2 w-80 sm:w-[420px] obsidian-card rounded-2xl shadow-glass py-2 z-50 animate-scale-in overflow-hidden">
               <div className="px-4 py-3 border-b border-slate-100 dark:border-white/[0.07] flex items-center justify-between">
                 <div>
                   <div className="flex items-center gap-2">

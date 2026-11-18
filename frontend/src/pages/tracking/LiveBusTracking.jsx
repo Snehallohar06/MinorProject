@@ -123,8 +123,8 @@ export function LiveBusTracking() {
                 onClick={() => setSelectedBusId(bus.id)}
                 className={`px-4 py-2 rounded-full text-xs font-semibold border transition-all duration-200 whitespace-nowrap ${
                   isSelected
-                    ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white border-white/20 shadow-violet-glow'
-                    : 'bg-white dark:bg-white/[0.04] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/[0.1] hover:border-violet-400/40 dark:hover:bg-white/[0.08]'
+                    ? 'liquid-selected text-white'
+                    : 'bg-white/60 dark:bg-white/[0.05] text-slate-700 dark:text-slate-300 border-white/60 dark:border-white/[0.1] hover:border-violet-400/40 dark:hover:bg-white/[0.09] backdrop-blur-md'
                 }`}
               >
                 {bus.id} • {bus.routeNumber}

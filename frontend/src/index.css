@@ -87,9 +87,13 @@
    REFINED SILKY LIQUID GLASS SYSTEM (Subtle 1px Translucent Rim + Soft Bloom)
    Zero child-positioning overrides -> zero layout shift!
    ═══════════════════════════════════════════════════════════════════════ */
+.obsidian-card:not(.absolute):not(.fixed),
+.liquid-glass:not(.absolute):not(.fixed) {
+  position: relative;
+}
+
 .obsidian-card,
 .liquid-glass {
-  position: relative;
   background:
     linear-gradient(
       145deg,
@@ -262,67 +266,102 @@
   box-shadow: inset 0 1px 10px 0 rgba(255, 255, 255, 0.035);
 }
 
-/* ── Tactile 3D Liquid Glass Buttons ── */
-.btn-3d-primary {
+/* ── Silky Liquid Glass Active / Selected Pill & Buttons (No Harsh Dark Ledge) ── */
+.liquid-selected,
+.btn-3d-primary,
+main button.bg-blue-600 {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    rgba(139, 92, 246, 0.9) 0%,
+    rgba(99, 102, 241, 0.88) 52%,
+    rgba(124, 58, 237, 0.92) 100%
+  ) !important;
+  backdrop-filter: blur(18px) saturate(190%);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  border: 1px solid transparent !important;
+  color: #ffffff !important;
   box-shadow:
-    0 4px 0 0 #4c1d95,
-    0 12px 28px -6px rgba(124, 58, 237, 0.62),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.38),
-    inset 0 -1px 1px 0 rgba(46, 16, 101, 0.35);
+    0 10px 26px -8px rgba(124, 58, 237, 0.52),
+    0 2px 8px -2px rgba(76, 29, 149, 0.25),
+    inset 0 1px 12px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 8px 0 rgba(46, 16, 101, 0.22) !important;
 }
 
-.btn-3d-primary:hover {
+.liquid-selected::after,
+.btn-3d-primary::after,
+main button.bg-blue-600::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(255, 255, 255, 0.16) 34%,
+    rgba(255, 255, 255, 0.04) 56%,
+    rgba(255, 255, 255, 0.14) 78%,
+    rgba(255, 255, 255, 0.38) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.liquid-selected:hover,
+.btn-3d-primary:hover,
+main button.bg-blue-600:hover {
   box-shadow:
-    0 5px 0 0 #4c1d95,
-    0 16px 36px -6px rgba(139, 92, 246, 0.78),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.48);
+    0 14px 32px -6px rgba(124, 58, 237, 0.65),
+    0 4px 12px -2px rgba(76, 29, 149, 0.28),
+    inset 0 1px 16px 0 rgba(255, 255, 255, 0.32) !important;
   transform: translateY(-1px);
 }
 
-.btn-3d-primary:active {
-  box-shadow:
-    0 1px 0 0 #4c1d95,
-    0 4px 12px -2px rgba(124, 58, 237, 0.55),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.25);
-  transform: translateY(2px);
+.liquid-selected:active,
+.btn-3d-primary:active,
+main button.bg-blue-600:active {
+  transform: scale(0.985);
 }
 
 .btn-3d-secondary {
+  position: relative;
   backdrop-filter: blur(20px) saturate(190%);
   -webkit-backdrop-filter: blur(20px) saturate(190%);
   box-shadow:
-    0 3px 0 0 rgba(100, 116, 139, 0.22),
-    0 8px 18px -6px rgba(15, 23, 42, 0.12),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.85);
+    0 6px 18px -6px rgba(30, 27, 75, 0.12),
+    inset 0 1px 10px 0 rgba(255, 255, 255, 0.55);
+}
+
+.btn-3d-secondary:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 10px 24px -6px rgba(124, 58, 237, 0.18),
+    inset 0 1px 14px 0 rgba(255, 255, 255, 0.7);
 }
 
 .btn-3d-secondary:active {
-  box-shadow:
-    0 1px 0 0 rgba(100, 116, 139, 0.22),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.55);
-  transform: translateY(1.5px);
+  transform: scale(0.985);
 }
 
 .dark .btn-3d-secondary {
   box-shadow:
-    0 3px 0 0 rgba(0, 0, 0, 0.62),
-    0 8px 18px -6px rgba(0, 0, 0, 0.45),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.16);
+    0 8px 20px -6px rgba(0, 0, 0, 0.5),
+    inset 0 1px 10px 0 rgba(255, 255, 255, 0.08);
 }
 
 .dark .btn-3d-secondary:hover {
   box-shadow:
-    0 4px 0 0 rgba(0, 0, 0, 0.68),
-    0 10px 22px -6px rgba(124, 58, 237, 0.22),
-    inset 0 1px 1px 0 rgba(255, 255, 255, 0.24);
+    0 12px 26px -6px rgba(124, 58, 237, 0.24),
+    inset 0 1px 14px 0 rgba(255, 255, 255, 0.14);
   transform: translateY(-1px);
 }
 
 .dark .btn-3d-secondary:active {
-  box-shadow:
-    0 1px 0 0 rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
-  transform: translateY(1.5px);
+  transform: scale(0.985);
 }
 
 /* ── Light Mode Liquid Glass Upgrade for Plain White Boxes Across All Tabs ── */
