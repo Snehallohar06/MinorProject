@@ -1,0 +1,412 @@
+{
+  "info": {
+    "name": "VisionTrack API - 26 Endpoints Collection",
+    "_postman_id": "visiontrack-backend-apis",
+    "description": "Complete Postman collection for VisionTrack University Bus Transportation Management System Backend (Node.js + Express + MongoDB)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "ADMIN_TOKEN",
+      "value": ""
+    },
+    {
+      "key": "STAFF_TOKEN",
+      "value": ""
+    },
+    {
+      "key": "PARENT_TOKEN",
+      "value": ""
+    },
+    {
+      "key": "STUDENT_TOKEN",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "1. Register User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Student User\",\n  \"email\": \"newstudent@mitvpu.ac.in\",\n  \"username\": \"newstudent001\",\n  \"password\": \"password123\",\n  \"role\": \"student\"\n}"
+            },
+            "url": { "raw": "{{BASE_URL}}/auth/register", "host": ["{{BASE_URL}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "2. Login - Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('ADMIN_TOKEN', jsonData.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"admin@mitvpu.ac.in\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": { "raw": "{{BASE_URL}}/auth/login", "host": ["{{BASE_URL}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "2b. Login - Staff",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('STAFF_TOKEN', jsonData.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"transport@mitvpu.ac.in\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": { "raw": "{{BASE_URL}}/auth/login", "host": ["{{BASE_URL}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "2c. Login - Parent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('PARENT_TOKEN', jsonData.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"ananya.kulkarni@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": { "raw": "{{BASE_URL}}/auth/login", "host": ["{{BASE_URL}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "2d. Login - Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('STUDENT_TOKEN', jsonData.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"aryan.k@student.mitvpu.ac.in\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": { "raw": "{{BASE_URL}}/auth/login", "host": ["{{BASE_URL}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "3. Logout",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{BASE_URL}}/auth/logout", "host": ["{{BASE_URL}}"], "path": ["auth", "logout"] }
+          }
+        },
+        {
+          "name": "4. Get Current User (Me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/auth/me", "host": ["{{BASE_URL}}"], "path": ["auth", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "5. Get All Users (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/users", "host": ["{{BASE_URL}}"], "path": ["users"] }
+          }
+        },
+        {
+          "name": "6. Get User by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/users/<USER_MONGO_ID>", "host": ["{{BASE_URL}}"], "path": ["users", "<USER_MONGO_ID>"] }
+          }
+        },
+        {
+          "name": "7. Update User",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+91 99999 00000\",\n  \"roleTitle\": \"Updated Job Title\"\n}"
+            },
+            "url": { "raw": "{{BASE_URL}}/users/<USER_MONGO_ID>", "host": ["{{BASE_URL}}"], "path": ["users", "<USER_MONGO_ID>"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Students",
+      "item": [
+        {
+          "name": "8. Create Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rahul Bhosle\",\n  \"course\": \"BCA\",\n  \"department\": \"School of Computing\",\n  \"specialization\": \"Web & Mobile App Development\",\n  \"academicYear\": \"1st Year\",\n  \"semester\": \"Semester 1\",\n  \"phone\": \"+91 98765 11111\",\n  \"parentContact\": \"+91 98765 22222\",\n  \"parentName\": \"Mr. Sunil Bhosle\",\n  \"assignedBus\": \"BUS-01\",\n  \"assignedRoute\": \"Route 01\",\n  \"pickupStop\": \"Vimantal Gate\",\n  \"scheduledTime\": \"07:15 AM\"\n}"
+            },
+            "url": { "raw": "{{BASE_URL}}/students", "host": ["{{BASE_URL}}"], "path": ["students"] }
+          }
+        },
+        {
+          "name": "9. Get All Students",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/students", "host": ["{{BASE_URL}}"], "path": ["students"] }
+          }
+        },
+        {
+          "name": "10. Get Student by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/students/MITVPU-2024-CSE-042", "host": ["{{BASE_URL}}"], "path": ["students", "MITVPU-2024-CSE-042"] }
+          }
+        },
+        {
+          "name": "11. Update Student",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seatNumber\": \"Seat 42B\",\n  \"biometricStatus\": \"Enrolled\"\n}"
+            },
+            "url": { "raw": "{{BASE_URL}}/students/MITVPU-2024-CSE-042", "host": ["{{BASE_URL}}"], "path": ["students", "MITVPU-2024-CSE-042"] }
+          }
+        },
+        {
+          "name": "12. Delete Student",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/students/<STUDENT_ID>", "host": ["{{BASE_URL}}"], "path": ["students", "<STUDENT_ID>"] }
+          }
+        },
+        {
+          "name": "13. Toggle Student Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"Inactive\"\n}" },
+            "url": { "raw": "{{BASE_URL}}/students/MITVPU-2024-CSE-042/status", "host": ["{{BASE_URL}}"], "path": ["students", "MITVPU-2024-CSE-042", "status"] }
+          }
+        },
+        {
+          "name": "25. Get My Travel History (Student)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{STUDENT_TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/students/me/travel-history", "host": ["{{BASE_URL}}"], "path": ["students", "me", "travel-history"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Courses",
+      "item": [
+        {
+          "name": "14. Create Course",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"M.Tech Data Science\",\n  \"level\": \"PG\",\n  \"department\": \"School of Computing\",\n  \"durationYears\": 2\n}"
+            },
+            "url": { "raw": "{{BASE_URL}}/courses", "host": ["{{BASE_URL}}"], "path": ["courses"] }
+          }
+        },
+        {
+          "name": "15. Get All Courses",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{BASE_URL}}/courses", "host": ["{{BASE_URL}}"], "path": ["courses"] }
+          }
+        },
+        {
+          "name": "16. Delete Course",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/courses/<COURSE_ID>", "host": ["{{BASE_URL}}"], "path": ["courses", "<COURSE_ID>"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Departments",
+      "item": [
+        {
+          "name": "17. Create Department",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"School of Robotics\",\n  \"code\": \"SOR\",\n  \"description\": \"Robotics and Automated Control Engineering\"\n}"
+            },
+            "url": { "raw": "{{BASE_URL}}/departments", "host": ["{{BASE_URL}}"], "path": ["departments"] }
+          }
+        },
+        {
+          "name": "18. Get All Departments",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{BASE_URL}}/departments", "host": ["{{BASE_URL}}"], "path": ["departments"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboards",
+      "item": [
+        {
+          "name": "19. Student Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{STUDENT_TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/student/dashboard", "host": ["{{BASE_URL}}"], "path": ["student", "dashboard"] }
+          }
+        },
+        {
+          "name": "20. Parent Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{PARENT_TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/parent/dashboard", "host": ["{{BASE_URL}}"], "path": ["parent", "dashboard"] }
+          }
+        },
+        {
+          "name": "21. Admin Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/admin/dashboard", "host": ["{{BASE_URL}}"], "path": ["admin", "dashboard"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "22. Get All Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/notifications", "host": ["{{BASE_URL}}"], "path": ["notifications"] }
+          }
+        },
+        {
+          "name": "23. Mark Notification Read",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/notifications/1/read", "host": ["{{BASE_URL}}"], "path": ["notifications", "1", "read"] }
+          }
+        },
+        {
+          "name": "24. Mark All Notifications Read",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{ADMIN_TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/notifications/read-all", "host": ["{{BASE_URL}}"], "path": ["notifications", "read-all"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Parents",
+      "item": [
+        {
+          "name": "26. Get My Student (Parent)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{PARENT_TOKEN}}" }],
+            "url": { "raw": "{{BASE_URL}}/parents/me/student", "host": ["{{BASE_URL}}"], "path": ["parents", "me", "student"] }
+          }
+        }
+      ]
+    }
+  ]
+}
