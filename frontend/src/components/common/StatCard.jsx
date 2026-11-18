@@ -12,9 +12,10 @@ export function StatCard({
   iconColor = 'text-blue-600',
   iconBg = 'bg-blue-50',
   badge,
+  className = '',
 }) {
   return (
-    <Card hover className="p-5">
+    <Card hover className={`p-5 group transition-all duration-300 hover:-translate-y-0.5 ${className}`}>
       <div className="flex items-start justify-between">
         <div className="space-y-1">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{title}</p>
@@ -24,7 +25,7 @@ export function StatCard({
           </div>
         </div>
         {Icon && (
-          <div className={`w-11 h-11 rounded-xl ${iconBg} ${iconColor} flex items-center justify-center shrink-0`}>
+          <div className={`w-11 h-11 rounded-xl ${iconBg} ${iconColor} flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110`}>
             <Icon className="w-5 h-5" />
           </div>
         )}

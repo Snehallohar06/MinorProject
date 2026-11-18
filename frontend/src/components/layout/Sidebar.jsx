@@ -232,8 +232,8 @@ export function Sidebar({ isOpen, onClose }) {
 
                       {item.live && (
                         <span className="flex items-center gap-1 text-[9px] font-semibold uppercase tracking-wider bg-blue-500/20 text-blue-300 px-1.5 py-0.5 rounded border border-blue-500/30">
-                          <Radio className="w-2.5 h-2.5 text-blue-400" />
-                          Simulated
+                          <Radio className="w-2.5 h-2.5 text-blue-400 animate-pulse-soft" />
+                          Live
                         </span>
                       )}
 
