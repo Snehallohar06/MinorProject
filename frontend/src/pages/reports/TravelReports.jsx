@@ -210,20 +210,28 @@ export function TravelReports() {
               <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={MONTHLY_ATTENDANCE_DATA} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                    <XAxis dataKey="week" stroke="#94a3b8" fontSize={12} tickLine={false} />
-                    <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} />
+                    <defs>
+                      <linearGradient id="violetBarGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#a78bfa" />
+                        <stop offset="100%" stopColor="#6d28d9" />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(167, 139, 250, 0.14)" vertical={false} />
+                    <XAxis dataKey="week" stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} />
+                    <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} />
                     <Tooltip
+                      cursor={{ fill: 'rgba(139, 92, 246, 0.08)' }}
                       contentStyle={{
-                        backgroundColor: '#0f172a',
-                        borderRadius: '0.75rem',
-                        border: 'none',
-                        color: '#fff',
-                        fontSize: '12px'
+                        backgroundColor: 'rgba(13, 11, 31, 0.94)',
+                        borderRadius: '0.85rem',
+                        border: '1px solid rgba(167, 139, 250, 0.3)',
+                        color: '#f8fafc',
+                        fontSize: '12px',
+                        boxShadow: '0 14px 32px rgba(0, 0, 0, 0.65)'
                       }}
                     />
-                    <Bar dataKey="boarded" fill="#2563eb" radius={[6, 6, 0, 0]} name="Students Boarded (Demo)" />
-                    <Bar dataKey="target" fill="#e2e8f0" radius={[6, 6, 0, 0]} name="Route Capacity" />
+                    <Bar dataKey="boarded" fill="url(#violetBarGrad)" radius={[8, 8, 0, 0]} name="Students Boarded (Demo)" />
+                    <Bar dataKey="target" fill="rgba(167, 139, 250, 0.22)" radius={[8, 8, 0, 0]} name="Route Capacity" />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

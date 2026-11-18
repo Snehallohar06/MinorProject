@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const ThemeContext = createContext();
 
-const THEME_STORAGE_KEY = 'visiontrack_theme';
+const THEME_STORAGE_KEY = 'visiontrack_theme_v2';
 
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(() => {
@@ -14,13 +14,12 @@ export function ThemeProvider({ children }) {
     } catch {
       // ignore
     }
-    return 'system';
+    return 'dark';
   });
 
   const [resolvedTheme, setResolvedTheme] = useState(() => {
-    if (typeof window === 'undefined') return 'light';
-    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    return isDark ? 'dark' : 'light';
+    if (typeof window === 'undefined') return 'dark';
+    return 'dark';
   });
 
   useEffect(() => {
@@ -46,7 +45,6 @@ export function ThemeProvider({ children }) {
 
     applyTheme(theme);
 
-    // If in system mode, listen for OS changes
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     const handleSystemChange = () => {
       if (theme === 'system') {

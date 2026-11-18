@@ -3,11 +3,10 @@ import { Sun, Moon, Monitor, Check } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 
 export function ThemeToggle({ variant = 'segmented', className = '' }) {
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
-  // Close dropdown on click outside
   useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -18,20 +17,19 @@ export function ThemeToggle({ variant = 'segmented', className = '' }) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Segmented Pill Control (compact, ideal for headers/settings)
   if (variant === 'segmented') {
     return (
       <div
-        className={`inline-flex items-center p-1 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-xl gap-0.5 ${className}`}
+        className={`inline-flex items-center p-1 bg-slate-100/90 dark:bg-white/[0.05] border border-slate-200 dark:border-white/[0.1] backdrop-blur-md rounded-full gap-0.5 ${className}`}
         role="group"
         aria-label="Theme mode selector"
       >
         <button
           type="button"
           onClick={() => setTheme('light')}
-          className={`px-2 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all duration-150 ${
+          className={`px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all duration-200 ${
             theme === 'light'
-              ? 'bg-white text-blue-600 shadow-xs dark:bg-slate-700 dark:text-blue-400'
+              ? 'bg-white text-violet-600 shadow-sm dark:bg-violet-600 dark:text-white'
               : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
           }`}
           title="Light theme"
@@ -44,9 +42,9 @@ export function ThemeToggle({ variant = 'segmented', className = '' }) {
         <button
           type="button"
           onClick={() => setTheme('dark')}
-          className={`px-2 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all duration-150 ${
+          className={`px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all duration-200 ${
             theme === 'dark'
-              ? 'bg-slate-900 text-blue-400 shadow-xs dark:bg-slate-950 dark:text-blue-400'
+              ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-violet-glow'
               : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
           }`}
           title="Dark theme"
@@ -59,9 +57,9 @@ export function ThemeToggle({ variant = 'segmented', className = '' }) {
         <button
           type="button"
           onClick={() => setTheme('system')}
-          className={`px-2 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all duration-150 ${
+          className={`px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all duration-200 ${
             theme === 'system'
-              ? 'bg-white text-blue-600 shadow-xs dark:bg-slate-700 dark:text-blue-400'
+              ? 'bg-white text-violet-600 shadow-sm dark:bg-white/15 dark:text-violet-300'
               : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
           }`}
           title="System default theme"
@@ -74,7 +72,6 @@ export function ThemeToggle({ variant = 'segmented', className = '' }) {
     );
   }
 
-  // Dropdown Button variant (icon that opens popup)
   const CurrentIcon = theme === 'system' ? Monitor : theme === 'dark' ? Moon : Sun;
 
   return (
@@ -82,7 +79,7 @@ export function ThemeToggle({ variant = 'segmented', className = '' }) {
       <button
         type="button"
         onClick={() => setDropdownOpen(!dropdownOpen)}
-        className="p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors focus:outline-none"
+        className="p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.07] rounded-full transition-colors focus:outline-none"
         aria-label={`Current theme: ${theme}. Click to change`}
         title={`Theme: ${theme.charAt(0).toUpperCase() + theme.slice(1)}`}
       >
@@ -90,67 +87,40 @@ export function ThemeToggle({ variant = 'segmented', className = '' }) {
       </button>
 
       {dropdownOpen && (
-        <div className="absolute right-0 mt-2 w-40 bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 py-1.5 z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+        <div className="absolute right-0 mt-2 w-40 obsidian-card rounded-2xl shadow-glass py-1.5 z-50 animate-scale-in">
           <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
             Appearance
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setTheme('light');
-              setDropdownOpen(false);
-            }}
-            className={`w-full px-3 py-2 text-xs flex items-center justify-between text-left transition-colors ${
-              theme === 'light'
-                ? 'text-blue-600 dark:text-blue-400 font-bold bg-blue-50/50 dark:bg-blue-950/30'
-                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <Sun className="w-4 h-4 text-amber-500" />
-              <span>Light</span>
-            </div>
-            {theme === 'light' && <Check className="w-3.5 h-3.5" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setTheme('dark');
-              setDropdownOpen(false);
-            }}
-            className={`w-full px-3 py-2 text-xs flex items-center justify-between text-left transition-colors ${
-              theme === 'dark'
-                ? 'text-blue-600 dark:text-blue-400 font-bold bg-blue-50/50 dark:bg-blue-950/30'
-                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <Moon className="w-4 h-4 text-indigo-400" />
-              <span>Dark</span>
-            </div>
-            {theme === 'dark' && <Check className="w-3.5 h-3.5" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setTheme('system');
-              setDropdownOpen(false);
-            }}
-            className={`w-full px-3 py-2 text-xs flex items-center justify-between text-left transition-colors ${
-              theme === 'system'
-                ? 'text-blue-600 dark:text-blue-400 font-bold bg-blue-50/50 dark:bg-blue-950/30'
-                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <Monitor className="w-4 h-4 text-slate-400" />
-              <span>System (Auto)</span>
-            </div>
-            {theme === 'system' && <Check className="w-3.5 h-3.5" />}
-          </button>
+          {[
+            { id: 'light', label: 'Light', icon: Sun, iconClass: 'text-amber-400' },
+            { id: 'dark', label: 'Dark', icon: Moon, iconClass: 'text-violet-400' },
+            { id: 'system', label: 'System (Auto)', icon: Monitor, iconClass: 'text-slate-400' },
+          ].map((opt) => {
+            const Icon = opt.icon;
+            const active = theme === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => {
+                  setTheme(opt.id);
+                  setDropdownOpen(false);
+                }}
+                className={`w-full px-3 py-2 text-xs flex items-center justify-between text-left transition-colors ${
+                  active
+                    ? 'text-violet-600 dark:text-violet-300 font-bold bg-violet-50/70 dark:bg-violet-500/15'
+                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-white/[0.06] font-medium'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Icon className={`w-4 h-4 ${opt.iconClass}`} />
+                  <span>{opt.label}</span>
+                </div>
+                {active && <Check className="w-3.5 h-3.5" />}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

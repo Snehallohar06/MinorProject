@@ -11,24 +11,31 @@ export function Button({
   ...props
 }) {
   const variantStyles = {
-    primary: 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-500/20 active:bg-blue-800 active:scale-[0.98]',
-    secondary: 'bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-sm active:bg-slate-100 dark:active:bg-slate-700/80 active:scale-[0.98]',
-    outline: 'border border-blue-600 dark:border-blue-500 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 active:bg-blue-100 dark:active:bg-blue-900/50',
-    ghost: 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white',
-    danger: 'bg-rose-600 hover:bg-rose-700 text-white shadow-sm shadow-rose-500/20 active:scale-[0.98]',
-    dark: 'bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white shadow-sm active:scale-[0.98]',
-    success: 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-500/20 active:scale-[0.98]',
+    primary:
+      'bg-gradient-to-b from-violet-500 via-violet-600 to-indigo-700 hover:from-violet-400 hover:via-violet-500 hover:to-indigo-600 text-white border border-violet-300/30 btn-3d-primary',
+    secondary:
+      'bg-gradient-to-b from-white to-slate-100 dark:from-white/[0.09] dark:to-white/[0.03] hover:from-white hover:to-violet-50/70 dark:hover:from-white/[0.14] dark:hover:to-white/[0.06] text-slate-700 dark:text-slate-100 border border-slate-200/90 dark:border-white/[0.14] hover:border-violet-300 dark:hover:border-violet-400/40 backdrop-blur-md btn-3d-secondary',
+    outline:
+      'border border-violet-500/60 dark:border-violet-400/50 text-violet-600 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-500/15 hover:border-violet-400 btn-3d-secondary',
+    ghost:
+      'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/[0.07] hover:text-slate-900 dark:hover:text-white active:scale-[0.98]',
+    danger:
+      'bg-gradient-to-b from-rose-500 to-rose-700 hover:from-rose-400 hover:to-rose-600 text-white border border-rose-300/25 shadow-[0_3px_0_#881337,0_10px_22px_-6px_rgba(244,63,94,0.5),inset_0_1px_0_rgba(255,255,255,0.3)] active:translate-y-[2px]',
+    dark:
+      'bg-gradient-to-b from-obsidian-700 to-obsidian-900 hover:from-obsidian-700 hover:to-obsidian-800 text-white border border-white/15 btn-3d-secondary',
+    success:
+      'bg-gradient-to-b from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 text-white border border-emerald-300/25 shadow-[0_3px_0_#065f46,0_10px_22px_-6px_rgba(16,185,129,0.5),inset_0_1px_0_rgba(255,255,255,0.3)] active:translate-y-[2px]',
   };
 
   const sizeStyles = {
-    sm: 'text-xs px-2.5 py-1.5 rounded-lg font-medium gap-1.5',
-    md: 'text-sm px-3.5 py-2 rounded-xl font-medium gap-2',
-    lg: 'text-base px-5 py-2.5 rounded-xl font-semibold gap-2.5',
+    sm: 'text-xs px-3.5 py-1.5 rounded-full font-semibold gap-1.5',
+    md: 'text-sm px-4 py-2 rounded-full font-semibold gap-2',
+    lg: 'text-sm sm:text-base px-6 py-2.5 rounded-full font-semibold gap-2.5',
   };
 
   return (
     <button
-      className={`inline-flex items-center justify-center transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed ${variantStyles[variant] || variantStyles.primary} ${sizeStyles[size]} ${className}`}
+      className={`inline-flex items-center justify-center tracking-tight transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed ${variantStyles[variant] || variantStyles.primary} ${sizeStyles[size]} ${className}`}
       disabled={loading || props.disabled}
       {...props}
     >

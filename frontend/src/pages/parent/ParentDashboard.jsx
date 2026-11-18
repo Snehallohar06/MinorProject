@@ -80,33 +80,41 @@ export function ParentDashboard() {
   return (
     <div className="space-y-6">
       {/* Student Transit Status Hero Card */}
-      <div className="bg-gradient-to-br from-white via-blue-50/40 to-slate-50 dark:from-slate-900 dark:via-slate-900 dark:to-blue-950/50 rounded-3xl border border-blue-200/80 dark:border-blue-500/30 p-6 sm:p-7 shadow-sm dark:shadow-xl">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pb-6 border-b border-slate-200/70 dark:border-slate-800">
+      <div className="relative overflow-hidden rounded-3xl bg-white/90 dark:bg-[#0a081d] border border-slate-200/80 dark:border-violet-400/25 p-6 sm:p-7 shadow-sm dark:shadow-glass">
+        <div
+          className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full opacity-0 dark:opacity-45 blur-[80px]"
+          style={{
+            background: 'radial-gradient(circle, rgba(167, 139, 250, 0.7) 0%, transparent 72%)',
+          }}
+        />
+        <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pb-6 border-b border-slate-200/70 dark:border-white/[0.08]">
           <div className="flex items-center gap-4 sm:gap-5">
             <img
               src={wardStudent.avatar}
               alt={wardStudent.name}
-              className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-4 ring-blue-500/20 shadow-md"
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-2 ring-violet-500/40 shadow-violet-glow"
             />
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 bg-blue-100/70 dark:bg-blue-950/80 px-2.5 py-0.5 rounded-full border border-blue-200 dark:border-blue-800">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-500/15 px-2.5 py-0.5 rounded-full border border-violet-200 dark:border-violet-400/30">
                   Enrolled Ward • Parent Portal
                 </span>
-                <Badge variant={wardStudent.currentTripStatus === 'Boarded' ? 'success' : 'primary'}>
+                <Badge variant={wardStudent.currentTripStatus === 'Boarded' ? 'success' : 'primary'} dot>
                   {wardStudent.currentTripStatus === 'Boarded' ? 'On University Bus (Morning Run)' : wardStudent.currentTripStatus}
                 </Badge>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-1">{wardStudent.name}</h2>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1.5 tracking-tight">
+                {wardStudent.name}
+              </h2>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-medium">
-                {wardStudent.course} • <span className="text-slate-700 dark:text-slate-200 font-semibold">{wardStudent.department}</span>
+                {wardStudent.course} • <span className="text-slate-700 dark:text-white font-semibold">{wardStudent.department}</span>
               </p>
               <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-slate-500 dark:text-slate-400">
-                <span className="font-mono text-blue-600 dark:text-blue-400 font-semibold">{wardStudent.id}</span>
+                <span className="font-mono text-violet-600 dark:text-violet-300 font-semibold">{wardStudent.id}</span>
                 <span>•</span>
                 <span>{wardStudent.academicYear} ({wardStudent.semester})</span>
                 <span>•</span>
-                <span className="text-blue-700 dark:text-blue-300 font-medium">{wardStudent.specialization}</span>
+                <span className="text-violet-700 dark:text-violet-300 font-medium">{wardStudent.specialization}</span>
               </div>
             </div>
           </div>
@@ -114,7 +122,7 @@ export function ParentDashboard() {
           <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
             <NavLink to="/tracking" className="flex-1 sm:flex-initial">
               <Button variant="primary" icon={MapPin} className="w-full">
-                Track Bus Live (Simulated)
+                Track Bus Live
               </Button>
             </NavLink>
             <Button

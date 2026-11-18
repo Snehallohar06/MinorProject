@@ -2,14 +2,22 @@ import React from 'react';
 
 export function Badge({ children, variant = 'default', size = 'md', dot = false, className = '' }) {
   const variantStyles = {
-    default: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700',
-    primary: 'bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800',
-    success: 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
-    warning: 'bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800',
-    danger: 'bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800',
-    info: 'bg-sky-50 dark:bg-sky-950/70 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800',
-    navy: 'bg-slate-800 dark:bg-slate-900 text-slate-200 border-slate-700',
-    purple: 'bg-purple-50 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800',
+    default:
+      'bg-slate-100 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/[0.1]',
+    primary:
+      'bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-400/30',
+    success:
+      'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-400/30',
+    warning:
+      'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-400/30',
+    danger:
+      'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-400/30',
+    info:
+      'bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-400/30',
+    navy:
+      'bg-obsidian-800 dark:bg-white/[0.08] text-slate-100 border-white/15',
+    purple:
+      'bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-400/30',
   };
 
   const sizeStyles = {
@@ -19,19 +27,19 @@ export function Badge({ children, variant = 'default', size = 'md', dot = false,
   };
 
   const dotColors = {
-    default: 'bg-slate-500',
-    primary: 'bg-blue-500',
-    success: 'bg-emerald-500',
-    warning: 'bg-amber-500',
-    danger: 'bg-rose-500',
-    info: 'bg-sky-500',
-    navy: 'bg-slate-400',
-    purple: 'bg-purple-500',
+    default: 'bg-slate-400',
+    primary: 'bg-violet-400 shadow-[0_0_8px_#a78bfa]',
+    success: 'bg-emerald-400 shadow-[0_0_8px_#34d399]',
+    warning: 'bg-amber-400 shadow-[0_0_8px_#fbbf24]',
+    danger: 'bg-rose-400 shadow-[0_0_8px_#fb7185]',
+    info: 'bg-cyan-400 shadow-[0_0_8px_#22d3ee]',
+    navy: 'bg-indigo-400',
+    purple: 'bg-purple-400 shadow-[0_0_8px_#c084fc]',
   };
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border ${variantStyles[variant] || variantStyles.default} ${sizeStyles[size]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border backdrop-blur-sm ${variantStyles[variant] || variantStyles.default} ${sizeStyles[size]} ${className}`}
     >
       {dot && (
         <span className={`w-1.5 h-1.5 rounded-full ${dotColors[variant] || dotColors.default}`} />

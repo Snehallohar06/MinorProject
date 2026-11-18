@@ -1,33 +1,31 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { ShieldAlert, ArrowLeft, Home, MapPin, Bus } from 'lucide-react';
+import { ShieldAlert, Home, MapPin } from 'lucide-react';
 import { Button } from '../components/common/Button';
 
 export function NotFound() {
   return (
-    <div className="min-h-[80vh] flex flex-col items-center justify-center text-center p-6 relative overflow-hidden">
-      {/* Decorative background blobs */}
-      <div className="absolute -top-32 -left-32 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-32 -right-32 w-80 h-80 bg-rose-500/5 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-[75vh] flex flex-col items-center justify-center text-center p-6 relative overflow-hidden">
+      <div className="absolute -top-24 -left-24 w-80 h-80 bg-violet-600/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-indigo-600/15 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Animated 404 number */}
       <div className="relative animate-fade-in-up">
-        <span className="text-[120px] sm:text-[160px] font-black text-slate-100 leading-none select-none tracking-tighter">
+        <span className="text-[120px] sm:text-[160px] font-black text-slate-200/70 dark:text-white/[0.04] leading-none select-none tracking-tighter">
           404
         </span>
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-rose-50 to-rose-100 text-rose-600 flex items-center justify-center shadow-lg shadow-rose-500/10 border border-rose-200/60 animate-float">
+          <div className="w-20 h-20 rounded-2xl bg-violet-500/15 border border-violet-400/35 text-violet-500 dark:text-violet-300 flex items-center justify-center shadow-violet-glow animate-float backdrop-blur-xl">
             <ShieldAlert className="w-10 h-10" />
           </div>
         </div>
       </div>
 
       <div className="animate-fade-in-up stagger-2 space-y-2 mt-2">
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          Page Not Found
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          Route Not Found
         </h2>
-        <p className="text-sm text-slate-500 max-w-md leading-relaxed">
-          The requested VisionTrack screen or resource does not exist, has been moved, or you may not have permission to access it.
+        <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md leading-relaxed">
+          The requested VisionTrack screen does not exist, has been moved, or requires different role permissions.
         </p>
       </div>
 
@@ -42,24 +40,6 @@ export function NotFound() {
             Live Bus Tracking
           </Button>
         </NavLink>
-      </div>
-
-      {/* Helpful links */}
-      <div className="mt-10 animate-fade-in-up stagger-4 text-xs text-slate-400 space-y-1">
-        <p>Quick links:</p>
-        <div className="flex items-center gap-4">
-          <NavLink to="/students" className="text-blue-600 hover:text-blue-700 hover:underline font-medium transition-colors">
-            Student Directory
-          </NavLink>
-          <span className="text-slate-300">•</span>
-          <NavLink to="/buses" className="text-blue-600 hover:text-blue-700 hover:underline font-medium transition-colors">
-            Bus Management
-          </NavLink>
-          <span className="text-slate-300">•</span>
-          <NavLink to="/reports" className="text-blue-600 hover:text-blue-700 hover:underline font-medium transition-colors">
-            Reports
-          </NavLink>
-        </div>
       </div>
     </div>
   );
