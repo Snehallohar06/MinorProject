@@ -26,39 +26,43 @@ export function AppLayout() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [location.pathname]);
 
-  // Automatic smooth scroll-reveal animations for cards & sections on every scrollable page
+  // Snappy, smooth scroll-reveal for below-the-fold cards, panels & rows on every scrollable page
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
 
     const container = mainRef.current;
     if (!container) return;
 
-    const targets = container.querySelectorAll('.obsidian-card, section, table');
-    const viewportH = window.innerHeight;
+    const timer = setTimeout(() => {
+      const targets = container.querySelectorAll('.obsidian-card, .liquid-glass, section, tbody tr');
+      const viewportH = window.innerHeight;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('scroll-reveal-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.06, rootMargin: '0px 0px -30px 0px' }
-    );
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('scroll-reveal-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.02, rootMargin: '0px 0px -10px 0px' }
+      );
 
-    targets.forEach((el, idx) => {
-      const rect = el.getBoundingClientRect();
-      // Only animate elements below the initial fold so above-the-fold stays crisp & instant
-      if (rect.top > viewportH * 0.88) {
-        el.classList.add('scroll-reveal-init');
-        el.style.transitionDelay = `${Math.min((idx % 4) * 55, 165)}ms`;
-        observer.observe(el);
-      }
-    });
+      targets.forEach((el, idx) => {
+        el.classList.remove('scroll-reveal-init', 'scroll-reveal-visible');
+        const rect = el.getBoundingClientRect();
+        if (rect.top > viewportH * 0.92) {
+          el.classList.add('scroll-reveal-init');
+          el.style.transitionDelay = `${Math.min((idx % 3) * 35, 70)}ms`;
+          observer.observe(el);
+        }
+      });
 
-    return () => observer.disconnect();
+      return () => observer.disconnect();
+    }, 20);
+
+    return () => clearTimeout(timer);
   }, [location.pathname]);
 
   return (

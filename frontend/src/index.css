@@ -266,6 +266,73 @@
   box-shadow: inset 0 1px 10px 0 rgba(255, 255, 255, 0.035);
 }
 
+/* ── Dense Frosted Liquid Glass for Floating Popovers (Notifications, Dropdowns) ── */
+.popover-liquid-glass {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(244, 246, 255, 0.88) 55%,
+    rgba(238, 240, 255, 0.92) 100%
+  );
+  backdrop-filter: blur(36px) saturate(210%);
+  -webkit-backdrop-filter: blur(36px) saturate(210%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 24px 56px -12px rgba(30, 27, 75, 0.24),
+    0 6px 18px -4px rgba(15, 23, 42, 0.1),
+    inset 0 1px 14px 0 rgba(255, 255, 255, 0.7);
+}
+
+.popover-liquid-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.75) 0%,
+    rgba(255, 255, 255, 0.2) 32%,
+    rgba(255, 255, 255, 0.06) 56%,
+    rgba(255, 255, 255, 0.18) 78%,
+    rgba(255, 255, 255, 0.5) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.dark .popover-liquid-glass {
+  background: linear-gradient(
+    155deg,
+    rgba(24, 20, 54, 0.93) 0%,
+    rgba(13, 11, 32, 0.95) 55%,
+    rgba(8, 7, 22, 0.97) 100%
+  );
+  backdrop-filter: blur(36px) saturate(210%);
+  -webkit-backdrop-filter: blur(36px) saturate(210%);
+  border: 1px solid transparent;
+  box-shadow:
+    0 28px 64px -10px rgba(0, 0, 0, 0.88),
+    0 8px 24px -4px rgba(0, 0, 0, 0.65),
+    0 0 32px -10px rgba(124, 58, 237, 0.3),
+    inset 0 1px 18px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -1px 12px 0 rgba(0, 0, 0, 0.45);
+}
+
+.dark .popover-liquid-glass::after {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(196, 181, 253, 0.14) 30%,
+    rgba(255, 255, 255, 0.03) 54%,
+    rgba(167, 139, 250, 0.12) 78%,
+    rgba(255, 255, 255, 0.24) 100%
+  );
+}
+
 /* ── Silky Liquid Glass Active / Selected Pill & Buttons (No Harsh Dark Ledge) ── */
 .liquid-selected,
 .btn-3d-primary,
@@ -550,19 +617,19 @@ main textarea {
   color: #0f172a !important;
 }
 
-/* ── Smooth Scroll-Reveal Animations ── */
+/* ── Snappy, Silky-Smooth Scroll-Reveal Animations (GPU 120fps, Never Slow) ── */
 .scroll-reveal-init {
   opacity: 0;
-  transform: translateY(24px) scale(0.985);
+  transform: translate3d(0, 14px, 0) scale(0.992);
   transition:
-    opacity 0.62s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.62s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
 .scroll-reveal-visible {
   opacity: 1 !important;
-  transform: translateY(0) scale(1) !important;
+  transform: translate3d(0, 0, 0) scale(1) !important;
 }
 
 /* ── Neon Eclipse Orb (Login Hero) ── */
