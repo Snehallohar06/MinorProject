@@ -210,20 +210,28 @@ export function TravelReports() {
               <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={MONTHLY_ATTENDANCE_DATA} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                    <XAxis dataKey="week" stroke="#94a3b8" fontSize={12} tickLine={false} />
-                    <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} />
+                    <defs>
+                      <linearGradient id="violetBarGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#a78bfa" />
+                        <stop offset="100%" stopColor="#6d28d9" />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(167, 139, 250, 0.14)" vertical={false} />
+                    <XAxis dataKey="week" stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} />
+                    <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} />
                     <Tooltip
+                      cursor={{ fill: 'rgba(139, 92, 246, 0.08)' }}
                       contentStyle={{
-                        backgroundColor: '#0f172a',
-                        borderRadius: '0.75rem',
-                        border: 'none',
-                        color: '#fff',
-                        fontSize: '12px'
+                        backgroundColor: 'rgba(13, 11, 31, 0.94)',
+                        borderRadius: '0.85rem',
+                        border: '1px solid rgba(167, 139, 250, 0.3)',
+                        color: '#f8fafc',
+                        fontSize: '12px',
+                        boxShadow: '0 14px 32px rgba(0, 0, 0, 0.65)'
                       }}
                     />
-                    <Bar dataKey="boarded" fill="#2563eb" radius={[6, 6, 0, 0]} name="Students Boarded (Demo)" />
-                    <Bar dataKey="target" fill="#e2e8f0" radius={[6, 6, 0, 0]} name="Route Capacity" />
+                    <Bar dataKey="boarded" fill="url(#violetBarGrad)" radius={[8, 8, 0, 0]} name="Students Boarded (Demo)" />
+                    <Bar dataKey="target" fill="rgba(167, 139, 250, 0.22)" radius={[8, 8, 0, 0]} name="Route Capacity" />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -373,7 +381,7 @@ export function TravelReports() {
         {/* Filtered Records Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100 text-[11px] uppercase tracking-wider">
+            <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-100 dark:border-slate-800 text-[11px] uppercase tracking-wider">
               <tr>
                 <th className="py-3 px-4 sm:px-6">Record ID</th>
                 <th className="py-3 px-4">Student Details</th>
@@ -384,28 +392,28 @@ export function TravelReports() {
                 <th className="py-3 px-4 sm:px-6 text-right">Timestamp</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               {filteredRecords.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="py-8 text-center text-slate-400">
+                  <td colSpan="7" className="py-8 text-center text-slate-400 dark:text-slate-500">
                     No travel records match the selected filter criteria.
                   </td>
                 </tr>
               ) : (
                 filteredRecords.map((r) => (
-                  <tr key={r.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="py-3 px-4 sm:px-6 font-mono text-xs text-slate-400">
+                  <tr key={r.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
+                    <td className="py-3 px-4 sm:px-6 font-mono text-xs text-slate-400 dark:text-slate-500">
                       {r.id}
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-bold text-slate-900">{r.studentName}</div>
-                      <div className="text-[11px] font-mono text-blue-600">{r.studentId}</div>
+                      <div className="font-bold text-slate-900 dark:text-white">{r.studentName}</div>
+                      <div className="text-[11px] font-mono text-blue-600 dark:text-blue-400">{r.studentId}</div>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-semibold text-slate-800">{r.busId}</div>
-                      <div className="text-[11px] text-slate-400">{r.routeNumber}</div>
+                      <div className="font-semibold text-slate-800 dark:text-slate-200">{r.busId}</div>
+                      <div className="text-[11px] text-slate-400 dark:text-slate-500">{r.routeNumber}</div>
                     </td>
-                    <td className="py-3 px-4 font-medium text-slate-800">
+                    <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">
                       {r.stopName}
                     </td>
                     <td className="py-3 px-4">
@@ -419,21 +427,21 @@ export function TravelReports() {
                       </Badge>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="flex items-center gap-1 font-medium text-slate-800">
+                      <div className="flex items-center gap-1 font-medium text-slate-800 dark:text-slate-200">
                         {r.method?.includes('Face') ? (
-                          <ScanFace className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                          <ScanFace className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
                         ) : (
-                          <Fingerprint className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                          <Fingerprint className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                         )}
                         <span>{r.method}</span>
                       </div>
-                      <span className="text-[10px] text-slate-400 font-mono">
+                      <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">
                         Confidence: {r.confidence || '99.4%'}
                       </span>
                     </td>
                     <td className="py-3 px-4 sm:px-6 text-right">
-                      <div className="font-mono font-bold text-slate-900 text-xs">{r.timestamp}</div>
-                      <div className="text-[10px] text-slate-400">{r.date}</div>
+                      <div className="font-mono font-bold text-slate-900 dark:text-white text-xs">{r.timestamp}</div>
+                      <div className="text-[10px] text-slate-400 dark:text-slate-500">{r.date}</div>
                     </td>
                   </tr>
                 ))
