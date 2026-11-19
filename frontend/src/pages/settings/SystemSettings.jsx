@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Settings,
   Shield,
@@ -93,13 +93,13 @@ export function SystemSettings() {
       localStorage.setItem('visiontrack_settings_v3', JSON.stringify(settings));
       setFeedback({
         type: 'success',
-        message: 'System demonstration settings successfully saved to local browser storage.'
+        message: 'System demonstration settings successfully saved to local storage.'
       });
       setTimeout(() => setFeedback(null), 4000);
     } catch (err) {
       setFeedback({
         type: 'error',
-        message: 'Failed saving settings to browser storage.'
+        message: 'Failed saving settings.'
       });
     }
   };
@@ -132,14 +132,14 @@ export function SystemSettings() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/40">
               MIT Vishwaprayag University System Preferences
             </span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-1">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight mt-1">
             System Settings & Prototype Configuration
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             Configure simulated face recognition thresholds, GPS telemetry intervals, and prototype notification policies.
           </p>
         </div>
@@ -155,11 +155,11 @@ export function SystemSettings() {
       </div>
 
       {/* Prototype Clarification Banner */}
-      <div className="p-4 bg-blue-50/80 rounded-2xl border border-blue-200 text-blue-900 flex items-start gap-3 text-xs sm:text-sm">
-        <Info className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+      <div className="p-4 bg-emerald-50/70 dark:bg-emerald-950/20 rounded-2xl border border-emerald-200 dark:border-emerald-800/40 text-emerald-950 dark:text-emerald-200 flex items-start gap-3 text-xs sm:text-sm">
+        <Info className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <p className="font-bold text-blue-950">Demonstration Prototype Notice</p>
-          <p className="text-blue-800 text-xs leading-relaxed">
+          <p className="font-bold text-emerald-950 dark:text-emerald-100">Demonstration Prototype Notice</p>
+          <p className="text-emerald-800 dark:text-emerald-300 text-xs leading-relaxed">
             Settings saved here persist inside this browser instance to calibrate prototype parameters (e.g. AI confidence levels, GPS ping intervals, notification alerts). They do not configure physical edge cameras or hardware GPS units.
           </p>
         </div>
@@ -202,11 +202,11 @@ export function SystemSettings() {
                   onClick={() => setActiveTab(sec.id)}
                   className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-xs sm:text-sm font-semibold transition-all ${
                     isActive
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : 'text-slate-700 hover:bg-slate-50'
+                      ? 'bg-emerald-600 text-white shadow-xs'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-500 dark:text-slate-400'}`} />
                   <span className="truncate">{sec.label}</span>
                 </button>
               );
@@ -324,7 +324,7 @@ export function SystemSettings() {
                         type="checkbox"
                         checked={settings.autoAssignDepartments}
                         onChange={(e) => handleInputChange('autoAssignDepartments', e.target.checked)}
-                        className="w-4 h-4 text-blue-600 rounded"
+                        className="w-4 h-4 text-emerald-600 focus:ring-emerald-500 rounded"
                       />
                     </div>
 
@@ -337,7 +337,7 @@ export function SystemSettings() {
                         type="checkbox"
                         checked={settings.requireSpecialization}
                         onChange={(e) => handleInputChange('requireSpecialization', e.target.checked)}
-                        className="w-4 h-4 text-blue-600 rounded"
+                        className="w-4 h-4 text-emerald-600 focus:ring-emerald-500 rounded"
                       />
                     </div>
                   </div>
@@ -383,7 +383,7 @@ export function SystemSettings() {
                         type="checkbox"
                         checked={settings.duplicateTripPrevention}
                         onChange={(e) => handleInputChange('duplicateTripPrevention', e.target.checked)}
-                        className="w-4 h-4 text-blue-600 rounded"
+                        className="w-4 h-4 text-emerald-600 focus:ring-emerald-500 rounded"
                       />
                     </div>
 
@@ -396,7 +396,7 @@ export function SystemSettings() {
                         type="checkbox"
                         checked={settings.allowManualPassFallback}
                         onChange={(e) => handleInputChange('allowManualPassFallback', e.target.checked)}
-                        className="w-4 h-4 text-blue-600 rounded"
+                        className="w-4 h-4 text-emerald-600 focus:ring-emerald-500 rounded"
                       />
                     </div>
                   </div>
@@ -421,7 +421,7 @@ export function SystemSettings() {
                         type="checkbox"
                         checked={settings.parentPushNotifications}
                         onChange={(e) => handleInputChange('parentPushNotifications', e.target.checked)}
-                        className="w-4 h-4 text-blue-600 rounded"
+                        className="w-4 h-4 text-emerald-600 focus:ring-emerald-500 rounded"
                       />
                     </div>
 
@@ -437,7 +437,7 @@ export function SystemSettings() {
                         onChange={(e) => handleInputChange('delayAlertThresholdMinutes', parseInt(e.target.value) || 5)}
                         className="w-full px-3 py-2 border border-slate-200 rounded-xl"
                       />
-                      <p className="text-[11px] text-slate-400 mt-1">Dispatches notification when bus telemetry exceeds scheduled ETA</p>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">Dispatches notification when bus telemetry exceeds scheduled ETA</p>
                     </div>
 
                     <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
@@ -449,7 +449,7 @@ export function SystemSettings() {
                         type="checkbox"
                         checked={settings.arrivalNotificationsEnabled}
                         onChange={(e) => handleInputChange('arrivalNotificationsEnabled', e.target.checked)}
-                        className="w-4 h-4 text-blue-600 rounded"
+                        className="w-4 h-4 text-emerald-600 focus:ring-emerald-500 rounded"
                       />
                     </div>
                   </div>
@@ -500,7 +500,7 @@ export function SystemSettings() {
                         type="checkbox"
                         checked={settings.solapurCorridorLoop}
                         onChange={(e) => handleInputChange('solapurCorridorLoop', e.target.checked)}
-                        className="w-4 h-4 text-blue-600 rounded"
+                        className="w-4 h-4 text-emerald-600 focus:ring-emerald-500 rounded"
                       />
                     </div>
                   </div>
@@ -518,8 +518,8 @@ export function SystemSettings() {
                   <div className="space-y-4 text-xs sm:text-sm">
                     <div>
                       <div className="flex justify-between items-center mb-1">
-                        <label className="font-semibold text-slate-700">Minimum AI Match Confidence (%)</label>
-                        <span className="font-mono font-bold text-blue-600">{settings.minFaceConfidence}%</span>
+                        <label className="font-semibold text-slate-700 dark:text-slate-300">Minimum AI Match Confidence (%)</label>
+                        <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">{settings.minFaceConfidence}%</span>
                       </div>
                       <input
                         type="range"
@@ -528,9 +528,9 @@ export function SystemSettings() {
                         step="0.5"
                         value={settings.minFaceConfidence}
                         onChange={(e) => handleInputChange('minFaceConfidence', parseFloat(e.target.value))}
-                        className="w-full accent-blue-600 cursor-pointer"
+                        className="w-full accent-emerald-600 cursor-pointer"
                       />
-                      <p className="text-[11px] text-slate-400 mt-1">
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
                         Scans beneath this threshold simulate a fallback request for fingerprint or student ID card
                       </p>
                     </div>
@@ -544,7 +544,7 @@ export function SystemSettings() {
                         type="checkbox"
                         checked={settings.enableFingerprintFallback}
                         onChange={(e) => handleInputChange('enableFingerprintFallback', e.target.checked)}
-                        className="w-4 h-4 text-blue-600 rounded"
+                        className="w-4 h-4 text-emerald-600 focus:ring-emerald-500 rounded"
                       />
                     </div>
 
@@ -557,7 +557,7 @@ export function SystemSettings() {
                         type="checkbox"
                         checked={settings.unregisteredFaceAlert}
                         onChange={(e) => handleInputChange('unregisteredFaceAlert', e.target.checked)}
-                        className="w-4 h-4 text-blue-600 rounded"
+                        className="w-4 h-4 text-emerald-600 focus:ring-emerald-500 rounded"
                       />
                     </div>
                   </div>
@@ -590,7 +590,7 @@ export function SystemSettings() {
                         type="checkbox"
                         checked={settings.showDemoNoticeBanners}
                         onChange={(e) => handleInputChange('showDemoNoticeBanners', e.target.checked)}
-                        className="w-4 h-4 text-blue-600 rounded"
+                        className="w-4 h-4 text-emerald-600 focus:ring-emerald-500 rounded"
                       />
                     </div>
 
@@ -603,7 +603,7 @@ export function SystemSettings() {
                         type="checkbox"
                         checked={settings.enablePulseAnimations}
                         onChange={(e) => handleInputChange('enablePulseAnimations', e.target.checked)}
-                        className="w-4 h-4 text-blue-600 rounded"
+                        className="w-4 h-4 text-emerald-600 focus:ring-emerald-500 rounded"
                       />
                     </div>
 
@@ -624,7 +624,7 @@ export function SystemSettings() {
 
               {/* Action Buttons at bottom of card */}
               <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-slate-600 dark:text-slate-400">
                   Settings auto-save to browser storage on save action
                 </span>
 

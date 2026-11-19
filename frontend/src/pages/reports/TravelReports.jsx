@@ -135,14 +135,14 @@ export function TravelReports() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
               MIT Vishwaprayag University • Transport Analytics
             </span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-1">
-            Monthly Transit & Student Attendance Audit
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight mt-1">
+            Monthly Transit &amp; Student Attendance Audit
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             Comprehensive audit reports on university bus utilization, biometric AI verification rate, and route travel history (Sample Data).
           </p>
         </div>
@@ -183,12 +183,12 @@ export function TravelReports() {
         </Card>
         <Card className="p-4 sm:p-5">
           <p className="text-[10px] font-bold uppercase text-slate-400">Total Recorded Trips</p>
-          <h3 className="text-2xl sm:text-3xl font-extrabold text-blue-600 mt-2">2,364</h3>
+          <h3 className="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-2">2,364</h3>
           <p className="text-xs text-slate-500 mt-1">Simulated trips across 4 routes</p>
         </Card>
         <Card className="p-4 sm:p-5">
           <p className="text-[10px] font-bold uppercase text-slate-400">Biometric Match Benchmark</p>
-          <h3 className="text-2xl sm:text-3xl font-extrabold text-indigo-600 mt-2">99.4%</h3>
+          <h3 className="text-2xl sm:text-3xl font-extrabold text-teal-600 dark:text-teal-400 mt-2">99.4%</h3>
           <p className="text-xs text-slate-500 mt-1">Doorway prototype scanner benchmark</p>
         </Card>
         <Card className="p-4 sm:p-5">
@@ -297,7 +297,7 @@ export function TravelReports() {
                   <td className="py-3 px-4 font-mono font-medium">{rd.bus}</td>
                   <td className="py-3 px-4 font-semibold">{rd.students} Students (Sample)</td>
                   <td className="py-3 px-4">
-                    <span className="font-mono text-blue-600 font-bold">{rd.percentage}</span>
+                    <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">{rd.percentage}</span>
                   </td>
                   <td className="py-3 px-4 sm:px-6 text-right">
                     <Badge variant="primary">Active Transit</Badge>
@@ -335,7 +335,7 @@ export function TravelReports() {
                 placeholder="Search by student, ID, or stop..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
               />
             </div>
 
@@ -395,23 +395,23 @@ export function TravelReports() {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               {filteredRecords.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="py-8 text-center text-slate-400 dark:text-slate-500">
+                  <td colSpan="7" className="py-8 text-center text-slate-600 dark:text-slate-400">
                     No travel records match the selected filter criteria.
                   </td>
                 </tr>
               ) : (
                 filteredRecords.map((r) => (
                   <tr key={r.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
-                    <td className="py-3 px-4 sm:px-6 font-mono text-xs text-slate-400 dark:text-slate-500">
+                    <td className="py-3 px-4 sm:px-6 font-mono text-xs text-slate-600 dark:text-slate-400">
                       {r.id}
                     </td>
                     <td className="py-3 px-4">
                       <div className="font-bold text-slate-900 dark:text-white">{r.studentName}</div>
-                      <div className="text-[11px] font-mono text-blue-600 dark:text-blue-400">{r.studentId}</div>
+                      <div className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-bold">{r.studentId}</div>
                     </td>
                     <td className="py-3 px-4">
                       <div className="font-semibold text-slate-800 dark:text-slate-200">{r.busId}</div>
-                      <div className="text-[11px] text-slate-400 dark:text-slate-500">{r.routeNumber}</div>
+                      <div className="text-[11px] text-slate-600 dark:text-slate-300 font-medium">{r.routeNumber}</div>
                     </td>
                     <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">
                       {r.stopName}
@@ -421,7 +421,7 @@ export function TravelReports() {
                         {r.eventType === 'Boarding' ? (
                           <ArrowUpRight className="w-3 h-3 text-emerald-600 mr-1 inline" />
                         ) : (
-                          <ArrowDownLeft className="w-3 h-3 text-sky-600 mr-1 inline" />
+                          <ArrowDownLeft className="w-3 h-3 text-teal-600 mr-1 inline" />
                         )}
                         {r.eventType}
                       </Badge>
@@ -429,19 +429,19 @@ export function TravelReports() {
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-1 font-medium text-slate-800 dark:text-slate-200">
                         {r.method?.includes('Face') ? (
-                          <ScanFace className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                          <ScanFace className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                         ) : (
                           <Fingerprint className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                         )}
                         <span>{r.method}</span>
                       </div>
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">
+                      <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">
                         Confidence: {r.confidence || '99.4%'}
                       </span>
                     </td>
                     <td className="py-3 px-4 sm:px-6 text-right">
                       <div className="font-mono font-bold text-slate-900 dark:text-white text-xs">{r.timestamp}</div>
-                      <div className="text-[10px] text-slate-400 dark:text-slate-500">{r.date}</div>
+                      <div className="text-[10px] text-slate-600 dark:text-slate-400 font-medium">{r.date}</div>
                     </td>
                   </tr>
                 ))
