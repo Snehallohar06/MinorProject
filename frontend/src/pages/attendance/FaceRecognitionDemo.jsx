@@ -44,7 +44,7 @@ export function FaceRecognitionDemo() {
 
   const selectedStudent = scanTargetStudents.find(s => s.id === selectedStudentId) || scanTargetStudents[0] || students[0];
 
-  // Trigger simulated successful identification
+  // Trigger simulated successful identification with directory verification
   const handleSimulateKnownScan = () => {
     setIsScanning(true);
     setScanResult(prev => ({ ...prev, status: 'scanning', message: 'Analyzing facial embeddings against university directory...' }));
@@ -52,7 +52,6 @@ export function FaceRecognitionDemo() {
     setTimeout(() => {
       setIsScanning(false);
       const student = selectedStudent;
-
       const recordRes = recordBoarding({
         studentId: student.id,
         busId: student.assignedBus,
@@ -61,24 +60,14 @@ export function FaceRecognitionDemo() {
         confidence: activeMode === 'face' ? '99.4%' : '99.8%'
       });
 
-      if (recordRes.success) {
-        setScanResult({
-          status: 'success',
-          student,
-          confidence: activeMode === 'face' ? '99.4%' : '99.8%',
-          latency: '0.18s',
-          message: `Identified: ${student.name} (${student.id}). Boarding logged at ${student.pickupStop}.`
-        });
-      } else {
-        setScanResult({
-          status: 'warning',
-          student,
-          confidence: '99.2%',
-          latency: '0.15s',
-          message: recordRes.message
-        });
-      }
-    }, 1200);
+      setScanResult({
+        status: recordRes.success ? 'success' : 'warning',
+        student,
+        confidence: activeMode === 'face' ? '99.4%' : '99.8%',
+        latency: '0.18s',
+        message: recordRes.message
+      });
+    }, 600);
   };
 
   // Trigger simulated unidentified / unregistered face scan
@@ -95,7 +84,7 @@ export function FaceRecognitionDemo() {
         latency: '0.34s',
         message: 'Unidentified Person: Face embeddings do not match any enrolled student in MIT Vishwaprayag University.'
       });
-    }, 1200);
+    }, 700);
   };
 
   return (
@@ -104,29 +93,29 @@ export function FaceRecognitionDemo() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/40">
               Biometric Terminal Simulator (Demo Mode)
             </span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-1">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight mt-1">
             Vision-Based Student Face Recognition Terminal
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             Simulated edge camera terminal mounted at university bus doorway for prototype evaluation.
           </p>
         </div>
 
-        <Badge variant="navy">
+        <Badge variant="primary">
           Prototype Camera CAM-01 (Simulated)
         </Badge>
       </div>
 
       {/* Prototype Notice Banner */}
-      <div className="p-4 bg-blue-50/80 rounded-2xl border border-blue-200 text-blue-900 flex items-start gap-3 text-xs sm:text-sm">
-        <Info className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+      <div className="p-4 bg-emerald-50/70 dark:bg-emerald-950/20 rounded-2xl border border-emerald-200 dark:border-emerald-800/40 text-emerald-950 dark:text-emerald-200 flex items-start gap-3 text-xs sm:text-sm">
+        <Info className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <p className="font-bold text-blue-950">Demonstration Prototype Notice</p>
-          <p className="text-blue-800 text-xs leading-relaxed">
+          <p className="font-bold text-emerald-950 dark:text-emerald-100">Demonstration Prototype Notice</p>
+          <p className="text-emerald-800 dark:text-emerald-300 text-xs leading-relaxed">
             {UNIVERSITY_INFO.faceAiNotice} This terminal demonstrates biometric boarding workflows, matching algorithms, fallback fingerprint verification, and duplicate-trip prevention.
           </p>
         </div>
@@ -156,7 +145,7 @@ export function FaceRecognitionDemo() {
                   ? 'border-rose-500 bg-rose-500/10'
                   : scanResult.status === 'success'
                     ? 'border-emerald-400 bg-emerald-500/10'
-                    : 'border-blue-400 bg-blue-500/5 animate-pulse'
+                    : 'border-emerald-400 bg-emerald-500/5 animate-pulse'
                   }`}
               >
                 <div className="flex justify-between items-center text-[10px] sm:text-xs font-mono bg-black/70 px-2.5 py-1 rounded-lg backdrop-blur self-start">
@@ -197,7 +186,7 @@ export function FaceRecognitionDemo() {
                 <button
                   onClick={() => setActiveMode('face')}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${activeMode === 'face'
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-emerald-600 text-white'
                     : 'bg-slate-800 text-slate-400 hover:text-white'
                     }`}
                 >
@@ -243,17 +232,17 @@ export function FaceRecognitionDemo() {
         <div className="lg:col-span-5 space-y-4">
           {/* Target Student Selector Card */}
           <Card className="p-5">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2 flex items-center gap-1.5">
-              <Search className="w-4 h-4 text-blue-600" /> Select Enrolled Student Target
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2 flex items-center gap-1.5">
+              <Search className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Select Enrolled Student Target
             </h4>
-            <p className="text-xs text-slate-500 mb-3">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
               Choose a registered student profile to position in front of the doorway scanner:
             </p>
 
             <select
               value={selectedStudentId}
               onChange={(e) => setSelectedStudentId(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-medium focus:ring-2 focus:ring-blue-500/20"
+              className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium focus:ring-2 focus:ring-emerald-500/20 text-slate-900 dark:text-slate-100"
             >
               {scanTargetStudents.map((st) => (
                 <option key={st.id} value={st.id}>
@@ -262,16 +251,16 @@ export function FaceRecognitionDemo() {
               ))}
             </select>
 
-            <div className="mt-4 p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-center gap-3">
+            <div className="mt-4 p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-700 flex items-center gap-3">
               <img
                 src={selectedStudent.avatar}
                 alt={selectedStudent.name}
-                className="w-12 h-12 rounded-xl object-cover ring-1 ring-slate-200"
+                className="w-12 h-12 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-700"
               />
               <div className="min-w-0 flex-1">
-                <h5 className="font-bold text-slate-900 text-xs sm:text-sm truncate">{selectedStudent.name}</h5>
-                <p className="text-[11px] text-blue-600 font-mono">{selectedStudent.id}</p>
-                <p className="text-[10px] text-slate-400 truncate">{selectedStudent.course}</p>
+                <h5 className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm truncate">{selectedStudent.name}</h5>
+                <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono">{selectedStudent.id}</p>
+                <p className="text-[10px] text-slate-600 dark:text-slate-300 font-medium truncate">{selectedStudent.course}</p>
               </div>
               <Badge variant={selectedStudent.biometricStatus === 'Enrolled' ? 'success' : 'warning'} size="sm">
                 {selectedStudent.biometricStatus}
@@ -290,9 +279,9 @@ export function FaceRecognitionDemo() {
                   : 'border-slate-200'
               }`}
           >
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-blue-600" /> Prototype Inference Result (Simulated)
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Prototype Inference Result (Simulated)
               </span>
               <Badge
                 variant={
@@ -317,15 +306,15 @@ export function FaceRecognitionDemo() {
               {scanResult.student && scanResult.status === 'success' && (
                 <div className="pt-2 text-xs text-slate-600 dark:text-slate-300 space-y-1">
                   <div className="flex justify-between">
-                    <span className="text-slate-400 dark:text-slate-500">Assigned Bus:</span>
+                    <span className="text-slate-600 dark:text-slate-400 font-medium">Assigned Bus:</span>
                     <span className="font-bold text-slate-800 dark:text-slate-200">{scanResult.student.assignedBus} ({scanResult.student.assignedRoute})</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400 dark:text-slate-500">Pickup Stop:</span>
+                    <span className="text-slate-600 dark:text-slate-400 font-medium">Pickup Stop:</span>
                     <span className="font-medium text-slate-800 dark:text-slate-200">{scanResult.student.pickupStop}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400 dark:text-slate-500">Scheduled Time:</span>
+                    <span className="text-slate-600 dark:text-slate-400 font-medium">Scheduled Time:</span>
                     <span className="font-mono text-slate-800 dark:text-slate-200">{scanResult.student.scheduledTime}</span>
                   </div>
                 </div>
@@ -354,7 +343,7 @@ export function FaceRecognitionDemo() {
         />
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-100 dark:border-slate-800 text-[11px] uppercase tracking-wider">
+            <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-semibold border-b border-slate-100 dark:border-slate-800 text-[11px] uppercase tracking-wider">
               <tr>
                 <th className="py-3 px-4 sm:px-6">Record ID</th>
                 <th className="py-3 px-4">Student</th>
@@ -367,16 +356,16 @@ export function FaceRecognitionDemo() {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               {boardingRecords.slice(0, 5).map((log) => (
                 <tr key={log.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50">
-                  <td className="py-3 px-4 sm:px-6 font-mono text-xs text-slate-500 dark:text-slate-400">{log.id}</td>
+                  <td className="py-3 px-4 sm:px-6 font-mono text-xs text-slate-600 dark:text-slate-400">{log.id}</td>
                   <td className="py-3 px-4 font-bold text-slate-900 dark:text-white">
                     <div>{log.studentName}</div>
-                    <div className="text-[11px] font-mono text-blue-600 dark:text-blue-400 font-normal">{log.studentId}</div>
+                    <div className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-normal">{log.studentId}</div>
                   </td>
                   <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">{log.busId} ({log.routeNumber})</td>
                   <td className="py-3 px-4">
                     <span className="inline-flex items-center gap-1.5 font-medium">
                       {log.method.includes('Face') ? (
-                        <ScanFace className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                        <ScanFace className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       ) : (
                         <Fingerprint className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                       )}
