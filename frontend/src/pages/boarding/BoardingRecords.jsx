@@ -145,7 +145,7 @@ export function BoardingRecords() {
 
       {/* Simulator / Manual Recording Terminal (Restricted to Admin and Staff) */}
       {!isStudent && (
-        <Card className="border-blue-200 bg-gradient-to-r from-blue-50/50 via-white to-slate-50">
+        <Card className="border-blue-200 dark:border-slate-800 bg-gradient-to-r from-blue-50/50 via-white to-slate-50 dark:from-slate-900 dark:via-slate-900 dark:to-blue-950/40">
           <CardHeader
             title="Terminal Event Simulator: Record Boarding / Departure"
             subtitle="Simulate student biometric verification at bus entry door or campus drop-off terminal (Demonstration Only)"
@@ -341,7 +341,7 @@ export function BoardingRecords() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-slate-50 text-slate-500 font-semibold border-b border-slate-100 text-[11px] uppercase tracking-wider">
+            <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-100 dark:border-slate-800 text-[11px] uppercase tracking-wider">
               <tr>
                 <th className="py-3 px-4 sm:px-6">Record ID</th>
                 <th className="py-3 px-4">University Student</th>
@@ -352,30 +352,30 @@ export function BoardingRecords() {
                 <th className="py-3 px-4 sm:px-6 text-right">Timestamp</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               {filteredRecords.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="py-8 text-center text-slate-400">
+                  <td colSpan="7" className="py-8 text-center text-slate-400 dark:text-slate-500">
                     No boarding or departure records match your search criteria.
                   </td>
                 </tr>
               ) : (
                 filteredRecords.map((r) => (
-                  <tr key={r.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="py-3 px-4 sm:px-6 font-mono text-xs text-slate-500">
+                  <tr key={r.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
+                    <td className="py-3 px-4 sm:px-6 font-mono text-xs text-slate-500 dark:text-slate-400">
                       {r.id}
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-bold text-slate-900">{r.studentName}</div>
-                      <div className="text-[11px] font-mono text-blue-600">{r.studentId}</div>
-                      <div className="text-[10px] text-slate-400">{r.course}</div>
+                      <div className="font-bold text-slate-900 dark:text-white">{r.studentName}</div>
+                      <div className="text-[11px] font-mono text-blue-600 dark:text-blue-400">{r.studentId}</div>
+                      <div className="text-[10px] text-slate-400 dark:text-slate-500">{r.course}</div>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-semibold text-slate-800">{r.busId}</div>
-                      <div className="text-[11px] text-slate-500">{r.routeNumber}</div>
+                      <div className="font-semibold text-slate-800 dark:text-slate-200">{r.busId}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400">{r.routeNumber}</div>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-medium text-slate-800">{r.stopName}</div>
+                      <div className="font-medium text-slate-800 dark:text-slate-200">{r.stopName}</div>
                     </td>
                     <td className="py-3 px-4">
                       <Badge
@@ -383,29 +383,29 @@ export function BoardingRecords() {
                         className="font-medium"
                       >
                         {r.eventType === 'Boarding' ? (
-                          <ArrowUpRight className="w-3 h-3 text-emerald-600" />
+                          <ArrowUpRight className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                         ) : (
-                          <ArrowDownLeft className="w-3 h-3 text-sky-600" />
+                          <ArrowDownLeft className="w-3 h-3 text-sky-600 dark:text-sky-400" />
                         )}
                         {r.eventType}
                       </Badge>
                     </td>
                     <td className="py-3 px-4">
-                      <div className="flex items-center gap-1.5 font-medium text-slate-800">
+                      <div className="flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-200">
                         {r.method.includes('Face') ? (
-                          <ScanFace className="w-3.5 h-3.5 text-blue-600" />
+                          <ScanFace className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                         ) : (
-                          <Fingerprint className="w-3.5 h-3.5 text-amber-600" />
+                          <Fingerprint className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                         )}
                         <span>{r.method}</span>
                       </div>
                       {r.confidence && (
-                        <div className="text-[10px] font-mono text-slate-400">Confidence: {r.confidence} (Sample)</div>
+                        <div className="text-[10px] font-mono text-slate-400 dark:text-slate-500">Confidence: {r.confidence} (Sample)</div>
                       )}
                     </td>
                     <td className="py-3 px-4 sm:px-6 text-right">
-                      <div className="font-mono font-semibold text-slate-900 text-xs">{r.timestamp}</div>
-                      <div className="text-[10px] text-slate-400">{r.date}</div>
+                      <div className="font-mono font-semibold text-slate-900 dark:text-white text-xs">{r.timestamp}</div>
+                      <div className="text-[10px] text-slate-400 dark:text-slate-500">{r.date}</div>
                     </td>
                   </tr>
                 ))

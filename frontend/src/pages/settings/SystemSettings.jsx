@@ -21,6 +21,7 @@ import {
 import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
+import { ThemeToggle } from '../../components/common/ThemeToggle';
 import { UNIVERSITY_INFO } from '../../data/mockData';
 
 const DEFAULT_SETTINGS = {
@@ -572,6 +573,14 @@ export function SystemSettings() {
                   </div>
 
                   <div className="space-y-4 text-xs sm:text-sm">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-100 dark:border-slate-800">
+                      <div>
+                        <p className="font-semibold text-slate-800 dark:text-slate-200">System Color Theme</p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">Choose Light, Dark, or automatically match your System OS preference</p>
+                      </div>
+                      <ThemeToggle variant="segmented" />
+                    </div>
+
                     <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
                       <div>
                         <p className="font-semibold text-slate-800">Show Demonstration Mode Watermarks</p>

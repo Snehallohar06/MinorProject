@@ -358,21 +358,21 @@ export function BusManagement() {
                 <span className="text-slate-500">Driver Phone:</span>
                 <span className="font-mono font-semibold text-blue-600">{activeBus.driverPhone} (Sample)</span>
               </div>
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                <span className="text-slate-500">Bus Attendant:</span>
-                <span className="font-semibold text-slate-800">{activeBus.attendantName}</span>
+              <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                <span className="text-slate-500 dark:text-slate-400">Bus Attendant:</span>
+                <span className="font-semibold text-slate-800 dark:text-slate-200">{activeBus.attendantName}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-500">Next Scheduled Stop:</span>
-                <span className="font-semibold text-slate-900">{activeBus.nextStop} ({activeBus.etaNextStop})</span>
+                <span className="text-slate-500 dark:text-slate-400">Next Scheduled Stop:</span>
+                <span className="font-semibold text-slate-900 dark:text-white">{activeBus.nextStop} ({activeBus.etaNextStop})</span>
               </div>
             </div>
           </Card>
 
           {/* Assigned Students Summary */}
           <Card className="p-5">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
                 Assigned Students ({assignedStudents.length} Sample Enrolled)
               </h4>
               <Badge variant="navy" size="sm">
@@ -382,13 +382,13 @@ export function BusManagement() {
 
             <div className="mt-3 max-h-72 overflow-y-auto space-y-2">
               {assignedStudents.length === 0 ? (
-                <p className="text-xs text-slate-400 py-4 text-center">No students currently assigned to this bus.</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500 py-4 text-center">No students currently assigned to this bus.</p>
               ) : (
                 assignedStudents.map((st) => (
-                  <div key={st.id} className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
+                  <div key={st.id} className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
                     <div>
-                      <p className="font-bold text-slate-900">{st.name}</p>
-                      <p className="text-[10px] text-slate-400 font-mono">{st.id} • {st.pickupStop}</p>
+                      <p className="font-bold text-slate-900 dark:text-white">{st.name}</p>
+                      <p className="text-[10px] text-slate-400 dark:text-slate-400 font-mono">{st.id} • {st.pickupStop}</p>
                     </div>
                     <Badge variant={st.biometricStatus === 'Enrolled' ? 'success' : 'warning'} size="sm">
                       {st.biometricStatus}
