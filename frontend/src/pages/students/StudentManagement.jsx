@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Users,
   Search,
@@ -37,6 +38,9 @@ export function StudentManagement() {
     students,
     courses,
     buses,
+    loadingStudents,
+    studentError,
+    fetchStudents,
     addStudent,
     updateStudent,
     toggleStudentStatus,
@@ -44,6 +48,8 @@ export function StudentManagement() {
     addCourse,
     deleteCourse
   } = useTransport();
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Search & 5 Core Filters
   const [searchTerm, setSearchTerm] = useState('');
@@ -61,6 +67,18 @@ export function StudentManagement() {
 
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [feedbackMessage, setFeedbackMessage] = useState(null);
+
+  // Lock background body scrolling when any modal is open
+  useEffect(() => {
+    if (showAddModal || showEditModal || showViewModal || showCourseModal) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [showAddModal, showEditModal, showViewModal, showCourseModal]);
 
   // Form State for Add / Edit
   const [formData, setFormData] = useState({
@@ -228,37 +246,54 @@ export function StudentManagement() {
     setShowViewModal(true);
   };
 
-  const handleSaveAdd = (e) => {
+  const handleSaveAdd = async (e) => {
     e.preventDefault();
     if (!formData.name || !formData.id) {
       alert('Please fill in required fields: Full Name and University Student ID.');
       return;
     }
-    addStudent(formData);
-    setShowAddModal(false);
-    showNotification(`Student ${formData.name} successfully registered.`);
+    setIsSubmitting(true);
+    try {
+      await addStudent(formData);
+      setShowAddModal(false);
+      showNotification(`Student ${formData.name} successfully registered.`);
+    } catch (err) {
+      alert(`Failed to save student: ${err.message}`);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleSaveEdit = (e) => {
+  const handleSaveEdit = async (e) => {
     e.preventDefault();
-    updateStudent(selectedStudent.id, formData);
-    setShowEditModal(false);
-    showNotification(`Student ${formData.name} updated successfully.`);
+    setIsSubmitting(true);
+    try {
+      await updateStudent(selectedStudent.id, formData);
+      setShowEditModal(false);
+      showNotification(`Student ${formData.name} updated successfully.`);
+    } catch (err) {
+      alert(`Failed to update student: ${err.message}`);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleAddCourseSubmit = (e) => {
+  const handleAddCourseSubmit = async (e) => {
     e.preventDefault();
     if (!newCourseName.trim()) return;
 
-    addCourse({
-      name: newCourseName.trim(),
-      level: newCourseLevel,
-      department: newCourseDept,
-      durationYears: parseInt(newCourseDuration) || (newCourseLevel === 'UG' ? 4 : 2)
-    });
-
-    setNewCourseName('');
-    showNotification(`Academic program "${newCourseName}" added to university catalogue.`);
+    try {
+      await addCourse({
+        name: newCourseName.trim(),
+        level: newCourseLevel,
+        department: newCourseDept,
+        durationYears: parseInt(newCourseDuration) || (newCourseLevel === 'UG' ? 4 : 2)
+      });
+      setNewCourseName('');
+      showNotification(`Academic program "${newCourseName}" added to university catalogue.`);
+    } catch (err) {
+      alert(`Failed to add course: ${err.message}`);
+    }
   };
 
   const showNotification = (msg) => {
@@ -280,14 +315,14 @@ export function StudentManagement() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/40">
               MIT Vishwaprayag University
             </span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-1">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight mt-1">
             University Student Directory & Transport Allocation
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             Comprehensive student roll across Computing, Management, Design, and Pharmacy programs (Sample Data).
           </p>
         </div>
@@ -325,32 +360,42 @@ export function StudentManagement() {
         </div>
       )}
 
+      {/* Backend Sync Error Alert */}
+      {studentError && (
+        <div className="p-3.5 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs sm:text-sm flex items-center justify-between animate-in fade-in duration-200">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+            <span>API Notice: {studentError} (Operating in cached offline mode)</span>
+          </div>
+        </div>
+      )}
+
       {/* 5-Field Multi Filter and Search Bar */}
       <Card className="p-4 sm:p-5">
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           {/* Top row: Search Bar */}
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
             <input
               type="text"
               placeholder="Search by student name, university ID, pickup stop, or specialization..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+              className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
             />
           </div>
 
           {/* Bottom row: The 5 Required Working Filters */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
             {/* 1. Academic Program / Course Filter */}
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                 Academic Program
               </label>
               <select
                 value={courseFilter}
                 onChange={(e) => setCourseFilter(e.target.value)}
-                className="w-full py-1.5 px-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                className="w-full py-2 px-3 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
               >
                 <option value="ALL">All Academic Programs</option>
                 {courses.map(c => (
@@ -361,13 +406,13 @@ export function StudentManagement() {
 
             {/* 2. Department Filter */}
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                 Department
               </label>
               <select
                 value={departmentFilter}
                 onChange={(e) => setDepartmentFilter(e.target.value)}
-                className="w-full py-1.5 px-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                className="w-full py-2 px-3 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
               >
                 <option value="ALL">All Departments</option>
                 {departmentsList.map(dept => (
@@ -378,13 +423,13 @@ export function StudentManagement() {
 
             {/* 3. Academic Year Filter */}
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                 Academic Year
               </label>
               <select
                 value={academicYearFilter}
                 onChange={(e) => setAcademicYearFilter(e.target.value)}
-                className="w-full py-1.5 px-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                className="w-full py-2 px-3 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
               >
                 <option value="ALL">All Academic Years</option>
                 {ALL_ACADEMIC_YEARS.map(y => (
@@ -395,13 +440,13 @@ export function StudentManagement() {
 
             {/* 4. Semester Filter */}
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                 Semester
               </label>
               <select
                 value={semesterFilter}
                 onChange={(e) => setSemesterFilter(e.target.value)}
-                className="w-full py-1.5 px-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                className="w-full py-2 px-3 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
               >
                 <option value="ALL">All Semesters</option>
                 {ALL_SEMESTERS.map(s => (
@@ -412,13 +457,13 @@ export function StudentManagement() {
 
             {/* 5. Assigned Bus Filter */}
             <div>
-              <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                 Assigned Bus
               </label>
               <select
                 value={busFilter}
                 onChange={(e) => setBusFilter(e.target.value)}
-                className="w-full py-1.5 px-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                className="w-full py-2 px-3 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
               >
                 <option value="ALL">All University Buses</option>
                 {buses.map(b => (
@@ -452,7 +497,7 @@ export function StudentManagement() {
                 setBusFilter('ALL');
                 setSearchTerm('');
               }}
-              className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-semibold"
+              className="text-xs text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 font-semibold"
             >
               Reset All Filters
             </button>
@@ -461,21 +506,21 @@ export function StudentManagement() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-100 dark:border-slate-800 text-[11px] uppercase tracking-wider">
+            <thead className="bg-slate-100/90 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 font-bold border-b border-slate-200 dark:border-slate-700 text-xs uppercase tracking-wider">
               <tr>
-                <th className="py-3 px-4 sm:px-6">University Student</th>
-                <th className="py-3 px-4">Program & Department</th>
-                <th className="py-3 px-4">Year & Semester</th>
-                <th className="py-3 px-4">Bus & Stop</th>
-                <th className="py-3 px-4">Biometric Status</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 sm:px-6 text-right">Actions</th>
+                <th className="py-3.5 px-4 sm:px-6">University Student</th>
+                <th className="py-3.5 px-4">Program & Department</th>
+                <th className="py-3.5 px-4">Year & Semester</th>
+                <th className="py-3.5 px-4">Bus & Stop</th>
+                <th className="py-3.5 px-4">Biometric Status</th>
+                <th className="py-3.5 px-4">Status</th>
+                <th className="py-3.5 px-4 sm:px-6 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               {filteredStudents.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="py-10 text-center text-slate-400 dark:text-slate-500 text-sm">
+                  <td colSpan="7" className="py-10 text-center text-slate-500 dark:text-slate-400 text-sm">
                     No university students match the selected filter combination.
                   </td>
                 </tr>
@@ -483,67 +528,67 @@ export function StudentManagement() {
                 filteredStudents.map((student) => (
                   <tr key={student.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
                     {/* Student Info */}
-                    <td className="py-3 px-4 sm:px-6">
+                    <td className="py-3.5 px-4 sm:px-6">
                       <div className="flex items-center gap-3">
                         <img
                           src={student.avatar}
                           alt={student.name}
-                          className="w-9 h-9 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-700 shrink-0"
+                          className="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-700 shrink-0"
                         />
                         <div>
-                          <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                          <div className="font-bold text-slate-900 dark:text-white text-sm sm:text-base flex items-center gap-1.5">
                             {student.name}
                           </div>
-                          <div className="text-[11px] font-mono text-blue-600 dark:text-blue-400 font-semibold">
+                          <div className="text-xs sm:text-sm font-mono text-emerald-700 dark:text-emerald-400 font-bold">
                             {student.id}
                           </div>
-                          <div className="text-[11px] text-slate-400 dark:text-slate-500">{student.phone}</div>
+                          <div className="text-xs text-slate-600 dark:text-slate-300 font-medium">{student.phone}</div>
                         </div>
                       </div>
                     </td>
 
                     {/* Program & Department */}
-                    <td className="py-3 px-4">
-                      <div className="font-semibold text-slate-800 dark:text-slate-200">{student.course}</div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">{student.department}</div>
+                    <td className="py-3.5 px-4">
+                      <div className="font-bold text-slate-900 dark:text-slate-100 text-sm">{student.course}</div>
+                      <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-medium">{student.department}</div>
                       {student.specialization && (
-                        <div className="text-[10px] text-blue-600 dark:text-blue-400 font-mono mt-0.5">
+                        <div className="text-xs text-emerald-700 dark:text-emerald-400 font-mono mt-0.5 font-semibold">
                           {student.specialization}
                         </div>
                       )}
                     </td>
 
                     {/* Year & Semester */}
-                    <td className="py-3 px-4">
-                      <div className="font-bold text-slate-800 dark:text-slate-200">{student.academicYear}</div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">{student.semester}</div>
+                    <td className="py-3.5 px-4">
+                      <div className="font-bold text-slate-900 dark:text-slate-100 text-sm">{student.academicYear}</div>
+                      <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-medium">{student.semester}</div>
                     </td>
 
                     {/* Bus & Stop */}
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-200">
-                        <Bus className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-1.5 font-bold text-slate-900 dark:text-slate-100 text-sm">
+                        <Bus className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                         <span>{student.assignedBus}</span>
-                        <span className="text-[11px] text-slate-400 dark:text-slate-500 font-normal">({student.assignedRoute})</span>
+                        <span className="text-xs text-slate-600 dark:text-slate-300 font-medium">({student.assignedRoute})</span>
                       </div>
-                      <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{student.pickupStop}</div>
-                      <div className="text-[11px] font-mono text-slate-400 dark:text-slate-500">{student.scheduledTime}</div>
+                      <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 font-medium mt-0.5">{student.pickupStop}</div>
+                      <div className="text-xs font-mono font-semibold text-slate-600 dark:text-slate-400">{student.scheduledTime}</div>
                     </td>
 
                     {/* Biometric Status */}
-                    <td className="py-3 px-4">
+                    <td className="py-3.5 px-4">
                       {student.biometricStatus === 'Enrolled' ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
                           <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                           Face Enrolled
                         </span>
                       ) : student.biometricStatus === 'Pending' ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-800">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2.5 py-1 rounded-full border border-amber-200 dark:border-amber-800">
                           <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                           Pending Face ID
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 rounded-full border border-rose-200 dark:border-rose-800">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-800 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 px-2.5 py-1 rounded-full border border-rose-200 dark:border-rose-800">
                           <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                           Not Enrolled
                         </span>
@@ -551,13 +596,19 @@ export function StudentManagement() {
                     </td>
 
                     {/* Active/Inactive Status */}
-                    <td className="py-3 px-4">
+                    <td className="py-3.5 px-4">
                       <button
-                        onClick={() => toggleStudentStatus(student.id)}
-                        className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-all ${
+                        onClick={async () => {
+                          try {
+                            await toggleStudentStatus(student.id);
+                          } catch (err) {
+                            console.error(err);
+                          }
+                        }}
+                        className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
                           student.status === 'Active'
-                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900 border border-emerald-200 dark:border-emerald-800'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
+                            ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900 border border-emerald-300 dark:border-emerald-800'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700'
                         }`}
                         title="Click to toggle status"
                       >
@@ -566,30 +617,34 @@ export function StudentManagement() {
                     </td>
 
                     {/* Actions */}
-                    <td className="py-3 px-4 sm:px-6 text-right">
+                    <td className="py-3.5 px-4 sm:px-6 text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => handleOpenView(student)}
-                          className="p-1.5 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                          className="p-1.5 text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 rounded-lg transition-colors"
                           title="View Profile"
                         >
                           <Eye className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handleOpenEdit(student)}
-                          className="p-1.5 text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                          className="p-1.5 text-slate-600 dark:text-slate-400 hover:text-teal-600 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-slate-800 rounded-lg transition-colors"
                           title="Edit Student"
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
                         <button
-                          onClick={() => {
+                          onClick={async () => {
                             if (confirm(`Remove ${student.name} from university directory?`)) {
-                              deleteStudent(student.id);
-                              showNotification(`Student removed.`);
+                              try {
+                                await deleteStudent(student.id);
+                                showNotification(`Student removed.`);
+                              } catch (err) {
+                                alert(`Failed to delete student: ${err.message}`);
+                              }
                             }
                           }}
-                          className="p-1.5 text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                          className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-800 rounded-lg transition-colors"
                           title="Delete Student"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -605,405 +660,428 @@ export function StudentManagement() {
       </Card>
 
       {/* ADD NEW STUDENT MODAL */}
-      {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-8">
-            <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+      {showAddModal && createPortal(
+        <div className="fixed inset-0 z-[9999] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-hidden">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[calc(100dvh-32px)] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            {/* Sticky Header */}
+            <div className="shrink-0 p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/90 dark:bg-slate-800/80">
               <div>
-                <h3 className="font-bold text-slate-900 text-lg">Register University Student</h3>
-                <p className="text-xs text-slate-500">Add student to MIT Vishwaprayag University transport roll</p>
+                <h3 className="font-bold text-slate-900 dark:text-white text-lg">Register University Student</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Add student to MIT Vishwaprayag University transport roll</p>
               </div>
-              <button onClick={() => setShowAddModal(false)} className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 rounded-lg transition-colors"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveAdd} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-              {/* Personal & ID */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                    placeholder="e.g. Aryan Kulkarni"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">University Student ID *</label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.id}
-                    onChange={(e) => setFormData({ ...formData, id: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm font-mono focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                    placeholder="MITVPU-2026-CSE-001"
-                  />
-                </div>
-              </div>
-
-              {/* Program & Department (Auto-populated from course) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Academic Program / Course *
-                  </label>
-                  <select
-                    value={formData.course}
-                    onChange={(e) => handleCourseChange(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
-                  >
-                    {courses.map(c => (
-                      <option key={c.id} value={c.name}>{c.name}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Department (Auto-populated / Editable)
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.department}
-                    onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm bg-slate-50 focus:bg-white"
-                  />
-                </div>
-              </div>
-
-              {/* Specialization (Relevant to selected program) */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Program Specialization (Relevant to {formData.course.split('–')[0]})
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <select
-                    value={formData.specialization}
-                    onChange={(e) => setFormData({ ...formData, specialization: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm bg-white"
-                  >
-                    {formSpecializations.map((spec, idx) => (
-                      <option key={idx} value={spec}>{spec}</option>
-                    ))}
-                  </select>
-                  <input
-                    type="text"
-                    placeholder="Or type custom specialization..."
-                    value={formData.specialization}
-                    onChange={(e) => setFormData({ ...formData, specialization: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm"
-                  />
-                </div>
-              </div>
-
-              {/* Year & Semester (Dynamically constrained by program duration) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Academic Year ({formAvailableYears.length} Years Program)
-                  </label>
-                  <select
-                    value={formData.academicYear}
-                    onChange={(e) => handleYearChange(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm bg-white"
-                  >
-                    {formAvailableYears.map(y => (
-                      <option key={y} value={y}>{y}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Semester
-                  </label>
-                  <select
-                    value={formData.semester}
-                    onChange={(e) => setFormData({ ...formData, semester: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm bg-white"
-                  >
-                    {formAvailableSemesters.map(s => (
-                      <option key={s} value={s}>{s}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Contacts */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Student Mobile Number</label>
-                  <input
-                    type="text"
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm"
-                    placeholder="+91 98..."
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Parent / Guardian Contact</label>
-                  <input
-                    type="text"
-                    value={formData.parentContact}
-                    onChange={(e) => setFormData({ ...formData, parentContact: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm"
-                    placeholder="+91 94..."
-                  />
-                </div>
-              </div>
-
-              {/* Transport Assignment */}
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                  <Bus className="w-4 h-4 text-blue-600" /> University Transport Allocation
-                </h4>
-
+            {/* Form with Internal Scrollable Body and Sticky Footer */}
+            <form onSubmit={handleSaveAdd} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+              <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
+                {/* Personal & ID */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Assigned University Bus</label>
-                    <select
-                      value={formData.assignedBus}
-                      onChange={(e) => handleBusChange(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm"
-                    >
-                      {buses.map(b => (
-                        <option key={b.id} value={b.id}>{b.id} – {b.routeNumber}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Designated Pickup Stop</label>
-                    <select
-                      value={formData.pickupStop}
-                      onChange={(e) => handleStopChange(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm"
-                    >
-                      {currentBusStops.map(st => (
-                        <option key={st.id} value={st.name}>{st.name} ({st.scheduledTime})</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Scheduled Morning Pickup Time</label>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Full Name *</label>
                     <input
                       type="text"
-                      value={formData.scheduledTime}
-                      readOnly
-                      className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs font-mono text-slate-600"
+                      required
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                      placeholder="e.g. Aryan Kulkarni"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Face Recognition Enrollment</label>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">University Student ID *</label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.id}
+                      onChange={(e) => setFormData({ ...formData, id: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-mono text-emerald-800 dark:text-emerald-300 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                      placeholder="MITVPU-2026-CSE-001"
+                    />
+                  </div>
+                </div>
+
+                {/* Program & Department (Auto-populated from course) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                      Academic Program / Course *
+                    </label>
                     <select
-                      value={formData.biometricStatus}
-                      onChange={(e) => setFormData({ ...formData, biometricStatus: e.target.value })}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm"
+                      value={formData.course}
+                      onChange={(e) => handleCourseChange(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
                     >
-                      <option value="Enrolled">Face Enrolled</option>
-                      <option value="Pending">Pending Scan</option>
-                      <option value="Not Enrolled">Not Enrolled</option>
+                      {courses.map(c => (
+                        <option key={c.id} value={c.name}>{c.name}</option>
+                      ))}
                     </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                      Department (Auto-populated / Editable)
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.department}
+                      onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                    />
+                  </div>
+                </div>
+
+                {/* Specialization (Relevant to selected program) */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Program Specialization (Relevant to {formData.course.split('–')[0]})
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <select
+                      value={formData.specialization}
+                      onChange={(e) => setFormData({ ...formData, specialization: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                    >
+                      {formSpecializations.map((spec, idx) => (
+                        <option key={idx} value={spec}>{spec}</option>
+                      ))}
+                    </select>
+                    <input
+                      type="text"
+                      placeholder="Or type custom specialization..."
+                      value={formData.specialization}
+                      onChange={(e) => setFormData({ ...formData, specialization: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                    />
+                  </div>
+                </div>
+
+                {/* Year & Semester (Dynamically constrained by program duration) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                      Academic Year ({formAvailableYears.length} Years Program)
+                    </label>
+                    <select
+                      value={formData.academicYear}
+                      onChange={(e) => handleYearChange(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                    >
+                      {formAvailableYears.map(y => (
+                        <option key={y} value={y}>{y}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                      Semester
+                    </label>
+                    <select
+                      value={formData.semester}
+                      onChange={(e) => setFormData({ ...formData, semester: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                    >
+                      {formAvailableSemesters.map(s => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Contacts */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Student Mobile Number</label>
+                    <input
+                      type="text"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                      placeholder="+91 98..."
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Parent / Guardian Contact</label>
+                    <input
+                      type="text"
+                      value={formData.parentContact}
+                      onChange={(e) => setFormData({ ...formData, parentContact: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                      placeholder="+91 94..."
+                    />
+                  </div>
+                </div>
+
+                {/* Transport Assignment */}
+                <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700/80 space-y-3.5">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                    <Bus className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> University Transport Allocation
+                  </h4>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Assigned University Bus</label>
+                      <select
+                        value={formData.assignedBus}
+                        onChange={(e) => handleBusChange(e.target.value)}
+                        className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                      >
+                        {buses.map(b => (
+                          <option key={b.id} value={b.id}>{b.id} – {b.routeNumber}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Designated Pickup Stop</label>
+                      <select
+                        value={formData.pickupStop}
+                        onChange={(e) => handleStopChange(e.target.value)}
+                        className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                      >
+                        {currentBusStops.map(st => (
+                          <option key={st.id} value={st.name}>{st.name} ({st.scheduledTime})</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Scheduled Morning Pickup Time</label>
+                      <input
+                        type="text"
+                        value={formData.scheduledTime}
+                        readOnly
+                        className="w-full px-3.5 py-2.5 bg-slate-100/90 dark:bg-slate-900/60 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-mono font-semibold text-slate-700 dark:text-slate-300"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Face Recognition Enrollment</label>
+                      <select
+                        value={formData.biometricStatus}
+                        onChange={(e) => setFormData({ ...formData, biometricStatus: e.target.value })}
+                        className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                      >
+                        <option value="Enrolled">Face Enrolled</option>
+                        <option value="Pending">Pending Scan</option>
+                        <option value="Not Enrolled">Not Enrolled</option>
+                      </select>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
+              {/* Sticky Action Footer */}
+              <div className="shrink-0 p-4 sm:p-5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/90 flex items-center justify-end gap-3">
                 <Button type="button" variant="secondary" onClick={() => setShowAddModal(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" variant="primary">
-                  Save University Student
+                <Button type="submit" variant="primary" disabled={isSubmitting}>
+                  {isSubmitting ? 'Saving Student...' : 'Save University Student'}
                 </Button>
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* EDIT STUDENT MODAL */}
-      {showEditModal && selectedStudent && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-8">
-            <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+      {showEditModal && selectedStudent && createPortal(
+        <div className="fixed inset-0 z-[9999] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-hidden">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[calc(100dvh-32px)] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            {/* Sticky Header */}
+            <div className="shrink-0 p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/90 dark:bg-slate-800/80">
               <div>
-                <h3 className="font-bold text-slate-900 text-lg">Edit Student Record</h3>
-                <p className="text-xs text-slate-500">{selectedStudent.name} • {selectedStudent.id}</p>
+                <h3 className="font-bold text-slate-900 dark:text-white text-lg">Edit Student Record</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{selectedStudent.name} • {selectedStudent.id}</p>
               </div>
-              <button onClick={() => setShowEditModal(false)} className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+              <button
+                type="button"
+                onClick={() => setShowEditModal(false)}
+                className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg transition-colors"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveEdit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Academic Program / Course</label>
-                  <select
-                    value={formData.course}
-                    onChange={(e) => handleCourseChange(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm bg-white"
-                  >
-                    {courses.map(c => (
-                      <option key={c.id} value={c.name}>{c.name}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Department</label>
-                  <input
-                    type="text"
-                    value={formData.department}
-                    onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Specialization</label>
-                  <select
-                    value={formData.specialization}
-                    onChange={(e) => setFormData({ ...formData, specialization: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm bg-white"
-                  >
-                    {formSpecializations.map((spec, idx) => (
-                      <option key={idx} value={spec}>{spec}</option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Academic Year</label>
-                  <select
-                    value={formData.academicYear}
-                    onChange={(e) => handleYearChange(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm bg-white"
-                  >
-                    {formAvailableYears.map(y => (
-                      <option key={y} value={y}>{y}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Semester</label>
-                  <select
-                    value={formData.semester}
-                    onChange={(e) => setFormData({ ...formData, semester: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm bg-white"
-                  >
-                    {formAvailableSemesters.map(s => (
-                      <option key={s} value={s}>{s}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Status</label>
-                  <select
-                    value={formData.status}
-                    onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm bg-white"
-                  >
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">Transport & Stop Allocation</h4>
+            {/* Form with Internal Scrollable Body and Sticky Footer */}
+            <form onSubmit={handleSaveEdit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+              <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Assigned University Bus</label>
-                    <select
-                      value={formData.assignedBus}
-                      onChange={(e) => handleBusChange(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm"
-                    >
-                      {buses.map(b => (
-                        <option key={b.id} value={b.id}>{b.id} – {b.routeNumber}</option>
-                      ))}
-                    </select>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Full Name</label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                    />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Designated Pickup Stop</label>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Academic Program / Course</label>
                     <select
-                      value={formData.pickupStop}
-                      onChange={(e) => handleStopChange(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm"
+                      value={formData.course}
+                      onChange={(e) => handleCourseChange(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
                     >
-                      {currentBusStops.map(st => (
-                        <option key={st.id} value={st.name}>{st.name} ({st.scheduledTime})</option>
+                      {courses.map(c => (
+                        <option key={c.id} value={c.name}>{c.name}</option>
                       ))}
                     </select>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Face Recognition Enrollment</label>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Department</label>
+                    <input
+                      type="text"
+                      value={formData.department}
+                      onChange={(e) => setFormData({ ...formData, department: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Specialization</label>
                     <select
-                      value={formData.biometricStatus}
-                      onChange={(e) => setFormData({ ...formData, biometricStatus: e.target.value })}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm"
+                      value={formData.specialization}
+                      onChange={(e) => setFormData({ ...formData, specialization: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
                     >
-                      <option value="Enrolled">Face Enrolled</option>
-                      <option value="Pending">Pending Scan</option>
-                      <option value="Not Enrolled">Not Enrolled</option>
+                      {formSpecializations.map((spec, idx) => (
+                        <option key={idx} value={spec}>{spec}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Academic Year</label>
+                    <select
+                      value={formData.academicYear}
+                      onChange={(e) => handleYearChange(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                    >
+                      {formAvailableYears.map(y => (
+                        <option key={y} value={y}>{y}</option>
+                      ))}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Assigned Seat</label>
-                    <input
-                      type="text"
-                      value={formData.seatNumber}
-                      onChange={(e) => setFormData({ ...formData, seatNumber: e.target.value })}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm"
-                    />
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Semester</label>
+                    <select
+                      value={formData.semester}
+                      onChange={(e) => setFormData({ ...formData, semester: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                    >
+                      {formAvailableSemesters.map(s => (
+                        <option key={s} value={s}>{s}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Status</label>
+                    <select
+                      value={formData.status}
+                      onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                    >
+                      <option value="Active">Active</option>
+                      <option value="Inactive">Inactive</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700/80 space-y-3.5">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                    <Bus className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Transport &amp; Stop Allocation
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Assigned University Bus</label>
+                      <select
+                        value={formData.assignedBus}
+                        onChange={(e) => handleBusChange(e.target.value)}
+                        className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                      >
+                        {buses.map(b => (
+                          <option key={b.id} value={b.id}>{b.id} – {b.routeNumber}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Designated Pickup Stop</label>
+                      <select
+                        value={formData.pickupStop}
+                        onChange={(e) => handleStopChange(e.target.value)}
+                        className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                      >
+                        {currentBusStops.map(st => (
+                          <option key={st.id} value={st.name}>{st.name} ({st.scheduledTime})</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Face Recognition Enrollment</label>
+                      <select
+                        value={formData.biometricStatus}
+                        onChange={(e) => setFormData({ ...formData, biometricStatus: e.target.value })}
+                        className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                      >
+                        <option value="Enrolled">Face Enrolled</option>
+                        <option value="Pending">Pending Scan</option>
+                        <option value="Not Enrolled">Not Enrolled</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Assigned Seat</label>
+                      <input
+                        type="text"
+                        value={formData.seatNumber}
+                        onChange={(e) => setFormData({ ...formData, seatNumber: e.target.value })}
+                        className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
+              {/* Sticky Action Footer */}
+              <div className="shrink-0 p-4 sm:p-5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/90 flex items-center justify-end gap-3">
                 <Button type="button" variant="secondary" onClick={() => setShowEditModal(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" variant="primary">
-                  Update Changes
+                <Button type="submit" variant="primary" disabled={isSubmitting}>
+                  {isSubmitting ? 'Updating...' : 'Update Changes'}
                 </Button>
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* VIEW PROFILE MODAL */}
-      {showViewModal && selectedStudent && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            <div className="bg-gradient-to-r from-[#0B132B] to-blue-900 dark:from-slate-900 dark:to-blue-950 p-6 text-white border-b border-blue-900/40 relative">
+      {showViewModal && selectedStudent && createPortal(
+        <div className="fixed inset-0 z-[9999] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-hidden">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[calc(100dvh-32px)] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="shrink-0 bg-gradient-to-r from-slate-900 to-emerald-950 p-5 sm:p-6 text-white border-b border-emerald-900/40 relative">
               <button
+                type="button"
                 onClick={() => setShowViewModal(false)}
-                className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-white rounded-lg bg-black/20"
+                className="absolute top-4 right-4 p-1.5 text-slate-300 hover:text-white rounded-lg bg-black/20 hover:bg-black/30 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1012,107 +1090,113 @@ export function StudentManagement() {
                 <img
                   src={selectedStudent.avatar}
                   alt={selectedStudent.name}
-                  className="w-16 h-16 rounded-2xl object-cover ring-2 ring-blue-400/50 shadow-lg"
+                  className="w-16 h-16 rounded-2xl object-cover ring-2 ring-emerald-400/50 shadow-lg"
                 />
                 <div>
-                  <Badge variant="primary" className="bg-blue-500/20 text-blue-200 border-blue-400/30">
+                  <Badge variant="primary" className="bg-emerald-500/20 text-emerald-200 border-emerald-400/30">
                     {selectedStudent.status} University Student
                   </Badge>
                   <h3 className="text-xl font-bold mt-1 text-white">{selectedStudent.name}</h3>
-                  <p className="text-xs font-mono text-blue-300">{selectedStudent.id}</p>
+                  <p className="text-xs font-mono text-emerald-300">{selectedStudent.id}</p>
                 </div>
               </div>
             </div>
 
-            <div className="p-6 space-y-4 text-xs sm:text-sm">
-              <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 dark:bg-slate-800/80 rounded-xl border border-slate-100 dark:border-slate-700">
+            <div className="flex-1 overflow-y-auto p-6 space-y-4 text-xs sm:text-sm">
+              <div className="grid grid-cols-2 gap-3 p-3.5 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700">
                 <div>
-                  <span className="text-slate-400 dark:text-slate-400 block text-[10px] uppercase font-bold">Academic Program</span>
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">{selectedStudent.course}</span>
+                  <span className="text-slate-500 dark:text-slate-400 block text-[10px] uppercase font-bold">Academic Program</span>
+                  <span className="font-bold text-slate-900 dark:text-slate-100">{selectedStudent.course}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 dark:text-slate-400 block text-[10px] uppercase font-bold">Academic Stage</span>
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">{selectedStudent.academicYear} • {selectedStudent.semester}</span>
+                  <span className="text-slate-500 dark:text-slate-400 block text-[10px] uppercase font-bold">Academic Stage</span>
+                  <span className="font-bold text-slate-900 dark:text-slate-100">{selectedStudent.academicYear} • {selectedStudent.semester}</span>
                 </div>
               </div>
 
-              <div className="space-y-2 border-t border-slate-100 dark:border-slate-800 pt-3 text-slate-700 dark:text-slate-300">
+              <div className="space-y-3 border-t border-slate-100 dark:border-slate-800 pt-3 text-slate-700 dark:text-slate-300">
                 <div className="flex justify-between">
-                  <span className="text-slate-500 dark:text-slate-400">Department:</span>
-                  <span className="font-medium text-slate-800 dark:text-slate-200">{selectedStudent.department}</span>
+                  <span className="text-slate-500 dark:text-slate-400 font-medium">Department:</span>
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">{selectedStudent.department}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500 dark:text-slate-400">Specialization:</span>
-                  <span className="font-medium text-blue-700 dark:text-blue-400">{selectedStudent.specialization || 'General Studies'}</span>
+                  <span className="text-slate-500 dark:text-slate-400 font-medium">Specialization:</span>
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-300">{selectedStudent.specialization || 'General Studies'}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500 dark:text-slate-400">Assigned Bus:</span>
-                  <span className="font-semibold text-blue-600 dark:text-blue-400">{selectedStudent.assignedBus} ({selectedStudent.assignedRoute})</span>
+                  <span className="text-slate-500 dark:text-slate-400 font-medium">Assigned Bus:</span>
+                  <span className="font-bold text-slate-900 dark:text-slate-100">{selectedStudent.assignedBus} ({selectedStudent.assignedRoute})</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500 dark:text-slate-400">Designated Pickup Stop:</span>
-                  <span className="font-medium text-slate-800 dark:text-slate-200">{selectedStudent.pickupStop}</span>
+                  <span className="text-slate-500 dark:text-slate-400 font-medium">Designated Pickup Stop:</span>
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">{selectedStudent.pickupStop}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500 dark:text-slate-400">Scheduled Morning Pickup:</span>
-                  <span className="font-mono font-medium text-slate-700 dark:text-slate-300">{selectedStudent.scheduledTime}</span>
+                  <span className="text-slate-500 dark:text-slate-400 font-medium">Scheduled Morning Pickup:</span>
+                  <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">{selectedStudent.scheduledTime}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500 dark:text-slate-400">Biometric Face ID Status:</span>
+                <div className="flex justify-between items-center">
+                  <span className="text-slate-500 dark:text-slate-400 font-medium">Biometric Face ID Status:</span>
                   <Badge variant={selectedStudent.biometricStatus === 'Enrolled' ? 'success' : 'warning'}>
                     {selectedStudent.biometricStatus}
                   </Badge>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500 dark:text-slate-400">Parent / Guardian:</span>
-                  <span className="font-medium text-slate-800 dark:text-slate-200">{selectedStudent.parentName} ({selectedStudent.parentContact})</span>
+                  <span className="text-slate-500 dark:text-slate-400 font-medium">Parent / Guardian:</span>
+                  <span className="font-semibold text-slate-900 dark:text-slate-100">{selectedStudent.parentName} ({selectedStudent.parentContact})</span>
                 </div>
               </div>
+            </div>
 
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
-                <Button variant="secondary" onClick={() => setShowViewModal(false)}>
-                  Close
-                </Button>
-              </div>
+            <div className="shrink-0 p-4 sm:p-5 border-t border-slate-100 dark:border-slate-800 flex justify-end bg-slate-50/90 dark:bg-slate-900/90">
+              <Button variant="secondary" onClick={() => setShowViewModal(false)}>
+                Close
+              </Button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* MANAGE COURSES MODAL (Supports UG, PG, Diploma categorization) */}
-      {showCourseModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-8">
-            <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+      {showCourseModal && createPortal(
+        <div className="fixed inset-0 z-[9999] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-hidden">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[calc(100dvh-32px)] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            {/* Sticky Header */}
+            <div className="shrink-0 p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/90 dark:bg-slate-800/80">
               <div>
-                <h3 className="font-bold text-slate-900 text-lg">University Academic Program Catalogue</h3>
-                <p className="text-xs text-slate-500">Manage Undergraduate (UG), Postgraduate (PG), and Diploma degree programs</p>
+                <h3 className="font-bold text-slate-900 dark:text-white text-lg">University Academic Program Catalogue</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Manage Undergraduate (UG), Postgraduate (PG), and Diploma degree programs</p>
               </div>
-              <button onClick={() => setShowCourseModal(false)} className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+              <button
+                type="button"
+                onClick={() => setShowCourseModal(false)}
+                className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg transition-colors"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-5 space-y-4">
+            <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
               {/* Add Program Form */}
-              <form onSubmit={handleAddCourseSubmit} className="p-4 bg-blue-50/60 rounded-xl border border-blue-100 space-y-3">
-                <h4 className="text-xs font-bold text-blue-900 uppercase tracking-wider flex items-center gap-1.5">
-                  <Plus className="w-4 h-4 text-blue-600" /> Add Academic Program
+              <form onSubmit={handleAddCourseSubmit} className="p-4 bg-emerald-50/50 dark:bg-emerald-950/20 rounded-2xl border border-emerald-100 dark:border-emerald-800/40 space-y-3">
+                <h4 className="text-xs font-bold text-emerald-900 dark:text-emerald-200 uppercase tracking-wider flex items-center gap-1.5">
+                  <Plus className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Add Academic Program
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div className="sm:col-span-2">
-                    <label className="block text-[10px] font-bold text-slate-600 mb-0.5">Program Name</label>
+                    <label className="block text-[10px] font-bold text-slate-700 dark:text-slate-300 mb-0.5">Program Name</label>
                     <input
                       type="text"
                       required
                       placeholder="e.g. Master of Business Administration"
                       value={newCourseName}
                       onChange={(e) => setNewCourseName(e.target.value)}
-                      className="w-full px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none"
+                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-600 mb-0.5">Category / Level</label>
+                    <label className="block text-[10px] font-bold text-slate-700 dark:text-slate-300 mb-0.5">Category / Level</label>
                     <select
                       value={newCourseLevel}
                       onChange={(e) => {
@@ -1122,7 +1206,7 @@ export function StudentManagement() {
                         else if (lvl === 'PG') setNewCourseDuration(2);
                         else setNewCourseDuration(4);
                       }}
-                      className="w-full px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-lg"
+                      className="w-full px-2.5 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none"
                     >
                       <option value="UG">Undergraduate (UG)</option>
                       <option value="PG">Postgraduate (PG)</option>
@@ -1133,11 +1217,11 @@ export function StudentManagement() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-600 mb-0.5">Department</label>
+                    <label className="block text-[10px] font-bold text-slate-700 dark:text-slate-300 mb-0.5">Department</label>
                     <select
                       value={newCourseDept}
                       onChange={(e) => setNewCourseDept(e.target.value)}
-                      className="w-full px-2 py-1.5 text-xs bg-white border border-slate-200 rounded-lg"
+                      className="w-full px-2.5 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none"
                     >
                       {UNIVERSITY_DEPARTMENTS.map(dept => (
                         <option key={dept} value={dept}>{dept}</option>
@@ -1145,14 +1229,14 @@ export function StudentManagement() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-600 mb-0.5">Duration (Years)</label>
+                    <label className="block text-[10px] font-bold text-slate-700 dark:text-slate-300 mb-0.5">Duration (Years)</label>
                     <input
                       type="number"
                       min={1}
                       max={6}
                       value={newCourseDuration}
                       onChange={(e) => setNewCourseDuration(parseInt(e.target.value) || 4)}
-                      className="w-full px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg"
+                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1164,17 +1248,17 @@ export function StudentManagement() {
 
               {/* Course Catalogue List */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-bold text-slate-600 px-1">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300 px-1">
                   <span>Available Programmes ({courses.length})</span>
-                  <span className="text-[11px] text-slate-400">Computing • Management • Design • Pharmacy</span>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400">Computing • Management • Design • Pharmacy</span>
                 </div>
 
-                <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl">
+                <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl">
                   {courses.map(course => (
-                    <div key={course.id} className="p-3 flex items-center justify-between text-xs hover:bg-slate-50 transition-colors">
+                    <div key={course.id} className="p-3 flex items-center justify-between text-xs hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                       <div className="space-y-0.5">
-                        <p className="font-bold text-slate-900">{course.name}</p>
-                        <p className="text-[11px] text-slate-500">{course.department} • {course.durationYears || 4} Years Duration</p>
+                        <p className="font-bold text-slate-900 dark:text-white">{course.name}</p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">{course.department} • {course.durationYears || 4} Years Duration</p>
                       </div>
                       <div className="flex items-center gap-2">
                         <Badge
@@ -1196,13 +1280,15 @@ export function StudentManagement() {
               </div>
             </div>
 
-            <div className="p-4 border-t border-slate-100 bg-slate-50 flex justify-end">
+            {/* Sticky Action Footer */}
+            <div className="shrink-0 p-4 sm:p-5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/90 flex justify-end">
               <Button variant="secondary" onClick={() => setShowCourseModal(false)}>
                 Done
               </Button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
