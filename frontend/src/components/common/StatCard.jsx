@@ -9,8 +9,8 @@ export function StatCard({
   trend = 'up',
   changeLabel = 'vs last week',
   icon: Icon,
-  iconColor = 'text-violet-600 dark:text-violet-300',
-  iconBg = 'bg-violet-50 dark:bg-violet-500/15',
+  iconColor = 'text-emerald-700 dark:text-emerald-300',
+  iconBg = 'bg-emerald-50 dark:bg-emerald-500/15',
   badge,
   className = '',
 }) {
@@ -21,7 +21,7 @@ export function StatCard({
 
       <div className="relative flex items-start justify-between gap-3">
         <div className="space-y-1.5 min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400 truncate">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-600 dark:text-slate-300 truncate">
             {title}
           </p>
           <div className="flex items-baseline gap-2 flex-wrap">
@@ -33,7 +33,7 @@ export function StatCard({
         </div>
         {Icon && (
           <div
-            className={`w-11 h-11 rounded-xl ${iconBg} ${iconColor} border border-black/5 dark:border-white/10 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:shadow-violet-glow`}
+            className={`w-11 h-11 rounded-xl ${iconBg} ${iconColor} border border-black/5 dark:border-white/10 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:shadow-[0_0_16px_rgba(5,150,105,0.4)]`}
           >
             <Icon className="w-5 h-5" />
           </div>
@@ -41,7 +41,7 @@ export function StatCard({
       </div>
 
       {(change || changeLabel) && (
-        <div className="relative mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.06] flex items-center text-xs text-slate-500 dark:text-slate-400 gap-1.5">
+        <div className="relative mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.06] flex items-center text-xs text-slate-600 dark:text-slate-300 gap-1.5">
           {change && (
             <span
               className={`inline-flex items-center gap-0.5 font-semibold ${

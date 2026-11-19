@@ -118,7 +118,7 @@ export function Topbar({ onMenuClick }) {
 
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-300 bg-violet-500/12 dark:bg-violet-500/15 px-2 py-0.5 rounded-full border border-violet-300/60 dark:border-violet-400/25 hidden sm:inline-block">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 bg-emerald-500/12 dark:bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-300/60 dark:border-emerald-400/25 hidden sm:inline-block">
               {headerMeta.category}
             </span>
           </div>
@@ -131,13 +131,13 @@ export function Topbar({ onMenuClick }) {
       {/* Middle: Quick Search */}
       <div className="hidden md:flex items-center flex-1 max-w-xs mx-6">
         <div className="relative w-full">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
           <input
             type="text"
             placeholder="Search students, buses, routes..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-white/50 dark:bg-white/[0.05] border border-white/70 dark:border-white/[0.1] rounded-full text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-400/60 transition-all backdrop-blur-md"
+            className="w-full pl-10 pr-4 py-2 bg-white/50 dark:bg-white/[0.05] border border-white/70 dark:border-white/[0.1] rounded-full text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-400/60 transition-all backdrop-blur-md"
           />
         </div>
       </div>
@@ -148,7 +148,7 @@ export function Topbar({ onMenuClick }) {
 
         {currentUser && (
           <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/50 dark:bg-white/[0.06] border border-white/70 dark:border-white/[0.1] text-xs font-semibold text-slate-700 dark:text-slate-200 backdrop-blur-md">
-            <span className="w-2 h-2 rounded-full bg-violet-500 shadow-[0_0_8px_#8b5cf6]" />
+            <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981]" />
             <span>{currentUser.label}</span>
           </div>
         )}
@@ -178,7 +178,7 @@ export function Topbar({ onMenuClick }) {
                   <div>
                     <div className="flex items-center gap-2">
                       <h4 className="text-sm font-bold text-slate-900 dark:text-white">Notification Centre</h4>
-                      <span className="text-[10px] font-bold bg-violet-500/15 dark:bg-violet-500/20 text-violet-700 dark:text-violet-200 px-2 py-0.5 rounded-full border border-violet-300/60 dark:border-violet-400/30">
+                      <span className="text-[10px] font-bold bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 px-2 py-0.5 rounded-full border border-emerald-300/60 dark:border-emerald-400/30">
                         Simulated Alerts
                       </span>
                     </div>
@@ -189,7 +189,7 @@ export function Topbar({ onMenuClick }) {
                   {unreadCount > 0 && (
                     <button
                       onClick={markAllAsRead}
-                      className="text-xs text-violet-700 dark:text-violet-300 font-semibold hover:underline transition-colors"
+                      className="text-xs text-emerald-700 dark:text-emerald-300 font-semibold hover:underline transition-colors"
                     >
                       Mark all read
                     </button>
@@ -287,14 +287,14 @@ export function Topbar({ onMenuClick }) {
                               {item.timestamp || '07:15 AM'} • {item.date || '2026-11-15'}
                             </span>
                             {item.busId && (
-                              <span className="text-violet-700 dark:text-violet-300 font-semibold">
+                              <span className="text-emerald-700 dark:text-emerald-300 font-semibold">
                                 {item.busId}
                               </span>
                             )}
                             {!item.read && (
                               <button
                                 onClick={() => markAsRead(item.id)}
-                                className="text-violet-700 dark:text-violet-300 font-semibold hover:underline ml-auto flex items-center gap-1"
+                                className="text-emerald-700 dark:text-emerald-300 font-semibold hover:underline ml-auto flex items-center gap-1"
                               >
                                 <Check className="w-3 h-3" /> Mark read
                               </button>
@@ -331,7 +331,7 @@ export function Topbar({ onMenuClick }) {
               <img
                 src={currentUser.avatar}
                 alt={currentUser.name}
-                className="w-8 h-8 rounded-full object-cover ring-2 ring-violet-500/30 shadow-sm"
+                className="w-8 h-8 rounded-full object-cover ring-2 ring-emerald-500/30 shadow-sm"
               />
               <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#080716]" />
             </div>
@@ -339,7 +339,7 @@ export function Topbar({ onMenuClick }) {
               <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 leading-tight truncate max-w-[120px]">
                 {currentUser.name}
               </p>
-              <p className="text-[10px] text-violet-700 dark:text-violet-300 font-medium">
+              <p className="text-[10px] text-emerald-700 dark:text-emerald-300 font-medium">
                 {currentUser.label}
               </p>
             </div>

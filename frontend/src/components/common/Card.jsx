@@ -20,7 +20,7 @@ export function CardHeader({ title, subtitle, action, icon: Icon, className = ''
     >
       <div className="flex items-start gap-3">
         {Icon && (
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-b from-violet-100 to-violet-50 dark:from-violet-500/25 dark:to-violet-600/10 border border-violet-300/60 dark:border-violet-400/30 text-violet-700 dark:text-violet-300 flex items-center justify-center shrink-0 mt-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_4px_12px_-4px_rgba(124,58,237,0.35)]">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-b from-emerald-100 to-teal-50 dark:from-emerald-500/20 dark:to-teal-600/10 border border-emerald-300/60 dark:border-emerald-400/30 text-emerald-800 dark:text-emerald-300 flex items-center justify-center shrink-0 mt-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_4px_12px_-4px_rgba(5,150,105,0.35)]">
             <Icon className="w-4.5 h-4.5" />
           </div>
         )}
@@ -29,7 +29,7 @@ export function CardHeader({ title, subtitle, action, icon: Icon, className = ''
             {title}
           </h3>
           {subtitle && (
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">{subtitle}</p>
           )}
         </div>
       </div>

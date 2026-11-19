@@ -5,7 +5,7 @@ export function Badge({ children, variant = 'default', size = 'md', dot = false,
     default:
       'bg-white/65 dark:bg-white/[0.07] text-slate-700 dark:text-slate-200 border-white/85 dark:border-white/[0.14]',
     primary:
-      'bg-violet-500/12 dark:bg-violet-500/20 text-violet-700 dark:text-violet-200 border-violet-300/60 dark:border-violet-400/35',
+      'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 border-emerald-300/60 dark:border-emerald-400/35',
     success:
       'bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-200 border-emerald-300/60 dark:border-emerald-400/35',
     warning:
@@ -28,7 +28,7 @@ export function Badge({ children, variant = 'default', size = 'md', dot = false,
 
   const dotColors = {
     default: 'bg-slate-400',
-    primary: 'bg-violet-400 shadow-[0_0_8px_#a78bfa]',
+    primary: 'bg-emerald-500 shadow-[0_0_8px_#34d399]',
     success: 'bg-emerald-400 shadow-[0_0_8px_#34d399]',
     warning: 'bg-amber-400 shadow-[0_0_8px_#fbbf24]',
     danger: 'bg-rose-400 shadow-[0_0_8px_#fb7185]',

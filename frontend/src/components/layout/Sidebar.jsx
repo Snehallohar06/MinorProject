@@ -132,13 +132,13 @@ export function Sidebar({ isOpen, onClose }) {
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        {/* Subtle violet ambient glow behind glass */}
-        <div className="pointer-events-none absolute -top-20 -left-20 w-56 h-56 rounded-full bg-violet-500/15 dark:bg-violet-600/20 blur-[70px]" />
+        {/* Subtle emerald ambient glow behind glass */}
+        <div className="pointer-events-none absolute -top-20 -left-20 w-56 h-56 rounded-full bg-emerald-500/15 dark:bg-emerald-600/20 blur-[70px]" />
 
         {/* Brand Header */}
         <div className="relative px-5 py-4 flex items-center justify-between border-b border-indigo-200/50 dark:border-white/[0.08]">
           <NavLink to="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-b from-violet-500 via-violet-600 to-indigo-700 flex items-center justify-center text-white border border-violet-300/35 shadow-[0_3px_0_#4c1d95,0_10px_22px_-4px_rgba(124,58,237,0.55),inset_0_1.5px_0_rgba(255,255,255,0.4)] group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-b from-emerald-600 via-teal-600 to-emerald-700 flex items-center justify-center text-white border border-emerald-300/35 shadow-[0_3px_0_#065f46,0_10px_22px_-4px_rgba(5,150,105,0.55),inset_0_1.5px_0_rgba(255,255,255,0.4)] group-hover:scale-105 transition-transform">
               <ScanFace className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -146,11 +146,11 @@ export function Sidebar({ isOpen, onClose }) {
                 <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
                   VisionTrack
                 </span>
-                <span className="text-[9px] font-bold uppercase tracking-wider bg-violet-500/15 dark:bg-violet-500/20 text-violet-700 dark:text-violet-200 px-1.5 py-0.5 rounded-full border border-violet-300/60 dark:border-violet-400/30">
+                <span className="text-[9px] font-bold uppercase tracking-wider bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 px-1.5 py-0.5 rounded-full border border-emerald-300/60 dark:border-emerald-400/30">
                   MIT-VPU
                 </span>
               </div>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[165px]">
+              <p className="text-[10px] text-slate-600 dark:text-slate-400 truncate max-w-[165px]">
                 MIT Vishwaprayag University
               </p>
             </div>
@@ -158,7 +158,7 @@ export function Sidebar({ isOpen, onClose }) {
 
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-black/5 dark:hover:bg-white/[0.08] lg:hidden transition-colors"
+            className="p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-black/5 dark:hover:bg-white/[0.08] lg:hidden transition-colors"
             aria-label="Close sidebar"
           >
             <X className="w-5 h-5" />
@@ -169,7 +169,7 @@ export function Sidebar({ isOpen, onClose }) {
         {currentUser && (
           <div className="relative px-4 py-3.5 border-b border-indigo-200/50 dark:border-white/[0.07]">
             <div className="flex items-center justify-between text-[10px] mb-2 px-1">
-              <span className="uppercase tracking-[0.12em] font-semibold text-slate-500">
+              <span className="uppercase tracking-[0.12em] font-semibold text-slate-600 dark:text-slate-400">
                 Session
               </span>
               <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
@@ -181,13 +181,13 @@ export function Sidebar({ isOpen, onClose }) {
               <img
                 src={currentUser.avatar}
                 alt={currentUser.name}
-                className="w-9 h-9 rounded-xl object-cover ring-1 ring-violet-400/40"
+                className="w-9 h-9 rounded-xl object-cover ring-1 ring-emerald-500/40"
               />
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
                   {currentUser.name}
                 </p>
-                <p className="text-[11px] text-violet-600 dark:text-violet-300 font-medium truncate">
+                <p className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium truncate">
                   {currentUser.label}
                 </p>
               </div>
@@ -199,7 +199,7 @@ export function Sidebar({ isOpen, onClose }) {
         <div className="relative flex-1 overflow-y-auto px-3.5 py-4 space-y-5">
           {navigationSections.map((section, idx) => (
             <div key={idx} className="space-y-1">
-              <h5 className="px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 mb-2">
+              <h5 className="px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-600 dark:text-slate-400 mb-2">
                 {section.title}
               </h5>
               <div className="space-y-1.5">
@@ -217,7 +217,7 @@ export function Sidebar({ isOpen, onClose }) {
                         `relative group flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 ${
                           isActive
                             ? 'liquid-selected text-white'
-                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/[0.06] hover:border-white/60 dark:hover:border-white/[0.1] border border-transparent'
+                            : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/[0.06] hover:border-white/60 dark:hover:border-white/[0.1] border border-transparent'
                         }`
                       }
                     >
@@ -229,8 +229,8 @@ export function Sidebar({ isOpen, onClose }) {
                                 isActive
                                   ? 'text-white'
                                   : item.highlight
-                                  ? 'text-violet-600 dark:text-violet-400 group-hover:text-violet-700 dark:group-hover:text-violet-300'
-                                  : 'text-slate-400 dark:text-slate-500 group-hover:text-slate-700 dark:group-hover:text-slate-200'
+                                  ? 'text-emerald-600 dark:text-emerald-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-300'
+                                  : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-800 dark:group-hover:text-slate-200'
                               }`}
                             />
                             <span className="truncate">{item.name}</span>
@@ -254,7 +254,7 @@ export function Sidebar({ isOpen, onClose }) {
                               className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
                                 isActive
                                   ? 'bg-white/20 text-white'
-                                  : 'bg-white/70 dark:bg-white/[0.06] text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-slate-200'
+                                  : 'bg-white/70 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-slate-200'
                               }`}
                             >
                               {item.badge}
@@ -280,9 +280,9 @@ export function Sidebar({ isOpen, onClose }) {
             <span>Sign Out ({currentUser?.label || 'Account'})</span>
           </button>
 
-          <div className="flex items-center justify-between text-[10px] text-slate-500 px-1 pt-0.5">
+          <div className="flex items-center justify-between text-[10px] text-slate-600 dark:text-slate-400 px-1 pt-0.5">
             <span>VisionTrack Transit</span>
-            <span className="font-mono text-violet-600/80 dark:text-violet-400/80">Liquid Glass</span>
+            <span className="font-mono text-emerald-600/80 dark:text-emerald-400/80">Liquid Glass</span>
           </div>
         </div>
       </aside>

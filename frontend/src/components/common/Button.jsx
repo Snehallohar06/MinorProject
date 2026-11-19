@@ -12,11 +12,11 @@ export function Button({
 }) {
   const variantStyles = {
     primary:
-      'bg-gradient-to-b from-violet-500 via-violet-600 to-indigo-700 hover:from-violet-400 hover:via-violet-500 hover:to-indigo-600 text-white border border-violet-300/30 btn-3d-primary',
+      'bg-gradient-to-b from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:via-teal-500 hover:to-emerald-600 text-white border border-emerald-400/30 btn-3d-primary',
     secondary:
-      'bg-gradient-to-b from-white to-slate-100 dark:from-white/[0.09] dark:to-white/[0.03] hover:from-white hover:to-violet-50/70 dark:hover:from-white/[0.14] dark:hover:to-white/[0.06] text-slate-700 dark:text-slate-100 border border-slate-200/90 dark:border-white/[0.14] hover:border-violet-300 dark:hover:border-violet-400/40 backdrop-blur-md btn-3d-secondary',
+      'bg-gradient-to-b from-white to-slate-100 dark:from-white/[0.09] dark:to-white/[0.03] hover:from-white hover:to-emerald-50/70 dark:hover:from-white/[0.14] dark:hover:to-white/[0.06] text-slate-700 dark:text-slate-100 border border-slate-200/90 dark:border-white/[0.14] hover:border-emerald-300 dark:hover:border-emerald-400/40 backdrop-blur-md btn-3d-secondary',
     outline:
-      'border border-violet-500/60 dark:border-violet-400/50 text-violet-600 dark:text-violet-300 hover:bg-violet-50 dark:hover:bg-violet-500/15 hover:border-violet-400 btn-3d-secondary',
+      'border border-emerald-600/60 dark:border-emerald-400/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/15 hover:border-emerald-500 btn-3d-secondary',
     ghost:
       'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/[0.07] hover:text-slate-900 dark:hover:text-white active:scale-[0.98]',
     danger:

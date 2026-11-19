@@ -74,36 +74,36 @@ export function AppLayout() {
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen bg-[#dce2f4] dark:bg-[#05040d] text-slate-800 dark:text-slate-100 flex flex-col relative">
+    <div className="min-h-screen bg-[#f6f8fb] dark:bg-[#0b0f19] text-slate-800 dark:text-slate-100 flex flex-col relative">
       {/* Top Glowing Scroll Progress Beam */}
       <div className="fixed top-0 left-0 right-0 h-[2.5px] z-50 pointer-events-none">
         <div
-          className="h-full bg-gradient-to-r from-violet-500 via-indigo-400 to-fuchsia-400 shadow-[0_0_12px_rgba(139,92,246,0.9)] transition-[width] duration-150 ease-out"
+          className="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.8)] transition-[width] duration-150 ease-out"
           style={{ width: `${scrollProgress}%` }}
         />
       </div>
 
-      {/* Rich Multi-Tone Refraction Backdrop (Gives Liquid Glass Real Color to Refract in Both Light & Dark Modes) */}
-      <div className="fixed inset-0 cosmic-grid pointer-events-none z-0 opacity-85" />
+      {/* Rich Multi-Tone Refraction Backdrop (Subtle Emerald/Teal Transit Accents) */}
+      <div className="fixed inset-0 cosmic-grid pointer-events-none z-0 opacity-80" />
       <div
-        className="fixed -top-24 left-1/4 w-[680px] h-[500px] rounded-full pointer-events-none z-0 blur-[110px]"
+        className="fixed -top-24 left-1/4 w-[680px] h-[500px] rounded-full pointer-events-none z-0 blur-[120px]"
         style={{
           background:
-            'radial-gradient(circle, rgba(139, 92, 246, 0.42) 0%, rgba(99, 102, 241, 0.22) 48%, transparent 74%)',
+            'radial-gradient(circle, rgba(16, 185, 129, 0.12) 0%, rgba(13, 148, 136, 0.06) 48%, transparent 74%)',
         }}
       />
       <div
-        className="fixed top-1/3 -right-24 w-[560px] h-[560px] rounded-full pointer-events-none z-0 blur-[120px]"
+        className="fixed top-1/3 -right-24 w-[560px] h-[560px] rounded-full pointer-events-none z-0 blur-[130px]"
         style={{
           background:
-            'radial-gradient(circle, rgba(56, 189, 248, 0.34) 0%, rgba(168, 85, 247, 0.24) 50%, transparent 74%)',
+            'radial-gradient(circle, rgba(14, 165, 233, 0.10) 0%, rgba(20, 184, 166, 0.06) 50%, transparent 74%)',
         }}
       />
       <div
-        className="fixed -bottom-24 left-10 w-[520px] h-[460px] rounded-full pointer-events-none z-0 blur-[120px]"
+        className="fixed -bottom-24 left-10 w-[520px] h-[460px] rounded-full pointer-events-none z-0 blur-[130px]"
         style={{
           background:
-            'radial-gradient(circle, rgba(236, 72, 153, 0.22) 0%, rgba(99, 102, 241, 0.26) 52%, transparent 76%)',
+            'radial-gradient(circle, rgba(245, 158, 11, 0.06) 0%, rgba(16, 185, 129, 0.06) 52%, transparent 76%)',
         }}
       />
 
@@ -123,12 +123,12 @@ export function AppLayout() {
         </main>
 
         {/* Liquid Glass Footer */}
-        <footer className="footer-liquid-glass py-4 px-6 text-center text-xs text-slate-500 dark:text-slate-400 transition-colors">
+        <footer className="footer-liquid-glass py-4 px-6 text-center text-xs text-slate-600 dark:text-slate-300 transition-colors">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
             <p>
-              <strong className="text-slate-800 dark:text-slate-200 font-semibold">VisionTrack</strong> — Smart Student Monitoring &amp; University Bus Tracking • MIT Vishwaprayag University
+              <strong className="text-slate-900 dark:text-slate-100 font-semibold">VisionTrack</strong> — Smart Student Monitoring &amp; University Bus Tracking • MIT Vishwaprayag University
             </p>
-            <p className="text-[11px] font-mono text-violet-600/80 dark:text-violet-400/80">
+            <p className="text-[11px] font-mono text-emerald-700 dark:text-emerald-300 font-medium">
               v2.1 Obsidian 3D UI • MIT-VPU
             </p>
           </div>

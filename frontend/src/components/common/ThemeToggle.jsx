@@ -88,14 +88,14 @@ export function ThemeToggle({ variant = 'segmented', className = '' }) {
 
       {dropdownOpen && (
         <div className="absolute right-0 mt-2 w-40 obsidian-card rounded-2xl shadow-glass py-1.5 z-50 animate-scale-in">
-          <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             Appearance
           </div>
 
           {[
-            { id: 'light', label: 'Light', icon: Sun, iconClass: 'text-amber-400' },
-            { id: 'dark', label: 'Dark', icon: Moon, iconClass: 'text-violet-400' },
-            { id: 'system', label: 'System (Auto)', icon: Monitor, iconClass: 'text-slate-400' },
+            { id: 'light', label: 'Light', icon: Sun, iconClass: 'text-amber-500 dark:text-amber-400' },
+            { id: 'dark', label: 'Dark', icon: Moon, iconClass: 'text-emerald-500 dark:text-emerald-400' },
+            { id: 'system', label: 'System (Auto)', icon: Monitor, iconClass: 'text-slate-500 dark:text-slate-400' },
           ].map((opt) => {
             const Icon = opt.icon;
             const active = theme === opt.id;
