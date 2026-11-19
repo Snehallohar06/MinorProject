@@ -56,7 +56,7 @@ export function StaffDashboard() {
       {/* Telemetry Bento Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <Card hover className="p-5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             Current Occupancy
           </p>
           <div className="mt-2 flex items-baseline gap-2">
@@ -67,21 +67,21 @@ export function StaffDashboard() {
           </div>
           <div className="w-full bg-slate-100 dark:bg-white/[0.08] h-2 rounded-full mt-3 overflow-hidden">
             <div
-              className="bg-gradient-to-r from-violet-600 to-indigo-500 h-full rounded-full transition-all shadow-[0_0_12px_rgba(124,58,237,0.7)]"
+              className="bg-gradient-to-r from-emerald-600 to-teal-500 h-full rounded-full transition-all shadow-[0_0_12px_rgba(5,150,105,0.7)]"
               style={{ width: `${(assignedBus.currentOccupancy / assignedBus.capacity) * 100}%` }}
             />
           </div>
-          <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-2">
+          <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-2 font-medium">
             {assignedStudents.length} students assigned to this route
           </p>
         </Card>
 
         <Card hover className="p-5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             Next Scheduled Stop
           </p>
           <div className="mt-2 flex items-baseline gap-2">
-            <h3 className="text-3xl font-extrabold text-violet-600 dark:text-violet-300 font-mono">
+            <h3 className="text-3xl font-extrabold text-emerald-700 dark:text-emerald-300 font-mono">
               {assignedBus.etaNextStop}
             </h3>
           </div>
@@ -91,7 +91,7 @@ export function StaffDashboard() {
         </Card>
 
         <Card hover className="p-5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             Vehicle Speed &amp; Fuel
           </p>
           <div className="mt-2 flex items-baseline gap-2">
@@ -100,7 +100,7 @@ export function StaffDashboard() {
             </h3>
             <span className="text-sm text-slate-500 dark:text-slate-400">km/h</span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-2">
+          <p className="text-xs text-slate-600 dark:text-slate-300 mt-2">
             Fuel: {assignedBus.fuelLevel}% • GPS: Simulated
           </p>
         </Card>
@@ -124,7 +124,7 @@ export function StaffDashboard() {
                   key={s.id || idx}
                   className={`flex items-center justify-between p-3.5 rounded-xl border transition-all ${
                     isApproaching
-                      ? 'bg-violet-50/70 dark:bg-violet-500/15 border-violet-300 dark:border-violet-400/40'
+                      ? 'bg-emerald-50/70 dark:bg-emerald-500/15 border-emerald-300 dark:border-emerald-400/40'
                       : isCampus
                       ? 'bg-emerald-50/50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-400/30'
                       : 'bg-slate-50/50 dark:bg-white/[0.03] border-slate-100 dark:border-white/[0.06]'
@@ -136,7 +136,7 @@ export function StaffDashboard() {
                         idx < 4
                           ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
                           : isApproaching
-                          ? 'bg-violet-600 text-white shadow-violet-glow'
+                          ? 'bg-emerald-600 text-white shadow-[0_0_12px_rgba(5,150,105,0.6)]'
                           : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-300'
                       }`}
                     >
@@ -146,7 +146,7 @@ export function StaffDashboard() {
                       <h5 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
                         {s.name}
                       </h5>
-                      <p className="text-[11px] text-slate-400 dark:text-slate-500 font-mono">
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 font-mono font-medium">
                         Scheduled: {s.scheduledTime}
                       </p>
                     </div>

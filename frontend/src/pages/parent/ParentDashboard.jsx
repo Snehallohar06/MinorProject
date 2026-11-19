@@ -84,7 +84,7 @@ export function ParentDashboard() {
         <div
           className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full opacity-0 dark:opacity-45 blur-[80px]"
           style={{
-            background: 'radial-gradient(circle, rgba(167, 139, 250, 0.7) 0%, transparent 72%)',
+            background: 'radial-gradient(circle, rgba(16, 185, 129, 0.45) 0%, transparent 72%)',
           }}
         />
         <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pb-6 border-b border-slate-200/70 dark:border-white/[0.08]">
@@ -92,11 +92,11 @@ export function ParentDashboard() {
             <img
               src={wardStudent.avatar}
               alt={wardStudent.name}
-              className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-2 ring-violet-500/40 shadow-violet-glow"
+              className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover ring-2 ring-emerald-500/40 shadow-[0_0_15px_rgba(5,150,105,0.3)]"
             />
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-500/15 px-2.5 py-0.5 rounded-full border border-violet-200 dark:border-violet-400/30">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-300/60 dark:border-emerald-400/30">
                   Enrolled Ward • Parent Portal
                 </span>
                 <Badge variant={wardStudent.currentTripStatus === 'Boarded' ? 'success' : 'primary'} dot>
@@ -110,11 +110,11 @@ export function ParentDashboard() {
                 {wardStudent.course} • <span className="text-slate-700 dark:text-white font-semibold">{wardStudent.department}</span>
               </p>
               <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-slate-500 dark:text-slate-400">
-                <span className="font-mono text-violet-600 dark:text-violet-300 font-semibold">{wardStudent.id}</span>
+                <span className="font-mono text-emerald-700 dark:text-emerald-400 font-semibold">{wardStudent.id}</span>
                 <span>•</span>
                 <span>{wardStudent.academicYear} ({wardStudent.semester})</span>
                 <span>•</span>
-                <span className="text-violet-700 dark:text-violet-300 font-medium">{wardStudent.specialization}</span>
+                <span className="text-emerald-800 dark:text-emerald-300 font-medium">{wardStudent.specialization}</span>
               </div>
             </div>
           </div>
@@ -146,7 +146,7 @@ export function ParentDashboard() {
         {/* Boarding status timeline */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-6">
           <div className="p-4 bg-white dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs">
-            <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Morning Boarding Stamp</p>
+            <p className="text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Morning Boarding Stamp</p>
             <div className="flex items-center gap-2 mt-1.5">
               <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span className="text-lg font-extrabold text-slate-900 dark:text-white">
@@ -162,27 +162,27 @@ export function ParentDashboard() {
           </div>
 
           <div className="p-4 bg-white dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs">
-            <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Campus Arrival ETA</p>
+            <p className="text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Campus Arrival ETA</p>
             <div className="flex items-center gap-2 mt-1.5">
-              <Clock className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0" />
-              <span className="text-lg font-extrabold text-blue-600 dark:text-blue-400 font-mono">08:10 AM</span>
+              <Clock className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">08:10 AM</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
               MIT-VPU Campus Terminal Porch
             </p>
-            <span className="text-[10px] text-blue-700 dark:text-blue-300 font-medium bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-full inline-block mt-2 border border-blue-200 dark:border-blue-800">
+            <span className="text-[10px] text-emerald-700 dark:text-emerald-300 font-medium bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full inline-block mt-2 border border-emerald-200 dark:border-emerald-800">
               On Schedule (Simulated)
             </span>
           </div>
 
           <div className="p-4 bg-white dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs">
-            <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Assigned Bus & Route</p>
+            <p className="text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Assigned Bus & Route</p>
             <div className="flex items-center gap-2 mt-1.5">
-              <Bus className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+              <Bus className="w-5 h-5 text-teal-600 dark:text-teal-400 shrink-0" />
               <span className="text-base font-extrabold text-slate-900 dark:text-white">
                 {wardStudent.assignedBus}
               </span>
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-normal">({wardStudent.assignedRoute})</span>
+              <span className="text-xs text-slate-600 dark:text-slate-400 font-normal">({wardStudent.assignedRoute})</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 font-mono">
               Vehicle: {assignedBus.vehicleNumber} (Sample)
@@ -193,12 +193,12 @@ export function ParentDashboard() {
           </div>
 
           <div className="p-4 bg-white dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs">
-            <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Primary Bus Driver</p>
+            <p className="text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Primary Bus Driver</p>
             <div className="flex items-center gap-2 mt-1.5">
               <Phone className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
               <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{assignedBus.driverName} (Sample)</span>
             </div>
-            <p className="text-xs text-blue-600 dark:text-blue-400 font-mono mt-1 font-semibold">
+            <p className="text-xs text-emerald-600 dark:text-emerald-400 font-mono mt-1 font-semibold">
               {assignedBus.driverPhone} (Sample)
             </p>
             <span className="text-[10px] text-amber-700 dark:text-amber-300 font-medium bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-full inline-block mt-2 border border-amber-200 dark:border-amber-800">
@@ -217,7 +217,7 @@ export function ParentDashboard() {
               title="Recent Boarding & Campus Drop-Off History"
               subtitle={`Biometric transit stamps logged for ${wardStudent.name} (Sample Records)`}
               action={
-                <span className="text-xs bg-blue-50 text-blue-700 px-2.5 py-1 rounded-lg font-semibold border border-blue-100">
+                <span className="text-xs bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-2.5 py-1 rounded-lg font-semibold border border-emerald-200 dark:border-emerald-800">
                   {wardRecords.length} Recorded Trips
                 </span>
               }
@@ -225,7 +225,7 @@ export function ParentDashboard() {
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm">
-                <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-100 dark:border-slate-800 text-[11px] uppercase tracking-wider">
+                <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-semibold border-b border-slate-100 dark:border-slate-800 text-[11px] uppercase tracking-wider">
                   <tr>
                     <th className="py-3 px-4 sm:px-6">Event & Stop</th>
                     <th className="py-3 px-4">Bus & Route</th>
@@ -236,7 +236,7 @@ export function ParentDashboard() {
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
                   {wardRecords.length === 0 ? (
                     <tr>
-                      <td colSpan="4" className="py-8 text-center text-slate-400 dark:text-slate-500 text-xs">
+                      <td colSpan="4" className="py-8 text-center text-slate-600 dark:text-slate-400 text-xs">
                         No recent travel records available for this student.
                       </td>
                     </tr>
@@ -252,13 +252,13 @@ export function ParentDashboard() {
                             </div>
                             <div>
                               <p className="font-bold text-slate-900 dark:text-white">{log.eventType}</p>
-                              <p className="text-[11px] text-slate-500 dark:text-slate-400">{log.stopName}</p>
+                              <p className="text-[11px] text-slate-600 dark:text-slate-400">{log.stopName}</p>
                             </div>
                           </div>
                         </td>
                         <td className="py-3 px-4">
                           <span className="font-semibold text-slate-800 dark:text-slate-200">{log.busId}</span>
-                          <span className="text-[11px] text-slate-400 block">{log.routeNumber}</span>
+                          <span className="text-[11px] text-slate-600 dark:text-slate-400 font-medium block">{log.routeNumber}</span>
                         </td>
                         <td className="py-3 px-4">
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-md">
@@ -267,7 +267,7 @@ export function ParentDashboard() {
                         </td>
                         <td className="py-3 px-4 sm:px-6 text-right">
                           <span className="font-mono font-bold text-slate-900 dark:text-white text-xs">{log.timestamp}</span>
-                          <span className="text-[10px] text-slate-400 dark:text-slate-500 block">{log.date}</span>
+                          <span className="text-[10px] text-slate-600 dark:text-slate-400 font-medium block">{log.date}</span>
                         </td>
                       </tr>
                     ))
@@ -285,7 +285,7 @@ export function ParentDashboard() {
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base flex items-center gap-1.5">
-                    <Bell className="w-4 h-4 text-blue-600 dark:text-blue-400" /> Ward Notification Feed
+                    <Bell className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Ward Notification Feed
                   </h4>
                   {unreadWardCount > 0 && (
                     <span className="bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
@@ -293,7 +293,7 @@ export function ParentDashboard() {
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                   Automated alerts for Aryan Kulkarni (Demo Stream)
                 </p>
               </div>
@@ -301,7 +301,7 @@ export function ParentDashboard() {
               {unreadWardCount > 0 && (
                 <button
                   onClick={markAllAsRead}
-                  className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-semibold"
+                  className="text-xs text-emerald-600 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 font-semibold"
                 >
                   Mark All Read
                 </button>
@@ -322,7 +322,7 @@ export function ParentDashboard() {
                   onClick={() => setNotifFilter(f.id)}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors ${
                     notifFilter === f.id
-                      ? 'bg-blue-600 text-white shadow-xs'
+                      ? 'bg-emerald-600 text-white shadow-xs'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
@@ -334,7 +334,7 @@ export function ParentDashboard() {
             {/* Notification Cards */}
             <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-[460px] overflow-y-auto">
               {filteredWardNotifications.length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-400 dark:text-slate-500">
+                <div className="p-8 text-center text-xs text-slate-600 dark:text-slate-400">
                   No alerts match your filter for this student.
                 </div>
               ) : (
@@ -342,7 +342,7 @@ export function ParentDashboard() {
                   <div
                     key={notif.id}
                     className={`p-4 transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/60 ${
-                      !notif.read ? 'bg-blue-50/30 dark:bg-blue-950/20' : ''
+                      !notif.read ? 'bg-emerald-50/30 dark:bg-emerald-950/20' : ''
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -358,7 +358,7 @@ export function ParentDashboard() {
                           </div>
                         )}
                         {notif.type === 'info' && (
-                          <div className="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                          <div className="w-7 h-7 rounded-lg bg-teal-100 dark:bg-teal-950/80 text-teal-600 dark:text-teal-400 flex items-center justify-center">
                             <Info className="w-4 h-4" />
                           </div>
                         )}
@@ -369,21 +369,21 @@ export function ParentDashboard() {
                           <p className={`text-xs ${!notif.read ? 'font-bold text-slate-900 dark:text-white' : 'font-semibold text-slate-700 dark:text-slate-300'}`}>
                             {notif.title}
                           </p>
-                          <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono shrink-0">
+                          <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono shrink-0">
                             {notif.time || notif.timestamp}
                           </span>
                         </div>
                         <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-snug">
                           {notif.description}
                         </p>
-                        <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500">
+                        <div className="mt-2 flex items-center justify-between text-[10px] text-slate-600 dark:text-slate-400">
                           <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded font-mono text-slate-600 dark:text-slate-300">
                             {notif.timestamp} • {notif.date}
                           </span>
                           {!notif.read && (
                             <button
                               onClick={() => markAsRead(notif.id)}
-                              className="text-blue-600 dark:text-blue-400 hover:underline font-semibold flex items-center gap-1"
+                              className="text-emerald-600 dark:text-emerald-400 hover:underline font-semibold flex items-center gap-1"
                             >
                               <Check className="w-3 h-3" /> Mark Read
                             </button>
@@ -400,14 +400,14 @@ export function ParentDashboard() {
           {/* Emergency Contacts Card */}
           <Card className="p-5 space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" /> University Safety & Helpline (Sample)
+              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> University Safety & Helpline (Sample)
             </h4>
-            <div className="p-3 bg-blue-50/70 dark:bg-blue-950/40 rounded-xl border border-blue-100 dark:border-blue-900/60 text-xs text-blue-900 dark:text-blue-200 space-y-1.5">
-              <p className="font-semibold text-blue-950 dark:text-blue-100">MIT-VPU Solapur Transport Control Desk</p>
-              <p className="text-[11px] text-blue-700 dark:text-blue-300 leading-relaxed">
+            <div className="p-3 bg-emerald-50/70 dark:bg-emerald-950/40 rounded-xl border border-emerald-100 dark:border-emerald-900/60 text-xs text-emerald-950 dark:text-emerald-200 space-y-1.5">
+              <p className="font-semibold text-emerald-950 dark:text-emerald-100">MIT-VPU Solapur Transport Control Desk</p>
+              <p className="text-[11px] text-emerald-800 dark:text-emerald-300 leading-relaxed">
                 Parents are alerted via SMS and portal notifications upon doorway biometric verification. For questions, contact:
               </p>
-              <div className="font-mono text-[11px] text-blue-900 dark:text-blue-200 pt-1 space-y-0.5">
+              <div className="font-mono text-[11px] text-emerald-900 dark:text-emerald-200 pt-1 space-y-0.5">
                 <p>• Dispatch: +91 (0217) 2744-800 (Sample)</p>
                 <p>• Emergency Transit Coordinator: Ext. 108 (Sample)</p>
                 <p>• Assigned Vehicle: {assignedBus.vehicleNumber} ({assignedBus.routeNumber})</p>

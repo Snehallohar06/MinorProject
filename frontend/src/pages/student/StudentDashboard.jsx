@@ -31,7 +31,7 @@ export function StudentDashboard() {
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-300 bg-violet-50 dark:bg-violet-500/15 px-2.5 py-0.5 rounded-full border border-violet-200 dark:border-violet-400/30">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-300/60 dark:border-emerald-400/30">
             MIT Vishwaprayag University • Student Portal
           </span>
           <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight mt-1.5">
@@ -54,14 +54,14 @@ export function StudentDashboard() {
         </div>
       </div>
 
-      {/* Holographic Obsidian-Violet Digital Transit Pass */}
-      <div className="relative overflow-hidden rounded-3xl bg-[#0a081d] text-white p-6 sm:p-8 border border-violet-400/25 shadow-glass print:border-slate-900 print:text-slate-900 print:bg-none print:shadow-none">
+      {/* Holographic Obsidian-Emerald Digital Transit Pass */}
+      <div className="relative overflow-hidden rounded-3xl bg-[#0b1320] text-white p-6 sm:p-8 border border-emerald-400/25 shadow-glass print:border-slate-900 print:text-slate-900 print:bg-none print:shadow-none">
         {/* Ambient cosmic sheen */}
         <div
-          className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full opacity-55 blur-[80px]"
+          className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full opacity-45 blur-[80px]"
           style={{
             background:
-              'radial-gradient(circle, rgba(167, 139, 250, 0.7) 0%, rgba(99, 102, 241, 0.3) 50%, transparent 72%)',
+              'radial-gradient(circle, rgba(16, 185, 129, 0.5) 0%, rgba(13, 148, 136, 0.25) 50%, transparent 72%)',
           }}
         />
         <div className="pointer-events-none absolute inset-0 animate-shimmer opacity-35" />
@@ -71,11 +71,11 @@ export function StudentDashboard() {
             <img
               src={student.avatar}
               alt="University Student"
-              className="w-24 h-24 rounded-2xl object-cover ring-2 ring-violet-400/50 shadow-violet-glow shrink-0"
+              className="w-24 h-24 rounded-2xl object-cover ring-2 ring-emerald-400/50 shadow-[0_0_15px_rgba(5,150,105,0.3)] shrink-0"
             />
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                <Badge variant="primary" className="bg-violet-500/20 text-violet-200 border-violet-400/35">
+                <Badge variant="primary" className="bg-emerald-500/20 text-emerald-200 border-emerald-400/35">
                   MIT-VPU Transit Pass
                 </Badge>
                 <span className="text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full">
@@ -85,11 +85,11 @@ export function StudentDashboard() {
               <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                 {student.name}
               </h2>
-              <p className="text-sm text-violet-200 font-medium">
-                {student.course} • <span className="text-indigo-200/80">{student.department}</span>
+              <p className="text-sm text-emerald-200 font-medium">
+                {student.course} • <span className="text-teal-200/80">{student.department}</span>
               </p>
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-0.5 text-xs text-indigo-200/75">
-                <span className="font-mono text-violet-300 font-semibold">{student.id}</span>
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-0.5 text-xs text-teal-200/75">
+                <span className="font-mono text-emerald-300 font-semibold">{student.id}</span>
                 <span>•</span>
                 <span>
                   {student.academicYear} • {student.semester}
@@ -113,36 +113,36 @@ export function StudentDashboard() {
         </div>
 
         {/* Transit Pass Details Strip */}
-        <div className="relative z-10 mt-6 pt-6 border-t border-white/[0.1] grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs text-indigo-200/80">
+        <div className="relative z-10 mt-6 pt-6 border-t border-white/[0.1] grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs text-teal-200/80">
           <div>
-            <span className="text-indigo-300/60 block text-[10px] uppercase font-bold">Assigned Bus</span>
+            <span className="text-teal-300/60 block text-[10px] uppercase font-bold">Assigned Bus</span>
             <span className="font-bold text-white text-sm">{student.assignedBus}</span>
-            <span className="text-[11px] text-violet-300 block">{student.assignedRoute}</span>
-            <span className="text-[10px] text-indigo-200/60 font-mono">{bus.vehicleNumber}</span>
+            <span className="text-[11px] text-emerald-300 block">{student.assignedRoute}</span>
+            <span className="text-[10px] text-teal-200/60 font-mono">{bus.vehicleNumber}</span>
           </div>
 
           <div>
-            <span className="text-indigo-300/60 block text-[10px] uppercase font-bold">Pickup Stop</span>
+            <span className="text-teal-300/60 block text-[10px] uppercase font-bold">Pickup Stop</span>
             <span className="font-bold text-white text-sm">{student.pickupStop}</span>
-            <span className="text-[11px] text-violet-300 block font-mono">
+            <span className="text-[11px] text-emerald-300 block font-mono">
               Scheduled: {student.scheduledTime}
             </span>
-            <span className="text-[10px] text-indigo-200/60">Seat: {student.seatNumber}</span>
+            <span className="text-[10px] text-teal-200/60">Seat: {student.seatNumber}</span>
           </div>
 
           <div>
-            <span className="text-indigo-300/60 block text-[10px] uppercase font-bold">Biometrics</span>
+            <span className="text-teal-300/60 block text-[10px] uppercase font-bold">Biometrics</span>
             <span className="font-semibold text-emerald-400 flex items-center gap-1 text-sm mt-0.5">
               <CheckCircle2 className="w-4 h-4" /> Face Enrolled
             </span>
-            <span className="text-[10px] text-indigo-200/60 block mt-0.5">Benchmark 99.4%</span>
+            <span className="text-[10px] text-teal-200/60 block mt-0.5">Benchmark 99.4%</span>
           </div>
 
           <div>
-            <span className="text-indigo-300/60 block text-[10px] uppercase font-bold">Academic Session</span>
+            <span className="text-teal-300/60 block text-[10px] uppercase font-bold">Academic Session</span>
             <span className="font-bold text-white text-sm">2026-2027</span>
-            <span className="text-[10px] text-indigo-200/60 block">Semester I Validation</span>
-            <span className="text-[10px] text-violet-300 font-mono">Verified ✓</span>
+            <span className="text-[10px] text-teal-200/60 block">Semester I Validation</span>
+            <span className="text-[10px] text-emerald-300 font-mono">Verified ✓</span>
           </div>
         </div>
       </div>
@@ -150,7 +150,7 @@ export function StudentDashboard() {
       {/* Bento Status Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card hover className="p-5">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             Morning Boarding Status
           </p>
           <div className="flex items-center gap-2 mt-2">
@@ -159,35 +159,35 @@ export function StudentDashboard() {
               {student.lastBoardingTime !== '—' ? student.lastBoardingTime : student.scheduledTime}
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
             Logged at doorway terminal: {student.pickupStop}
           </p>
         </Card>
 
         <Card hover className="p-5">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             Campus Arrival ETA
           </p>
           <div className="flex items-center gap-2 mt-2">
-            <Clock className="w-5 h-5 text-violet-500 dark:text-violet-400 shrink-0" />
-            <span className="text-lg font-extrabold text-violet-600 dark:text-violet-300 font-mono">
+            <Clock className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <span className="text-lg font-extrabold text-emerald-700 dark:text-emerald-300 font-mono">
               08:10 AM
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
             MIT-VPU Central Porch • On Schedule
           </p>
         </Card>
 
         <Card hover className="p-5">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
             Assigned Crew
           </p>
           <div className="flex items-center gap-2 mt-2">
             <Bus className="w-5 h-5 text-indigo-500 dark:text-indigo-400 shrink-0" />
             <span className="text-sm font-bold text-slate-800 dark:text-white">{bus.driverName}</span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-1">
+          <p className="text-xs text-slate-600 dark:text-slate-300 font-mono mt-1">
             Phone: {bus.driverPhone}
           </p>
         </Card>
@@ -209,7 +209,7 @@ export function StudentDashboard() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="bg-slate-50/80 dark:bg-white/[0.03] text-slate-500 dark:text-slate-400 font-semibold border-b border-slate-100 dark:border-white/[0.06] text-[11px] uppercase tracking-wider">
+            <thead className="bg-slate-50/80 dark:bg-white/[0.03] text-slate-600 dark:text-slate-300 font-semibold border-b border-slate-100 dark:border-white/[0.06] text-[11px] uppercase tracking-wider">
               <tr>
                 <th className="py-3.5 px-4 sm:px-6">Record ID</th>
                 <th className="py-3.5 px-4">Event &amp; Stop</th>
@@ -221,7 +221,7 @@ export function StudentDashboard() {
             <tbody className="divide-y divide-slate-100 dark:divide-white/[0.05] text-slate-700 dark:text-slate-300">
               {studentRecords.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="py-8 text-center text-slate-400 dark:text-slate-500 text-xs">
+                  <td colSpan="5" className="py-8 text-center text-slate-600 dark:text-slate-400 text-xs">
                     No travel records found for this student.
                   </td>
                 </tr>
@@ -231,16 +231,16 @@ export function StudentDashboard() {
                     key={r.id}
                     className="hover:bg-slate-50/80 dark:hover:bg-violet-500/[0.06] transition-colors"
                   >
-                    <td className="py-3.5 px-4 sm:px-6 font-mono text-xs text-slate-400 dark:text-slate-500">
+                    <td className="py-3.5 px-4 sm:px-6 font-mono text-xs text-slate-600 dark:text-slate-400 font-medium">
                       {r.id}
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="font-bold text-slate-900 dark:text-white">{r.eventType}</div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">{r.stopName}</div>
+                      <div className="text-[11px] text-slate-600 dark:text-slate-400">{r.stopName}</div>
                     </td>
                     <td className="py-3.5 px-4 font-semibold text-slate-800 dark:text-slate-200">
                       <div>{r.busId}</div>
-                      <div className="text-[11px] text-slate-400 font-normal">{r.routeNumber}</div>
+                      <div className="text-[11px] text-slate-600 dark:text-slate-400 font-normal">{r.routeNumber}</div>
                     </td>
                     <td className="py-3.5 px-4">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/30 px-2.5 py-0.5 rounded-full">
@@ -252,7 +252,7 @@ export function StudentDashboard() {
                       <span className="font-mono font-bold text-slate-900 dark:text-white text-xs">
                         {r.timestamp}
                       </span>
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500 block">{r.date}</span>
+                      <span className="text-[10px] text-slate-600 dark:text-slate-400 block font-medium">{r.date}</span>
                     </td>
                   </tr>
                 ))
