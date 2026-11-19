@@ -15,13 +15,13 @@ import { useTransport } from '../../context/TransportContext';
 import { useAuth } from '../../context/AuthContext';
 import { UNIVERSITY_INFO } from '../../data/mockData';
 
-// Custom Glowing Violet Bus Marker Generator
+// Custom Modern Transport Bus Marker Generator (Chalo / Transit style)
 const createBusIcon = (busId, isSelected = false) => {
   const bg = isSelected
-    ? 'linear-gradient(135deg, #7c3aed 0%, #6366f1 100%)'
-    : 'linear-gradient(135deg, #334155 0%, #1e293b 100%)';
+    ? 'linear-gradient(135deg, #059669 0%, #0d9488 100%)'
+    : 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)';
   const glow = isSelected
-    ? '0 0 0 6px rgba(124, 58, 237, 0.28), 0 6px 18px rgba(124, 58, 237, 0.65)'
+    ? '0 0 0 6px rgba(5, 150, 105, 0.28), 0 6px 18px rgba(5, 150, 105, 0.65)'
     : '0 4px 12px rgba(0, 0, 0, 0.45)';
   const size = isSelected ? 40 : 32;
 
@@ -42,7 +42,7 @@ const createStopIcon = (order, isCampus = false) => {
   return L.divIcon({
     className: 'custom-stop-marker',
     html: `
-      <div style="background: ${isCampus ? 'linear-gradient(135deg, #10b981, #059669)' : '#1e1b4b'}; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; border: 2px solid ${isCampus ? '#a7f3d0' : '#a78bfa'}; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); font-size: 10px; font-weight: 700;">
+      <div style="background: ${isCampus ? 'linear-gradient(135deg, #10b981, #059669)' : '#0f172a'}; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; border: 2px solid ${isCampus ? '#a7f3d0' : '#38bdf8'}; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45); font-size: 10px; font-weight: 700;">
         ${order}
       </div>
     `,
@@ -76,7 +76,7 @@ export function LiveBusTracking() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-300 bg-violet-50 dark:bg-violet-500/15 px-2.5 py-0.5 rounded-full border border-violet-200 dark:border-violet-400/30">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 bg-emerald-500/12 dark:bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-300/60 dark:border-emerald-400/30">
               MIT Vishwaprayag University • Solapur Region
             </span>
           </div>
@@ -97,12 +97,12 @@ export function LiveBusTracking() {
       </div>
 
       {/* Prototype GPS Notice */}
-      <div className="p-4 rounded-2xl bg-violet-50/70 dark:bg-violet-500/[0.08] border border-violet-200/80 dark:border-violet-400/20 text-violet-950 dark:text-indigo-100 flex items-start gap-3 text-xs sm:text-sm backdrop-blur-md">
-        <Info className="w-5 h-5 text-violet-600 dark:text-violet-400 shrink-0 mt-0.5" />
+      <div className="p-4 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-500/20 text-emerald-950 dark:text-emerald-100 flex items-start gap-3 text-xs sm:text-sm backdrop-blur-md">
+        <Info className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
         <div className="space-y-1">
           <p className="font-bold flex items-center gap-2">
             <span>Prototype GPS Notice</span>
-            <span className="text-[10px] bg-violet-200/80 dark:bg-violet-500/25 text-violet-900 dark:text-violet-200 px-2 py-0.5 rounded-full font-semibold">
+            <span className="text-[10px] bg-emerald-200/80 dark:bg-emerald-500/25 text-emerald-900 dark:text-emerald-200 px-2 py-0.5 rounded-full font-semibold">
               Simulated Telemetry
             </span>
           </p>
@@ -124,7 +124,7 @@ export function LiveBusTracking() {
                 className={`px-4 py-2 rounded-full text-xs font-semibold border transition-all duration-200 whitespace-nowrap ${
                   isSelected
                     ? 'liquid-selected text-white'
-                    : 'bg-white/60 dark:bg-white/[0.05] text-slate-700 dark:text-slate-300 border-white/60 dark:border-white/[0.1] hover:border-violet-400/40 dark:hover:bg-white/[0.09] backdrop-blur-md'
+                    : 'bg-white/60 dark:bg-white/[0.05] text-slate-700 dark:text-slate-300 border-white/60 dark:border-white/[0.1] hover:border-emerald-400/40 dark:hover:bg-white/[0.09] backdrop-blur-md'
                 }`}
               >
                 {bus.id} • {bus.routeNumber}
@@ -136,7 +136,7 @@ export function LiveBusTracking() {
         <select
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
-          className="px-3.5 py-2 bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-white/[0.1] rounded-full text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/30"
+          className="px-3.5 py-2 bg-white dark:bg-obsidian-850 border border-slate-200 dark:border-white/[0.1] rounded-full text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
         >
           <option value="ALL">All Statuses</option>
           <option value="In Transit">In Transit</option>
@@ -166,9 +166,9 @@ export function LiveBusTracking() {
               {routePolylineCoords.length > 1 && (
                 <Polyline
                   positions={routePolylineCoords}
-                  color="#8b5cf6"
-                  weight={4}
-                  opacity={0.85}
+                  color="#059669"
+                  weight={5}
+                  opacity={0.9}
                   dashArray="8, 8"
                 />
               )}
@@ -226,7 +226,7 @@ export function LiveBusTracking() {
             {/* Floating Liquid Glass Telemetry HUD */}
             <div className="liquid-glass absolute bottom-4 left-4 right-4 z-[400] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-500 text-white flex items-center justify-center font-bold text-sm shadow-violet-glow">
+                <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center font-bold text-sm shadow-[0_0_15px_rgba(5,150,105,0.4)]">
                   {selectedBus.id}
                 </div>
                 <div>
@@ -239,23 +239,23 @@ export function LiveBusTracking() {
 
               <div className="flex items-center gap-5 text-xs font-semibold">
                 <div>
-                  <span className="text-slate-400 dark:text-slate-500 block text-[10px] uppercase">Speed</span>
+                  <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase font-bold">Speed</span>
                   <span className="text-slate-900 dark:text-white font-mono">{selectedBus.speed} km/h</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 dark:text-slate-500 block text-[10px] uppercase">Approaching</span>
-                  <span className="text-violet-600 dark:text-violet-300 truncate max-w-[140px] block">
+                  <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase font-bold">Approaching</span>
+                  <span className="text-emerald-700 dark:text-emerald-300 truncate max-w-[140px] block">
                     {selectedBus.nextStop}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 dark:text-slate-500 block text-[10px] uppercase">ETA</span>
+                  <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase font-bold">ETA</span>
                   <span className="text-emerald-600 dark:text-emerald-400 font-mono">
                     {selectedBus.etaNextStop}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 dark:text-slate-500 block text-[10px] uppercase">Occupancy</span>
+                  <span className="text-slate-600 dark:text-slate-400 block text-[10px] uppercase font-bold">Occupancy</span>
                   <span className="text-slate-900 dark:text-white">
                     {selectedBus.currentOccupancy}/{selectedBus.capacity}
                   </span>
@@ -280,7 +280,7 @@ export function LiveBusTracking() {
             <div className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
               <div className="flex justify-between">
                 <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                  <Navigation className="w-3.5 h-3.5 text-violet-400" /> Route Corridor
+                  <Navigation className="w-3.5 h-3.5 text-emerald-500" /> Route Corridor
                 </span>
                 <span className="font-semibold text-slate-900 dark:text-white">{selectedBus.routeNumber}</span>
               </div>
@@ -292,9 +292,9 @@ export function LiveBusTracking() {
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                  <Gauge className="w-3.5 h-3.5 text-violet-400" /> Current Speed
+                  <Gauge className="w-3.5 h-3.5 text-emerald-500" /> Current Speed
                 </span>
-                <span className="font-mono font-bold text-violet-600 dark:text-violet-300">
+                <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300">
                   {selectedBus.speed} km/h
                 </span>
               </div>
@@ -306,15 +306,15 @@ export function LiveBusTracking() {
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                  <UsersIcon className="w-3.5 h-3.5 text-violet-400" /> Assigned Students
+                  <UsersIcon className="w-3.5 h-3.5 text-emerald-500" /> Assigned Students
                 </span>
                 <span className="font-bold text-slate-900 dark:text-white">{assignedStudentsCount} Enrolled</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                  <Phone className="w-3.5 h-3.5 text-violet-400" /> Driver Contact
+                  <Phone className="w-3.5 h-3.5 text-emerald-500" /> Driver Contact
                 </span>
-                <span className="font-mono text-violet-600 dark:text-violet-300 font-semibold">
+                <span className="font-mono text-emerald-700 dark:text-emerald-300 font-semibold">
                   {selectedBus.driverPhone}
                 </span>
               </div>
