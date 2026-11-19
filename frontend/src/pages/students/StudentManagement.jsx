@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Users,
@@ -20,7 +20,10 @@ import {
   AlertTriangle,
   Building2,
   Layers,
-  X
+  X,
+  RotateCcw,
+  SlidersHorizontal,
+  Mail
 } from 'lucide-react';
 import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
@@ -51,12 +54,13 @@ export function StudentManagement() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Search & 5 Core Filters
+  // Search & Multi-Filter States
   const [searchTerm, setSearchTerm] = useState('');
-  const [courseFilter, setCourseFilter] = useState('ALL');
   const [departmentFilter, setDepartmentFilter] = useState('ALL');
+  const [courseFilter, setCourseFilter] = useState('ALL');
   const [academicYearFilter, setAcademicYearFilter] = useState('ALL');
   const [semesterFilter, setSemesterFilter] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const [busFilter, setBusFilter] = useState('ALL');
 
   // Modals
@@ -84,6 +88,7 @@ export function StudentManagement() {
   const [formData, setFormData] = useState({
     name: '',
     id: '',
+    email: '',
     course: courses[0]?.name || 'B.Tech Computer Science and Engineering (CSE)',
     department: 'School of Computing',
     specialization: 'Cloud & Distributed Systems',
@@ -190,31 +195,95 @@ export function StudentManagement() {
     }));
   };
 
-  // Filter students based on Search and the 5 filters
-  const filteredStudents = students.filter(student => {
-    const matchesSearch =
-      student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      student.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      student.pickupStop.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      student.specialization?.toLowerCase().includes(searchTerm.toLowerCase());
+  // Distinct departments from university departments, courses, and registered students
+  const departmentsList = useMemo(() => {
+    const depts = new Set(UNIVERSITY_DEPARTMENTS);
+    courses.forEach(c => c.department && depts.add(c.department));
+    students.forEach(s => s.department && depts.add(s.department));
+    return Array.from(depts).filter(Boolean);
+  }, [courses, students]);
 
-    const matchesCourse = courseFilter === 'ALL' || student.course === courseFilter;
-    const matchesDept = departmentFilter === 'ALL' || student.department === departmentFilter;
-    const matchesYear = academicYearFilter === 'ALL' || student.academicYear === academicYearFilter;
-    const matchesSemester = semesterFilter === 'ALL' || student.semester === semesterFilter;
-    const matchesBus = busFilter === 'ALL' || student.assignedBus === busFilter;
+  // Advanced multi-criteria search and combined filter computation
+  const filteredStudents = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
 
-    return matchesSearch && matchesCourse && matchesDept && matchesYear && matchesSemester && matchesBus;
-  });
+    return students.filter(student => {
+      // 1. Search filter: student name, student ID, and email (plus pickupStop and specialization)
+      // Safely handles missing optional fields and case-insensitivity
+      const matchesSearch = !term || Boolean(
+        (student.name?.toLowerCase() || '').includes(term) ||
+        (student.id?.toLowerCase() || '').includes(term) ||
+        (student.email?.toLowerCase() || '').includes(term) ||
+        (student.pickupStop?.toLowerCase() || '').includes(term) ||
+        (student.specialization?.toLowerCase() || '').includes(term)
+      );
+
+      // 2. Department filter
+      const matchesDept = departmentFilter === 'ALL' || student.department === departmentFilter;
+
+      // 3. Academic Course / Program filter
+      const matchesCourse = courseFilter === 'ALL' || student.course === courseFilter;
+
+      // 4. Academic Year filter
+      const matchesYear = academicYearFilter === 'ALL' || student.academicYear === academicYearFilter;
+
+      // 5. Semester filter
+      const matchesSemester = semesterFilter === 'ALL' || student.semester === semesterFilter;
+
+      // 6. Student Status filter (Active / Inactive)
+      const matchesStatus = statusFilter === 'ALL' ||
+        (student.status?.toLowerCase() || '') === statusFilter.toLowerCase();
+
+      // 7. Assigned Bus filter
+      const matchesBus = busFilter === 'ALL' || student.assignedBus === busFilter;
+
+      return matchesSearch && matchesDept && matchesCourse && matchesYear && matchesSemester && matchesStatus && matchesBus;
+    });
+  }, [students, searchTerm, departmentFilter, courseFilter, academicYearFilter, semesterFilter, statusFilter, busFilter]);
+
+  // Check if any search or filter is currently active
+  const hasActiveFilters = Boolean(
+    searchTerm.trim() ||
+    departmentFilter !== 'ALL' ||
+    courseFilter !== 'ALL' ||
+    academicYearFilter !== 'ALL' ||
+    semesterFilter !== 'ALL' ||
+    statusFilter !== 'ALL' ||
+    busFilter !== 'ALL'
+  );
+
+  // Count active filter criteria
+  const activeFilterCount = [
+    Boolean(searchTerm.trim()),
+    departmentFilter !== 'ALL',
+    courseFilter !== 'ALL',
+    academicYearFilter !== 'ALL',
+    semesterFilter !== 'ALL',
+    statusFilter !== 'ALL',
+    busFilter !== 'ALL'
+  ].filter(Boolean).length;
+
+  // Clear all search and filter values
+  const handleClearFilters = () => {
+    setSearchTerm('');
+    setDepartmentFilter('ALL');
+    setCourseFilter('ALL');
+    setAcademicYearFilter('ALL');
+    setSemesterFilter('ALL');
+    setStatusFilter('ALL');
+    setBusFilter('ALL');
+  };
 
   const handleOpenAdd = () => {
     const defaultCourse = courses[0]?.name || 'B.Tech Computer Science and Engineering (CSE)';
     const autoDept = courses[0]?.department || 'School of Computing';
     const specs = getSpecializationOptions(defaultCourse);
+    const randNum = Math.floor(100 + Math.random() * 900);
 
     setFormData({
       name: '',
-      id: `MITVPU-${new Date().getFullYear()}-CSE-${Math.floor(100 + Math.random() * 900)}`,
+      id: `MITVPU-${new Date().getFullYear()}-CSE-${randNum}`,
+      email: '',
       course: defaultCourse,
       department: autoDept,
       specialization: specs[0] || 'Cloud & Distributed Systems',
@@ -237,7 +306,10 @@ export function StudentManagement() {
 
   const handleOpenEdit = (student) => {
     setSelectedStudent(student);
-    setFormData({ ...student });
+    setFormData({
+      ...student,
+      email: student.email || ''
+    });
     setShowEditModal(true);
   };
 
@@ -306,8 +378,6 @@ export function StudentManagement() {
   const formAvailableSemesters = getAvailableSemesters(formData.course, formData.academicYear);
   const formSpecializations = getSpecializationOptions(formData.course);
 
-  // Get distinct departments from courses for filter
-  const departmentsList = Array.from(new Set(courses.map(c => c.department)));
 
   return (
     <div className="space-y-6">
@@ -370,49 +440,81 @@ export function StudentManagement() {
         </div>
       )}
 
-      {/* 5-Field Multi Filter and Search Bar */}
+      {/* Advanced Student Search and Multi-Filter Bar */}
       <Card className="p-4 sm:p-5">
-        <div className="space-y-3.5">
-          {/* Top row: Search Bar */}
+        <div className="space-y-4">
+          {/* Card Header: Title & Filter Summary */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 shadow-sm">
+                <SlidersHorizontal className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+                  <span>Student Search &amp; Multi-Filter</span>
+                  {hasActiveFilters && (
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-700">
+                      {activeFilterCount} Active
+                    </span>
+                  )}
+                </h3>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Search across student names, IDs, emails, or combine department, course, year, semester, and status filters.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                {filteredStudents.length} of {students.length} Students
+              </span>
+              {hasActiveFilters && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={RotateCcw}
+                  onClick={handleClearFilters}
+                  className="text-xs"
+                >
+                  Clear Filters
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {/* Search Input Bar */}
           <div className="relative">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
             <input
               type="text"
-              placeholder="Search by student name, university ID, pickup stop, or specialization..."
+              placeholder="Search by student name, student ID, email address, pickup stop, or specialization..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+              className="w-full pl-10 pr-10 py-2.5 bg-white dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
             />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-full transition-colors"
+                title="Clear search query"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </div>
 
-          {/* Bottom row: The 5 Required Working Filters */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1">
-            {/* 1. Academic Program / Course Filter */}
+          {/* 6-Field Multi-Filter Dropdown Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 pt-1">
+            {/* 1. Department Filter */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
-                Academic Program
-              </label>
-              <select
-                value={courseFilter}
-                onChange={(e) => setCourseFilter(e.target.value)}
-                className="w-full py-2 px-3 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
-              >
-                <option value="ALL">All Academic Programs</option>
-                {courses.map(c => (
-                  <option key={c.id} value={c.name}>{c.name}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* 2. Department Filter */}
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                 Department
               </label>
               <select
                 value={departmentFilter}
                 onChange={(e) => setDepartmentFilter(e.target.value)}
-                className="w-full py-2 px-3 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                className="w-full py-2 px-3 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm truncate"
               >
                 <option value="ALL">All Departments</option>
                 {departmentsList.map(dept => (
@@ -421,15 +523,32 @@ export function StudentManagement() {
               </select>
             </div>
 
+            {/* 2. Academic Course / Program Filter */}
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                Academic Course
+              </label>
+              <select
+                value={courseFilter}
+                onChange={(e) => setCourseFilter(e.target.value)}
+                className="w-full py-2 px-3 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm truncate"
+              >
+                <option value="ALL">All Academic Courses</option>
+                {courses.map(c => (
+                  <option key={c.id} value={c.name}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+
             {/* 3. Academic Year Filter */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                 Academic Year
               </label>
               <select
                 value={academicYearFilter}
                 onChange={(e) => setAcademicYearFilter(e.target.value)}
-                className="w-full py-2 px-3 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                className="w-full py-2 px-3 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm truncate"
               >
                 <option value="ALL">All Academic Years</option>
                 {ALL_ACADEMIC_YEARS.map(y => (
@@ -440,13 +559,13 @@ export function StudentManagement() {
 
             {/* 4. Semester Filter */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                 Semester
               </label>
               <select
                 value={semesterFilter}
                 onChange={(e) => setSemesterFilter(e.target.value)}
-                className="w-full py-2 px-3 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                className="w-full py-2 px-3 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm truncate"
               >
                 <option value="ALL">All Semesters</option>
                 {ALL_SEMESTERS.map(s => (
@@ -455,15 +574,31 @@ export function StudentManagement() {
               </select>
             </div>
 
-            {/* 5. Assigned Bus Filter */}
+            {/* 5. Student Status Filter */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+                Student Status
+              </label>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="w-full py-2 px-3 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm truncate"
+              >
+                <option value="ALL">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+
+            {/* 6. Assigned Bus Filter */}
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
                 Assigned Bus
               </label>
               <select
                 value={busFilter}
                 onChange={(e) => setBusFilter(e.target.value)}
-                className="w-full py-2 px-3 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                className="w-full py-2 px-3 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm truncate"
               >
                 <option value="ALL">All University Buses</option>
                 {buses.map(b => (
@@ -472,34 +607,140 @@ export function StudentManagement() {
               </select>
             </div>
           </div>
+
+          {/* Active Filter Chips */}
+          {hasActiveFilters && (
+            <div className="flex flex-wrap items-center gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">
+                Active Filters:
+              </span>
+              {searchTerm.trim() && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  <span>Search: &ldquo;{searchTerm}&rdquo;</span>
+                  <button
+                    type="button"
+                    onClick={() => setSearchTerm('')}
+                    className="hover:text-emerald-950 dark:hover:text-white transition-colors"
+                    title="Remove search filter"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              )}
+              {departmentFilter !== 'ALL' && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  <span>Dept: {departmentFilter}</span>
+                  <button
+                    type="button"
+                    onClick={() => setDepartmentFilter('ALL')}
+                    className="hover:text-emerald-950 dark:hover:text-white transition-colors"
+                    title="Remove department filter"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              )}
+              {courseFilter !== 'ALL' && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  <span>Course: {courseFilter}</span>
+                  <button
+                    type="button"
+                    onClick={() => setCourseFilter('ALL')}
+                    className="hover:text-emerald-950 dark:hover:text-white transition-colors"
+                    title="Remove course filter"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              )}
+              {academicYearFilter !== 'ALL' && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  <span>Year: {academicYearFilter}</span>
+                  <button
+                    type="button"
+                    onClick={() => setAcademicYearFilter('ALL')}
+                    className="hover:text-emerald-950 dark:hover:text-white transition-colors"
+                    title="Remove academic year filter"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              )}
+              {semesterFilter !== 'ALL' && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  <span>{semesterFilter}</span>
+                  <button
+                    type="button"
+                    onClick={() => setSemesterFilter('ALL')}
+                    className="hover:text-emerald-950 dark:hover:text-white transition-colors"
+                    title="Remove semester filter"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              )}
+              {statusFilter !== 'ALL' && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  <span>Status: {statusFilter}</span>
+                  <button
+                    type="button"
+                    onClick={() => setStatusFilter('ALL')}
+                    className="hover:text-emerald-950 dark:hover:text-white transition-colors"
+                    title="Remove status filter"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              )}
+              {busFilter !== 'ALL' && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                  <span>Bus: {busFilter}</span>
+                  <button
+                    type="button"
+                    onClick={() => setBusFilter('ALL')}
+                    className="hover:text-emerald-950 dark:hover:text-white transition-colors"
+                    title="Remove bus filter"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={handleClearFilters}
+                className="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-200 underline ml-1.5 transition-colors"
+              >
+                Clear All
+              </button>
+            </div>
+          )}
         </div>
       </Card>
 
       {/* Students Data Table */}
       <Card className="overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
             <h3 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base">
-              University Enrolled Students (Sample Records)
+              University Enrolled Students
             </h3>
-            <span className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-full font-medium">
-              {filteredStudents.length} of {students.length}
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+              Showing {filteredStudents.length} of {students.length}
             </span>
+            {hasActiveFilters && (
+              <span className="hidden sm:inline-block text-xs font-medium text-slate-500 dark:text-slate-400">
+                ({students.length - filteredStudents.length} filtered out)
+              </span>
+            )}
           </div>
 
-          {(courseFilter !== 'ALL' || departmentFilter !== 'ALL' || academicYearFilter !== 'ALL' || semesterFilter !== 'ALL' || busFilter !== 'ALL' || searchTerm) && (
+          {hasActiveFilters && (
             <button
-              onClick={() => {
-                setCourseFilter('ALL');
-                setDepartmentFilter('ALL');
-                setAcademicYearFilter('ALL');
-                setSemesterFilter('ALL');
-                setBusFilter('ALL');
-                setSearchTerm('');
-              }}
-              className="text-xs text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 font-semibold"
+              onClick={handleClearFilters}
+              className="inline-flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 font-semibold transition-colors"
             >
-              Reset All Filters
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Reset All Filters</span>
             </button>
           )}
         </div>
@@ -520,8 +761,49 @@ export function StudentManagement() {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               {filteredStudents.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="py-10 text-center text-slate-500 dark:text-slate-400 text-sm">
-                    No university students match the selected filter combination.
+                  <td colSpan="7" className="py-14 px-4 text-center">
+                    <div className="max-w-md mx-auto flex flex-col items-center">
+                      <div className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-3.5 shadow-sm">
+                        <Search className="w-7 h-7" />
+                      </div>
+                      <h4 className="text-base font-bold text-slate-900 dark:text-white mb-1">
+                        No Matching Students Found
+                      </h4>
+                      <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-4 text-center leading-relaxed">
+                        {hasActiveFilters
+                          ? "We couldn't find any student records matching your active search query or selected filter combination. Try adjusting your criteria or clearing filters."
+                          : "No students are currently enrolled in the university transport directory."}
+                      </p>
+                      {hasActiveFilters ? (
+                        <div className="flex flex-wrap items-center justify-center gap-2.5">
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            icon={RotateCcw}
+                            onClick={handleClearFilters}
+                          >
+                            Clear All Filters
+                          </Button>
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            icon={UserPlus}
+                            onClick={handleOpenAdd}
+                          >
+                            Add New Student
+                          </Button>
+                        </div>
+                      ) : (
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          icon={UserPlus}
+                          onClick={handleOpenAdd}
+                        >
+                          Add First Student
+                        </Button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ) : (
@@ -535,13 +817,18 @@ export function StudentManagement() {
                           alt={student.name}
                           className="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200 dark:ring-slate-700 shrink-0"
                         />
-                        <div>
-                          <div className="font-bold text-slate-900 dark:text-white text-sm sm:text-base flex items-center gap-1.5">
+                        <div className="min-w-0">
+                          <div className="font-bold text-slate-900 dark:text-white text-sm sm:text-base flex items-center gap-1.5 truncate">
                             {student.name}
                           </div>
                           <div className="text-xs sm:text-sm font-mono text-emerald-700 dark:text-emerald-400 font-bold">
                             {student.id}
                           </div>
+                          {student.email && (
+                            <div className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[190px]">
+                              {student.email}
+                            </div>
+                          )}
                           <div className="text-xs text-slate-600 dark:text-slate-300 font-medium">{student.phone}</div>
                         </div>
                       </div>
@@ -793,8 +1080,8 @@ export function StudentManagement() {
                   </div>
                 </div>
 
-                {/* Contacts */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Contacts & Email */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Student Mobile Number</label>
                     <input
@@ -803,6 +1090,16 @@ export function StudentManagement() {
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
                       placeholder="+91 98..."
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Student Email Address</label>
+                    <input
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                      placeholder="e.g. student@student.mitvpu.ac.in"
                     />
                   </div>
                   <div>
@@ -926,6 +1223,19 @@ export function StudentManagement() {
                     />
                   </div>
                   <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Student Email Address</label>
+                    <input
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      placeholder="student@student.mitvpu.ac.in"
+                      className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Academic Program / Course</label>
                     <select
                       value={formData.course}
@@ -937,9 +1247,6 @@ export function StudentManagement() {
                       ))}
                     </select>
                   </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Department</label>
                     <input
@@ -949,18 +1256,19 @@ export function StudentManagement() {
                       className="w-full px-3.5 py-2.5 bg-slate-100/80 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
                     />
                   </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Specialization</label>
-                    <select
-                      value={formData.specialization}
-                      onChange={(e) => setFormData({ ...formData, specialization: e.target.value })}
-                      className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
-                    >
-                      {formSpecializations.map((spec, idx) => (
-                        <option key={idx} value={spec}>{spec}</option>
-                      ))}
-                    </select>
-                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Specialization</label>
+                  <select
+                    value={formData.specialization}
+                    onChange={(e) => setFormData({ ...formData, specialization: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
+                  >
+                    {formSpecializations.map((spec, idx) => (
+                      <option key={idx} value={spec}>{spec}</option>
+                    ))}
+                  </select>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -1115,6 +1423,10 @@ export function StudentManagement() {
               </div>
 
               <div className="space-y-3 border-t border-slate-100 dark:border-slate-800 pt-3 text-slate-700 dark:text-slate-300">
+                <div className="flex justify-between">
+                  <span className="text-slate-500 dark:text-slate-400 font-medium">University Email:</span>
+                  <span className="font-semibold text-slate-900 dark:text-slate-100 font-mono text-xs">{selectedStudent.email || '—'}</span>
+                </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400 font-medium">Department:</span>
                   <span className="font-semibold text-slate-900 dark:text-slate-100">{selectedStudent.department}</span>
