@@ -1,24 +1,27 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  ScanFace,
-  Lock,
-  Mail,
-  Eye,
-  EyeOff,
-  Shield,
   Bus,
+  MapPin,
+  Clock,
+  ShieldCheck,
+  ScanFace,
   Users,
   GraduationCap,
+  Shield,
   ArrowRight,
-  ArrowLeft,
+  Lock,
+  Eye,
+  EyeOff,
   AlertCircle,
-  Sparkles,
-  LogOut,
-  KeyRound,
   Radio,
-  MapPin,
-  Cpu
+  Sparkles,
+  KeyRound,
+  LogOut,
+  Navigation,
+  Gauge,
+  IdCard,
+  CheckCircle2
 } from 'lucide-react';
 import { useAuth, DEMO_CREDENTIALS, getRoleDefaultPath } from '../../context/AuthContext';
 import { Button } from '../../components/common/Button';
@@ -28,34 +31,19 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [showAuthCard, setShowAuthCard] = useState(false);
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [selectedPersonaTab, setSelectedPersonaTab] = useState('ALL');
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
-  // Subtle mouse-tracking parallax for the luminous eclipse orb
-  const handleMouseMove = useCallback((e) => {
-    const x = (e.clientX / window.innerWidth - 0.5) * 24;
-    const y = (e.clientY / window.innerHeight - 0.5) * 24;
-    setMousePos({ x, y });
-  }, []);
-
-  useEffect(() => {
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, [handleMouseMove]);
-
-  const handleFormSubmit = (e) => {
+  const handleFormSubmit = async (e) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
 
-    setTimeout(() => {
-      const res = login(identifier, password);
+    try {
+      const res = await login(identifier, password);
       setLoading(false);
 
       if (res.success) {
@@ -64,15 +52,27 @@ export function LoginPage() {
       } else {
         setError(res.message);
       }
-    }, 350);
+    } catch (err) {
+      setLoading(false);
+      setError(err.message || 'Login failed. Please check credentials.');
+    }
   };
 
-  const handleQuickLogin = (roleId) => {
+  const handleQuickLogin = async (roleId) => {
     setError(null);
-    const res = loginAsRole(roleId);
-    if (res.success) {
-      const dest = location.state?.from?.pathname || getRoleDefaultPath(res.roleId);
-      navigate(dest, { replace: true });
+    setLoading(true);
+    try {
+      const res = await loginAsRole(roleId);
+      setLoading(false);
+      if (res.success) {
+        const dest = location.state?.from?.pathname || getRoleDefaultPath(res.roleId);
+        navigate(dest, { replace: true });
+      } else {
+        setError(res.message);
+      }
+    } catch (err) {
+      setLoading(false);
+      setError(err.message || 'Quick login failed.');
     }
   };
 
@@ -80,7 +80,6 @@ export function LoginPage() {
     setIdentifier(email);
     setPassword(pass);
     setError(null);
-    setShowAuthCard(true);
   };
 
   const getRoleIcon = (roleId) => {
@@ -98,396 +97,462 @@ export function LoginPage() {
     }
   };
 
-  const filteredPersonas = DEMO_CREDENTIALS.filter((cred) => {
-    if (selectedPersonaTab === 'STUDENT_PARENT') {
-      return cred.roleId === 'student' || cred.roleId === 'parent';
+  const getRoleBadgeColor = (roleId) => {
+    switch (roleId) {
+      case 'admin':
+        return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+      case 'staff':
+        return 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/30';
+      case 'parent':
+        return 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30';
+      case 'student':
+        return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+      default:
+        return 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30';
     }
-    if (selectedPersonaTab === 'ADMIN_STAFF') {
-      return cred.roleId === 'admin' || cred.roleId === 'staff';
-    }
-    return true;
-  });
+  };
 
   return (
-    <div className="min-h-screen bg-[#070518] text-white flex flex-col justify-between relative overflow-hidden selection:bg-violet-500 selection:text-white">
-      {/* ── Cosmic Atmosphere Backdrop (Inspired by Neon Eclipse) ── */}
+    <div className="min-h-screen lg:h-screen lg:max-h-screen lg:overflow-hidden bg-[#faf9f5] dark:bg-[#0f141c] text-slate-900 dark:text-slate-100 flex flex-col justify-between relative selection:bg-emerald-500 selection:text-white transition-colors">
+      {/* ── Background Subtle Aesthetics ── */}
       <div
-        className="absolute inset-0 pointer-events-none"
+        className="absolute inset-0 pointer-events-none opacity-40 dark:opacity-20"
         style={{
           background:
-            'radial-gradient(ellipse 95% 85% at 72% 48%, rgba(99, 102, 241, 0.52) 0%, rgba(67, 56, 202, 0.32) 38%, rgba(19, 10, 48, 0.92) 74%, #060412 100%)',
+            'radial-gradient(ellipse 90% 60% at 50% -10%, rgba(16, 185, 129, 0.14) 0%, rgba(13, 148, 136, 0.08) 35%, transparent 80%)',
         }}
       />
 
-      {/* Left deep shadow nebula */}
+      {/* Subtle Solapur Road Grid Pattern */}
       <div
-        className="absolute -left-32 top-1/2 -translate-y-1/2 w-[540px] h-[540px] rounded-full blur-[130px] pointer-events-none opacity-65"
-        style={{ background: 'radial-gradient(circle, rgba(76, 29, 149, 0.55) 0%, transparent 70%)' }}
-      />
-
-      {/* Right radiant violet-periwinkle atmospheric glow */}
-      <div
-        className="absolute -right-24 top-1/2 -translate-y-1/2 w-[620px] h-[620px] rounded-full blur-[120px] pointer-events-none opacity-75"
-        style={{ background: 'radial-gradient(circle, rgba(129, 140, 248, 0.65) 0%, rgba(124, 58, 237, 0.25) 55%, transparent 75%)' }}
-      />
-
-      {/* Fine Cosmic Architectural Grid */}
-      <div
-        className="absolute inset-0 opacity-[0.07] pointer-events-none"
+        className="absolute inset-0 opacity-[0.03] dark:opacity-[0.04] pointer-events-none"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(255,255,255,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.22) 1px, transparent 1px)',
-          backgroundSize: '64px 64px',
+            'linear-gradient(to right, rgba(16, 185, 129, 0.3) 1px, transparent 1px), linear-gradient(to bottom, rgba(16, 185, 129, 0.3) 1px, transparent 1px)',
+          backgroundSize: '48px 48px',
         }}
       />
 
-      {/* ── Centerpiece Luminous Neon Eclipse Orb ── */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
-        <div
-          className="relative flex items-center justify-center transition-transform duration-700 ease-out"
-          style={{
-            transform: `translate3d(${mousePos.x * -0.7}px, ${mousePos.y * -0.7}px, 0)`,
-          }}
-        >
-          {/* Outer atmospheric halo */}
-          <div className="absolute w-[620px] h-[620px] sm:w-[820px] sm:h-[820px] rounded-full bg-gradient-to-tr from-violet-700/20 via-indigo-500/20 to-white/20 blur-[70px] animate-pulse-soft" />
-
-          {/* Outer Orbital Transit Ring (Slow clockwise spin with glowing nodes) */}
-          <div className="absolute w-[520px] h-[520px] sm:w-[710px] sm:h-[710px] rounded-full border border-white/[0.08] animate-orbit-slow">
-            <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-white shadow-[0_0_16px_4px_rgba(196,181,253,0.95)]" />
-            <span className="absolute bottom-14 right-10 w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_14px_3px_rgba(103,232,249,0.9)]" />
-          </div>
-
-          {/* Secondary Dashed Telemetry Ring (Slow reverse spin) */}
-          <div className="absolute w-[460px] h-[460px] sm:w-[640px] sm:h-[640px] rounded-full border border-dashed border-violet-300/[0.14] animate-orbit-reverse">
-            <span className="absolute top-1/2 -left-1 -translate-y-1/2 w-2 h-2 rounded-full bg-violet-300 shadow-[0_0_12px_3px_rgba(167,139,250,0.95)]" />
-          </div>
-
-          {/* Main Luminous Eclipse Sphere */}
-          <div className="w-[380px] h-[380px] sm:w-[570px] sm:h-[570px] lg:w-[640px] lg:h-[640px] eclipse-sphere animate-eclipse-breathe">
-            <div className="eclipse-rim-flare" />
-          </div>
-        </div>
-      </div>
-
-      {/* ── Top Floating Navigation Bar ── */}
-      <header className="relative z-20 w-full max-w-7xl mx-auto px-5 sm:px-8 pt-5 sm:pt-6 flex items-center justify-between gap-4">
+      {/* ── Top Navigation Bar (Single University Name) ── */}
+      <header className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-violet-600 via-indigo-500 to-purple-400 flex items-center justify-center text-white shadow-violet-glow ring-1 ring-white/25">
-            <ScanFace className="w-5 h-5" />
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-700 flex items-center justify-center text-white shadow-md shadow-emerald-600/20 ring-1 ring-white/20">
+            <Bus className="w-5 h-5 text-white" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-base sm:text-lg font-bold tracking-tight text-white">VisionTrack</span>
-              <span className="text-[10px] font-bold uppercase tracking-wider bg-white/10 text-violet-200 px-2 py-0.5 rounded-full border border-white/15 backdrop-blur-md">
-                MIT-VPU
+              <span className="text-lg font-black tracking-tight text-slate-900 dark:text-white">VisionTrack</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-400/30">
+                MIT Vishwaprayag University
               </span>
             </div>
-            <p className="text-[11px] text-indigo-200/70 hidden sm:block">
-              MIT Vishwaprayag University • Solapur
-            </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/[0.12] backdrop-blur-xl text-[11px] text-indigo-100/90">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] animate-pulse" />
-            <span className="font-medium">4 Solapur Corridors</span>
-            <span className="text-white/25">•</span>
-            <span className="text-violet-200 font-mono">AI Face ID Ready</span>
+          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 backdrop-blur-md text-[11px] text-slate-600 dark:text-slate-300 shadow-xs">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981] animate-pulse" />
+            <span className="font-semibold text-slate-800 dark:text-slate-200">Live GPS Feed</span>
+            <span className="text-slate-400">•</span>
+            <span className="text-emerald-700 dark:text-emerald-400 font-mono font-medium">4 Solapur Routes Active</span>
           </div>
         </div>
       </header>
 
-      {/* ── Center Interactive Stage ── */}
-      <main className="relative z-20 flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-8">
-        {/* Already Authenticated Banner */}
-        {isAuthenticated && currentUser && (
-          <div className="w-full max-w-xl mb-6 p-3.5 bg-obsidian-900/75 border border-violet-400/30 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 backdrop-blur-2xl shadow-glass animate-fade-in-up">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] animate-pulse" />
-              <div className="text-xs">
-                <span className="text-indigo-200/80">Active session: </span>
-                <strong className="text-white font-semibold">{currentUser.name}</strong>{' '}
-                <span className="text-violet-300">({currentUser.label})</span>
+      {/* ── Main Stage (Split-Screen Layout fitting in 100vh on Desktop) ── */}
+      <main className="relative z-20 flex-1 min-h-0 flex items-center px-4 sm:px-6 lg:px-8 py-1 sm:py-2 max-w-7xl w-full mx-auto overflow-y-auto lg:overflow-visible">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center py-2 lg:py-0">
+          
+          {/* ════════════ LEFT COLUMN: Identity, Login Form & 2x2 Personas (5 cols) ════════════ */}
+          <div className="lg:col-span-5 flex flex-col justify-center space-y-3 sm:space-y-3.5">
+            {/* Active Session Notice if already signed in */}
+            {isAuthenticated && currentUser && (
+              <div className="p-2.5 bg-emerald-50 dark:bg-slate-800/90 border border-emerald-500/30 rounded-xl flex items-center justify-between gap-2 shadow-xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                  <div className="text-[11px] truncate">
+                    <span className="text-slate-500 dark:text-slate-400">Signed in: </span>
+                    <strong className="text-slate-900 dark:text-white font-semibold">{currentUser.name}</strong>{' '}
+                    <span className="text-emerald-700 dark:text-emerald-300">({currentUser.label})</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => navigate(getRoleDefaultPath(currentRoleId))}
+                    icon={ArrowRight}
+                    iconPosition="right"
+                    className="text-xs py-1 px-2.5 h-auto"
+                  >
+                    Dashboard
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => logout()}
+                    className="p-1 text-slate-400 hover:text-rose-500 transition-colors"
+                    title="Sign Out"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => navigate(getRoleDefaultPath(currentRoleId))}
-                icon={ArrowRight}
-                iconPosition="right"
-              >
-                Dashboard
-              </Button>
-              <button
-                type="button"
-                onClick={() => logout()}
-                className="px-2.5 py-1.5 rounded-full text-xs font-semibold text-rose-300 hover:text-white hover:bg-rose-500/20 transition-colors flex items-center gap-1"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                Sign Out
-              </button>
-            </div>
-          </div>
-        )}
+            )}
 
-        {!showAuthCard ? (
-          /* ── STAGE 1: Luminous Neon Eclipse Hero (Directly Inspired by Reference Image 1) ── */
-          <div className="w-full max-w-2xl mx-auto text-center space-y-6 animate-fade-in-up">
-            {/* Subtle Kicker */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.07] border border-white/[0.15] backdrop-blur-xl text-xs font-medium text-indigo-100 shadow-lg">
-              <Sparkles className="w-3.5 h-3.5 text-violet-300" />
-              <span>Vision-Based Student Monitoring & Smart Transit</span>
-            </div>
+            {/* Project Title & Heading */}
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold">
+                <Navigation className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                <span>Smart Fleet &amp; Biometric Monitoring</span>
+              </div>
 
-            {/* Centered Display Typography */}
-            <div className="space-y-2.5">
-              <p className="text-sm sm:text-base font-normal text-indigo-100/90 tracking-wide">
-                Real-time GPS Telemetry & Biometric Boarding
-              </p>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-[-0.03em] text-white leading-[1.08] drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]">
-                Tracking every route,{' '}
-                <span className="bg-gradient-to-r from-white via-violet-200 to-indigo-200 bg-clip-text text-transparent">
-                  protecting every ride.
-                </span>
+              <h1 className="text-2xl sm:text-3xl xl:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.12]">
+                Vision-Based Student Monitoring System
               </h1>
-            </div>
 
-            {/* Signature Neon-Bordered Eclipse Button ("Let's hit the road") */}
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-              <button
-                type="button"
-                onClick={() => setShowAuthCard(true)}
-                className="group relative inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl text-sm sm:text-base font-semibold text-white bg-obsidian-950/65 hover:bg-violet-600/35 border border-indigo-300/75 hover:border-white shadow-[0_0_28px_rgba(129,140,248,0.45),inset_0_0_16px_rgba(139,92,246,0.28)] hover:shadow-[0_0_40px_rgba(167,139,250,0.75)] backdrop-blur-xl transition-all duration-300 active:scale-[0.98]"
-              >
-                <span>Let&apos;s hit the road</span>
-                <ArrowRight className="w-4 h-4 text-violet-200 transition-transform duration-300 group-hover:translate-x-1" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickLogin('admin')}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-xs sm:text-sm font-medium text-indigo-100/90 hover:text-white bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] backdrop-blur-xl transition-all duration-200"
-              >
-                <Radio className="w-4 h-4 text-emerald-400 animate-pulse" />
-                <span>Instant Admin Preview</span>
-              </button>
-            </div>
-
-            {/* Quick-Launch Role Pills floating cleanly beneath the Eclipse CTA */}
-            <div className="pt-5">
-              <p className="text-[11px] uppercase tracking-[0.16em] text-indigo-200/65 font-semibold mb-3">
-                Or jump straight in as a Demo Persona
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Enter your university transport credentials to access real-time GPS telemetry and student boarding verification.
               </p>
-              <div className="flex flex-wrap items-center justify-center gap-2.5">
+            </div>
+
+            {/* Error Message */}
+            {error && (
+              <div className="p-2.5 bg-rose-500/15 border border-rose-400/30 rounded-xl text-rose-800 dark:text-rose-200 text-xs flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                <div className="flex-1 font-medium leading-snug">{error}</div>
+              </div>
+            )}
+
+            {/* Sign In Form */}
+            <form onSubmit={handleFormSubmit} className="space-y-2.5">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                  User ID or Email
+                </label>
+                <div className="relative">
+                  <IdCard className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. admin@mitvpu.ac.in or MITVPU-2024-CSE-042"
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all shadow-xs"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                    Password
+                  </label>
+                  <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">
+                    Default: password123
+                  </span>
+                </div>
+                <div className="relative">
+                  <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    placeholder="Enter password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full pl-9 pr-9 py-2 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition-all font-mono shadow-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white p-1 transition-colors"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-500 shadow-md shadow-emerald-600/30 hover:shadow-lg transition-all duration-150 active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75"
+              >
+                <span>{loading ? 'Authenticating...' : 'Sign In to VisionTrack'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
+
+            {/* ── Demo Personas Quick Launch (2x2 Compact Grid) ── */}
+            <div className="pt-1.5 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> One-Click Demo Personas
+                </span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 font-medium">Instant Login</span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
                 {DEMO_CREDENTIALS.map((cred) => {
                   const RoleIcon = getRoleIcon(cred.roleId);
+                  const badgeColor = getRoleBadgeColor(cred.roleId);
+
                   return (
-                    <button
+                    <div
                       key={cred.roleId}
-                      type="button"
-                      onClick={() => handleQuickLogin(cred.roleId)}
-                      className="group flex items-center gap-2 px-4 py-2 rounded-full bg-obsidian-950/60 hover:bg-violet-600/30 border border-white/[0.12] hover:border-violet-300/50 backdrop-blur-xl text-xs font-semibold text-indigo-100 hover:text-white transition-all duration-200 hover:-translate-y-0.5 shadow-lg"
+                      className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-800/60 hover:bg-emerald-50/50 dark:hover:bg-slate-800 hover:border-emerald-500/40 transition-all duration-150 flex items-center justify-between gap-1.5 shadow-2xs group"
                     >
-                      <RoleIcon className="w-3.5 h-3.5 text-violet-300 group-hover:text-white transition-colors" />
-                      <span>{cred.roleLabel}</span>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => handleQuickLogin(cred.roleId)}
+                        className="flex items-center gap-2 flex-1 text-left min-w-0"
+                        title={`Log in as ${cred.roleLabel}`}
+                      >
+                        <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border ${badgeColor}`}>
+                          <RoleIcon className="w-3.5 h-3.5" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-emerald-700 dark:group-hover:text-emerald-300 transition-colors">
+                            {cred.roleLabel}
+                          </p>
+                          <p className="text-[10px] text-slate-600 dark:text-slate-400 truncate font-mono">
+                            {cred.email.split('@')[0]}
+                          </p>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => fillCredentials(cred.email, cred.password)}
+                        className="p-1 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-700 rounded-md transition-colors shrink-0"
+                        title="Fill form inputs"
+                      >
+                        <KeyRound className="w-3 h-3" />
+                      </button>
+                    </div>
                   );
                 })}
               </div>
             </div>
           </div>
-        ) : (
-          /* ── STAGE 2: Obsidian Glass Sign-In Portal Framed by the Neon Eclipse ── */
-          <div className="w-full max-w-lg mx-auto animate-scale-in">
-            <div className="relative rounded-3xl bg-[#0a081d]/82 backdrop-blur-2xl border border-white/[0.14] shadow-[0_24px_70px_-10px_rgba(0,0,0,0.8),0_0_40px_-8px_rgba(124,58,237,0.35),inset_0_1px_0_rgba(255,255,255,0.14)] p-6 sm:p-8 overflow-hidden">
-              {/* Top specular light sheen */}
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-violet-500/15 to-transparent" />
 
-              {/* Header */}
-              <div className="relative flex items-start justify-between gap-3 pb-5 mb-5 border-b border-white/[0.08]">
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => setShowAuthCard(false)}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-violet-300 hover:text-white mb-2 transition-colors"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    Back to Eclipse View
-                  </button>
-                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                    Sign in to VisionTrack
-                  </h2>
-                  <p className="text-xs text-indigo-200/70 mt-1">
-                    Enter your MIT-VPU credentials or choose a one-click demo role.
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-violet-200 bg-violet-500/20 px-2.5 py-1 rounded-full border border-violet-400/30 shrink-0">
-                  <Sparkles className="w-3 h-3 text-violet-300" /> Demo Ready
-                </span>
-              </div>
-
-              {/* Error Alert */}
-              {error && (
-                <div className="relative mb-4 p-3 bg-rose-500/15 border border-rose-400/30 rounded-xl text-rose-200 text-xs flex items-start gap-2.5 animate-fade-in-up">
-                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-                  <div className="flex-1 font-medium leading-snug">{error}</div>
-                </div>
-              )}
-
-              {/* Credentials Form */}
-              <form onSubmit={handleFormSubmit} className="relative space-y-4">
-                <div>
-                  <label className="block text-[11px] font-semibold text-indigo-200/80 uppercase tracking-wider mb-1.5">
-                    User ID or University Email
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-300/60" />
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. admin@mitvpu.ac.in or MITVPU-2024-CSE-042"
-                      value={identifier}
-                      onChange={(e) => setIdentifier(e.target.value)}
-                      className="w-full pl-10 pr-3.5 py-2.5 bg-white/[0.05] border border-white/[0.12] rounded-xl text-xs sm:text-sm text-white placeholder-indigo-200/40 focus:outline-none focus:ring-2 focus:ring-violet-500/40 focus:border-violet-400/70 transition-all"
-                    />
+          {/* ════════════ RIGHT COLUMN: Transport Illustration & Live Telemetry (7 cols) ════════════ */}
+          <div className="lg:col-span-7 flex flex-col justify-center">
+            <div className="rounded-3xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800/90 shadow-xl backdrop-blur-xl p-4 sm:p-5 flex flex-col justify-between space-y-3.5 relative overflow-hidden">
+              
+              {/* Header inside Showcase Card */}
+              <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981] animate-ping" />
+                  <div>
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                      BUS 01 • Solapur Route Corridor 01
+                    </h3>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                      Vehicle: MH-14/XX-1001 • Driver: Marcus Chen
+                    </p>
                   </div>
                 </div>
 
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-[11px] font-semibold text-indigo-200/80 uppercase tracking-wider">
-                      Password
-                    </label>
-                    <span className="text-[11px] text-indigo-300/60 font-mono">
-                      Default: password123
-                    </span>
-                  </div>
-                  <div className="relative">
-                    <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-300/60" />
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      required
-                      placeholder="Enter password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-10 pr-10 py-2.5 bg-white/[0.05] border border-white/[0.12] rounded-xl text-xs sm:text-sm text-white placeholder-indigo-200/40 focus:outline-none focus:ring-2 focus:ring-violet-500/40 focus:border-violet-400/70 transition-all font-mono"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-indigo-300/60 hover:text-white p-1 transition-colors"
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="lg"
-                  className="w-full mt-1"
-                  disabled={loading}
-                  loading={loading}
-                  icon={ArrowRight}
-                  iconPosition="right"
-                >
-                  {loading ? 'Authenticating...' : 'Sign In to VisionTrack'}
-                </Button>
-              </form>
-
-              {/* One-Click Demo Personas */}
-              <div className="relative mt-6 pt-5 border-t border-white/[0.08] space-y-3">
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-200/80 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-violet-400" /> One-Click Personas
+                <div className="flex items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-800 dark:text-emerald-300 text-[10px] font-bold">
+                    In Transit • On Schedule
                   </span>
+                  <span className="text-[11px] font-mono font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-lg hidden sm:inline-block">
+                    38 km/h
+                  </span>
+                </div>
+              </div>
 
-                  <div className="flex items-center gap-1 bg-white/[0.06] border border-white/[0.08] p-0.5 rounded-full text-[10px]">
-                    {[
-                      { id: 'ALL', label: 'All' },
-                      { id: 'STUDENT_PARENT', label: 'Student / Parent' },
-                      { id: 'ADMIN_STAFF', label: 'Admin / Staff' },
-                    ].map((tab) => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setSelectedPersonaTab(tab.id)}
-                        className={`px-2.5 py-0.5 rounded-full font-semibold transition-all ${
-                          selectedPersonaTab === tab.id
-                            ? 'bg-violet-600 text-white shadow-sm'
-                            : 'text-indigo-200/70 hover:text-white'
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    ))}
+              {/* Vector University Bus SVG Illustration */}
+              <div className="relative w-full flex flex-col items-center py-1">
+                <svg
+                  viewBox="0 0 460 160"
+                  className="w-full max-w-md h-auto drop-shadow-[0_12px_24px_rgba(0,0,0,0.12)] dark:drop-shadow-[0_16px_28px_rgba(0,0,0,0.7)]"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <defs>
+                    <linearGradient id="loginBusBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#ffffff" />
+                      <stop offset="55%" stopColor="#f8fafc" />
+                      <stop offset="100%" stopColor="#e2e8f0" />
+                    </linearGradient>
+                    <linearGradient id="loginGlassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stopColor="#1e293b" />
+                      <stop offset="100%" stopColor="#0f172a" />
+                    </linearGradient>
+                    <linearGradient id="loginEmeraldStripe" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#047857" />
+                      <stop offset="50%" stopColor="#059669" />
+                      <stop offset="100%" stopColor="#0d9488" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* Ground Shadow */}
+                  <ellipse cx="230" cy="148" rx="195" ry="10" fill="rgba(0,0,0,0.25)" filter="blur(3px)" />
+
+                  {/* Main Coach Body */}
+                  <path
+                    d="M35 125 L45 32 Q48 16 68 16 L390 16 Q418 16 425 42 L435 125 Z"
+                    fill="url(#loginBusBodyGrad)"
+                    stroke="#94a3b8"
+                    strokeWidth="1.25"
+                  />
+
+                  {/* Roof AC Pod */}
+                  <rect x="140" y="6" width="180" height="10" rx="4" fill="#64748b" />
+                  <line x1="160" y1="11" x2="300" y2="11" stroke="#cbd5e1" strokeWidth="1.5" strokeDasharray="4 4" />
+
+                  {/* Digital LED Route Display Visor */}
+                  <rect x="360" y="22" width="62" height="15" rx="2" fill="#020617" />
+                  <text x="391" y="33" fill="#34d399" fontSize="8" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
+                    MIT-VPU
+                  </text>
+
+                  {/* Windshield & Windows */}
+                  <path d="M362 42 L422 45 L418 84 L360 84 Z" fill="url(#loginGlassGrad)" stroke="#334155" strokeWidth="1" />
+                  <path d="M375 46 L410 48 L395 81 L365 81 Z" fill="rgba(255,255,255,0.08)" />
+
+                  {/* Passenger Windows */}
+                  <rect x="290" y="42" width="62" height="42" rx="2" fill="url(#loginGlassGrad)" />
+                  <rect x="220" y="42" width="62" height="42" rx="2" fill="url(#loginGlassGrad)" />
+                  <rect x="150" y="42" width="62" height="42" rx="2" fill="url(#loginGlassGrad)" />
+                  <rect x="80" y="42" width="62" height="42" rx="2" fill="url(#loginGlassGrad)" />
+
+                  {/* Passenger Silhouettes */}
+                  <circle cx="111" cy="59" r="4.5" fill="#64748b" />
+                  <path d="M103 72 Q111 65 119 72 Z" fill="#64748b" />
+                  <circle cx="251" cy="59" r="4.5" fill="#64748b" />
+                  <path d="M243 72 Q251 65 259 72 Z" fill="#64748b" />
+
+                  {/* Emerald University Livery Stripe */}
+                  <path d="M40 92 L430 92 L428 104 L41 104 Z" fill="url(#loginEmeraldStripe)" />
+                  <text x="210" y="101" fill="#ffffff" fontSize="7.2" fontWeight="bold" letterSpacing="1.8" fontFamily="sans-serif">
+                    MIT VISHWAPRAYAG UNIVERSITY • TRANSIT
+                  </text>
+
+                  {/* Lower Body Decal & Doorway */}
+                  <rect x="362" y="92" width="34" height="38" rx="1" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1" />
+                  <line x1="379" y1="92" x2="379" y2="130" stroke="#94a3b8" strokeWidth="1" />
+                  <rect x="365" y="96" width="11" height="17" fill="#1e293b" />
+                  <rect x="382" y="96" width="11" height="17" fill="#1e293b" />
+                  
+                  {/* Biometric Face Scanner Node by door */}
+                  <circle cx="356" cy="108" r="3" fill="#10b981" />
+                  <circle cx="356" cy="108" r="5" stroke="#34d399" strokeWidth="0.8" opacity="0.6" />
+
+                  {/* Headlights & Tail lights */}
+                  <rect x="426" y="98" width="6" height="11" rx="2" fill="#38bdf8" />
+                  <rect x="42" y="98" width="4" height="11" rx="1" fill="#ef4444" />
+                  <polygon points="432,100 460,92 460,118 432,110" fill="rgba(56, 189, 248, 0.12)" />
+
+                  {/* Wheels & Fenders */}
+                  <rect x="85" y="108" width="60" height="26" rx="12" fill="#090d16" />
+                  <circle cx="115" cy="126" r="20" fill="#0f172a" stroke="#334155" strokeWidth="3" />
+                  <circle cx="115" cy="126" r="13" fill="#475569" stroke="#94a3b8" strokeWidth="2" />
+                  <circle cx="115" cy="126" r="4.5" fill="#059669" />
+
+                  <rect x="315" y="108" width="60" height="26" rx="12" fill="#090d16" />
+                  <circle cx="345" cy="126" r="20" fill="#0f172a" stroke="#334155" strokeWidth="3" />
+                  <circle cx="345" cy="126" r="13" fill="#475569" stroke="#94a3b8" strokeWidth="2" />
+                  <circle cx="345" cy="126" r="4.5" fill="#059669" />
+                </svg>
+              </div>
+
+              {/* ── Solapur GPS Corridor Route Line ── */}
+              <div className="space-y-1.5 px-1">
+                <div className="flex items-center justify-between text-[11px] font-semibold">
+                  <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
+                    <MapPin className="w-3 h-3" /> Stop 1: Vimantal Gate
+                  </span>
+                  <span className="text-slate-600 dark:text-slate-400 font-mono text-[10px]">Corridor 01</span>
+                  <span className="flex items-center gap-1 text-slate-800 dark:text-slate-200">
+                    <MapPin className="w-3 h-3 text-amber-500" /> MIT-VPU Campus Terminal
+                  </span>
+                </div>
+
+                {/* Route progress track */}
+                <div className="relative w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-400 rounded-full"
+                    style={{ width: '68%' }}
+                  />
+                </div>
+
+                {/* 4 Waypoints Labels */}
+                <div className="grid grid-cols-4 text-center text-[10px] font-medium pt-0.5">
+                  <div className="text-left text-slate-600 dark:text-slate-400">
+                    <span className="block font-bold text-slate-700 dark:text-slate-300">Vimantal Gate</span>
+                    <span className="font-mono text-[9px]">07:15 AM (Departed)</span>
+                  </div>
+                  <div className="text-center text-emerald-700 dark:text-emerald-300 font-bold">
+                    <span className="block">Vimantal Chowk</span>
+                    <span className="font-mono text-[9px]">07:22 AM (Current)</span>
+                  </div>
+                  <div className="text-center text-slate-600 dark:text-slate-400">
+                    <span className="block font-bold text-slate-700 dark:text-slate-300">Old Pune Naka</span>
+                    <span className="font-mono text-[9px]">07:35 AM (Next)</span>
+                  </div>
+                  <div className="text-right text-amber-700 dark:text-amber-300 font-bold">
+                    <span className="block">Campus Terminal</span>
+                    <span className="font-mono text-[9px]">08:10 AM (ETA)</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* ── 3 Telemetry Cards Row ── */}
+              <div className="grid grid-cols-3 gap-2.5 pt-1">
+                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700/80 flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <ScanFace className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-300">Biometric AI</p>
+                    <p className="text-xs font-black text-slate-900 dark:text-white truncate">99.4% Verified</p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {filteredPersonas.map((cred) => {
-                    const RoleIcon = getRoleIcon(cred.roleId);
-                    return (
-                      <div
-                        key={cred.roleId}
-                        className="p-2.5 rounded-xl border border-white/[0.09] bg-white/[0.04] hover:bg-violet-500/15 hover:border-violet-400/45 transition-all duration-200 group flex items-center justify-between gap-2"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => handleQuickLogin(cred.roleId)}
-                          className="flex items-center gap-2.5 flex-1 text-left min-w-0"
-                          title={`Log in instantly as ${cred.roleLabel}`}
-                        >
-                          <div className="w-8 h-8 rounded-lg bg-violet-500/20 group-hover:bg-violet-600 text-violet-300 group-hover:text-white border border-violet-400/25 flex items-center justify-center shrink-0 transition-colors">
-                            <RoleIcon className="w-4 h-4" />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className="text-xs font-bold text-white group-hover:text-violet-200 transition-colors">
-                              {cred.roleLabel}
-                            </p>
-                            <p className="text-[10px] text-indigo-200/60 truncate font-mono">
-                              {cred.email}
-                            </p>
-                          </div>
-                        </button>
+                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700/80 flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+                    <Navigation className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-300">GPS Tracker</p>
+                    <p className="text-xs font-black text-slate-900 dark:text-white truncate">Solapur City Grid</p>
+                  </div>
+                </div>
 
-                        <button
-                          type="button"
-                          onClick={() => fillCredentials(cred.email, cred.password)}
-                          className="p-1.5 text-indigo-200/60 hover:text-white hover:bg-white/10 rounded-lg transition-colors text-[10px] font-semibold flex items-center gap-1 shrink-0"
-                          title="Fill form inputs"
-                        >
-                          <KeyRound className="w-3 h-3" />
-                        </button>
-                      </div>
-                    );
-                  })}
+                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700/80 flex items-center gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                    <Users className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-300">Bus Seating</p>
+                    <p className="text-xs font-black text-slate-900 dark:text-white truncate">42 / 50 Boarded</p>
+                  </div>
                 </div>
               </div>
+
             </div>
           </div>
-        )}
+
+        </div>
       </main>
 
-      {/* ── Bottom Telemetry Strip ── */}
-      <footer className="relative z-20 w-full max-w-7xl mx-auto px-5 sm:px-8 pb-5 pt-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-indigo-200/55">
-        <div className="flex items-center gap-4">
-          <span className="inline-flex items-center gap-1.5">
-            <MapPin className="w-3.5 h-3.5 text-violet-300/80" />
-            Solapur Transit Grid
+      {/* ── Compact Telemetry Footer Strip ── */}
+      <footer className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col sm:flex-row items-center justify-between gap-1 text-[11px] text-slate-600 dark:text-slate-300 shrink-0 border-t border-slate-200/60 dark:border-slate-800/60">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex items-center gap-1">
+            <MapPin className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+            Solapur Municipal Transit Corridor
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Cpu className="w-3.5 h-3.5 text-violet-300/80" />
-            Biometric Edge Prototype
+          <span>•</span>
+          <span className="inline-flex items-center gap-1">
+            <ShieldCheck className="w-3 h-3 text-teal-600 dark:text-teal-400" />
+            Automated Doorway Biometric Verification
           </span>
         </div>
-        <span>MIT Vishwaprayag University • Minor Project 2026</span>
+        <span>VisionTrack © 2026 • MIT Vishwaprayag University</span>
       </footer>
     </div>
   );
