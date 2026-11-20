@@ -7,6 +7,7 @@ import departmentRoutes from './departmentRoutes.js';
 import dashboardRoutes from './dashboardRoutes.js';
 import notificationRoutes from './notificationRoutes.js';
 import parentRoutes from './parentRoutes.js';
+import biometricRoutes from './biometricRoutes.js';
 // Person 2 routes
 import busRoutes from './busRoutes.js';
 import routeRoutes from './routeRoutes.js';
@@ -38,6 +39,7 @@ router.use('/courses', courseRoutes);
 router.use('/departments', departmentRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/parents', parentRoutes);
+router.use('/biometrics', biometricRoutes);
 router.use('/', dashboardRoutes);
 
 // Person 2 routes

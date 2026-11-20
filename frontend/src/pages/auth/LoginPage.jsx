@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Bus,
@@ -21,7 +22,9 @@ import {
   Navigation,
   Gauge,
   IdCard,
-  CheckCircle2
+  CheckCircle2,
+  X,
+  UserPlus
 } from 'lucide-react';
 import { useAuth, DEMO_CREDENTIALS, getRoleDefaultPath } from '../../context/AuthContext';
 import { Button } from '../../components/common/Button';
@@ -36,6 +39,59 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  // Parent Self-Registration Modal state
+  const [showParentRegister, setShowParentRegister] = useState(false);
+  const [parentRegData, setParentRegData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    username: '',
+    password: ''
+  });
+  const [regLoading, setRegLoading] = useState(false);
+  const [regSuccess, setRegSuccess] = useState(null);
+  const [regError, setRegError] = useState(null);
+
+  const handleParentRegisterSubmit = async (e) => {
+    e.preventDefault();
+    setRegError(null);
+    setRegSuccess(null);
+    setRegLoading(true);
+
+    try {
+      const res = await fetch('http://localhost:5000/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: parentRegData.name.trim(),
+          email: parentRegData.email.trim(),
+          phone: parentRegData.phone.trim(),
+          username: (parentRegData.username || parentRegData.email.split('@')[0]).trim().toLowerCase(),
+          password: parentRegData.password,
+          role: 'parent'
+        })
+      });
+
+      const json = await res.json();
+      setRegLoading(false);
+
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || 'Registration failed.');
+      }
+
+      setRegSuccess(`Parent account for ${parentRegData.name} registered successfully! You can now log in, and university admins can link your student.`);
+      setIdentifier(parentRegData.email);
+      setPassword(parentRegData.password);
+      setTimeout(() => {
+        setShowParentRegister(false);
+        setRegSuccess(null);
+      }, 3000);
+    } catch (err) {
+      setRegLoading(false);
+      setRegError(err.message || 'Registration failed.');
+    }
+  };
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
@@ -281,6 +337,23 @@ export function LoginPage() {
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
+
+            {/* Parent Self-Registration Link */}
+            <div className="pt-2 flex items-center justify-between text-xs border-t border-slate-200/60 dark:border-slate-800/60">
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">New Parent / Guardian?</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setRegError(null);
+                  setRegSuccess(null);
+                  setShowParentRegister(true);
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300 hover:underline cursor-pointer"
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>Register Parent Account</span>
+              </button>
+            </div>
 
             {/* ── Demo Personas Quick Launch (2x2 Compact Grid) ── */}
             <div className="pt-1.5 space-y-2">
@@ -616,6 +689,142 @@ export function LoginPage() {
         </div>
         <span>VisionTrack © 2026 • MIT Vishwaprayag University</span>
       </footer>
+
+      {/* ── Parent / Guardian Self-Registration Modal ── */}
+      {showParentRegister && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="relative w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden p-6">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                  <UserPlus className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                    Register as Parent / Guardian
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Create your account to view transport alerts & your student's live bus
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowParentRegister(false)}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {regSuccess && (
+              <div className="mt-4 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-800 dark:text-emerald-300 text-xs flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <span>{regSuccess}</span>
+              </div>
+            )}
+
+            {regError && (
+              <div className="mt-4 p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-800 dark:text-rose-300 text-xs flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                <span>{regError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleParentRegisterSubmit} className="mt-4 space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  Full Name <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Ramesh Kulkarni"
+                  value={parentRegData.name}
+                  onChange={(e) => setParentRegData({ ...parentRegData, name: e.target.value })}
+                  className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Email Address <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    placeholder="parent@example.com"
+                    value={parentRegData.email}
+                    onChange={(e) => setParentRegData({ ...parentRegData, email: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Mobile Phone <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    placeholder="+91 9876543210"
+                    value={parentRegData.phone}
+                    onChange={(e) => setParentRegData({ ...parentRegData, phone: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Username <span className="text-slate-400 text-[10px]">(Optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. ramesh_parent"
+                    value={parentRegData.username}
+                    onChange={(e) => setParentRegData({ ...parentRegData, username: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Password <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    placeholder="Min 6 characters"
+                    value={parentRegData.password}
+                    onChange={(e) => setParentRegData({ ...parentRegData, password: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setShowParentRegister(false)}
+                  className="px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={regLoading}
+                  className="px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-60 flex items-center gap-1.5"
+                >
+                  {regLoading ? 'Registering...' : 'Create Parent Account'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

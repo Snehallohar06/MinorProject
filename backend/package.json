@@ -8,7 +8,8 @@
     "start": "node server.js",
     "dev": "nodemon server.js",
     "seed": "node config/seed.js",
-    "test:api": "node test/apiRunner.js"
+    "test:api": "node test/apiRunner.js",
+    "test:security": "node test/biometricAndParentSecurityTest.js"
   },
   "keywords": [
     "nodejs",

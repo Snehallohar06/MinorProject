@@ -75,11 +75,45 @@ export function AuthProvider({ children }) {
     }
   });
 
-  const currentUser = CURRENT_USER_ROLES.find(r => r.id === currentRoleId) || null;
+  const [dbUser, setDbUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem('visiontrack_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
 
-  const login = (identifier, password) => {
+  const currentUser = dbUser || CURRENT_USER_ROLES.find(r => r.id === currentRoleId) || null;
+
+  const login = async (identifier, password) => {
     if (!identifier || !password) {
       return { success: false, message: 'Please enter both User ID / Email and password.' };
+    }
+
+    // Attempt real backend authentication first
+    try {
+      const res = await fetch('http://localhost:5000/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ identifier, password })
+      });
+      const data = await res.json();
+      if (res.ok && data.success && data.data?.token) {
+        const u = data.data.user;
+        const role = u.roleId || u.role;
+        localStorage.setItem('visiontrack_token', data.data.token);
+        localStorage.setItem('visiontrack_auth_session', 'true');
+        localStorage.setItem('visiontrack_role', role);
+        localStorage.setItem('visiontrack_user', JSON.stringify(u));
+        setDbUser(u);
+        setCurrentRoleId(role);
+        setIsAuthenticated(true);
+        return { success: true, roleId: role, user: u };
+      }
+    } catch {
+      // Backend unavailable or error; fall through to local demo credentials
     }
 
     const trimmedId = identifier.trim().toLowerCase();
@@ -90,6 +124,7 @@ export function AuthProvider({ children }) {
     );
 
     if (matchedAccount) {
+      setDbUser(null);
       setCurrentRoleId(matchedAccount.roleId);
       setIsAuthenticated(true);
       localStorage.setItem('visiontrack_auth_session', 'true');
@@ -99,14 +134,42 @@ export function AuthProvider({ children }) {
 
     return {
       success: false,
-      message: 'Invalid credentials. Please enter valid demo credentials or use one-click login.'
+      message: 'Invalid credentials. Please enter valid registered credentials or use one-click demo login.'
     };
   };
 
-  const loginAsRole = (roleId) => {
+  const loginAsRole = async (roleId) => {
     const roleExists = CURRENT_USER_ROLES.some(r => r.id === roleId);
     if (!roleExists) return { success: false, message: 'Role does not exist.' };
 
+    const demoCred = DEMO_CREDENTIALS.find(c => c.roleId === roleId);
+    if (demoCred) {
+      // Try backend login with demo credentials to obtain real JWT
+      try {
+        const res = await fetch('http://localhost:5000/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ identifier: demoCred.email, password: demoCred.password })
+        });
+        const data = await res.json();
+        if (res.ok && data.success && data.data?.token) {
+          const u = data.data.user;
+          localStorage.setItem('visiontrack_token', data.data.token);
+          localStorage.setItem('visiontrack_auth_session', 'true');
+          localStorage.setItem('visiontrack_role', roleId);
+          localStorage.setItem('visiontrack_user', JSON.stringify(u));
+          setDbUser(u);
+          setCurrentRoleId(roleId);
+          setIsAuthenticated(true);
+          return { success: true, roleId };
+        }
+      } catch {
+        // Fall back to offline session
+      }
+    }
+
+    setDbUser(null);
     setCurrentRoleId(roleId);
     setIsAuthenticated(true);
     localStorage.setItem('visiontrack_auth_session', 'true');
@@ -117,8 +180,11 @@ export function AuthProvider({ children }) {
   const logout = () => {
     setIsAuthenticated(false);
     setCurrentRoleId(null);
+    setDbUser(null);
     localStorage.removeItem('visiontrack_auth_session');
     localStorage.removeItem('visiontrack_role');
+    localStorage.removeItem('visiontrack_token');
+    localStorage.removeItem('visiontrack_user');
   };
 
   return (
