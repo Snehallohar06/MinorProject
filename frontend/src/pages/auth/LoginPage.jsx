@@ -151,7 +151,7 @@ export function LoginPage() {
 
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 backdrop-blur-md text-[11px] text-slate-600 dark:text-slate-300 shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981] animate-pulse" />
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-gps-beacon shrink-0" />
             <span className="font-semibold text-slate-800 dark:text-slate-200">Live GPS Feed</span>
             <span className="text-slate-400">•</span>
             <span className="text-emerald-700 dark:text-emerald-400 font-mono font-medium">4 Solapur Routes Active</span>
@@ -342,7 +342,7 @@ export function LoginPage() {
               {/* Header inside Showcase Card */}
               <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981] animate-ping" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-gps-beacon shrink-0" />
                   <div>
                     <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                       BUS 01 • Solapur Route Corridor 01
@@ -363,135 +363,182 @@ export function LoginPage() {
                 </div>
               </div>
 
-              {/* Vector University Bus SVG Illustration */}
-              <div className="relative w-full flex flex-col items-center py-1">
-                <svg
-                  viewBox="0 0 460 160"
-                  className="w-full max-w-md h-auto drop-shadow-[0_12px_24px_rgba(0,0,0,0.12)] dark:drop-shadow-[0_16px_28px_rgba(0,0,0,0.7)]"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <defs>
-                    <linearGradient id="loginBusBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#ffffff" />
-                      <stop offset="55%" stopColor="#f8fafc" />
-                      <stop offset="100%" stopColor="#e2e8f0" />
-                    </linearGradient>
-                    <linearGradient id="loginGlassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" stopColor="#1e293b" />
-                      <stop offset="100%" stopColor="#0f172a" />
-                    </linearGradient>
-                    <linearGradient id="loginEmeraldStripe" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#047857" />
-                      <stop offset="50%" stopColor="#059669" />
-                      <stop offset="100%" stopColor="#0d9488" />
-                    </linearGradient>
-                  </defs>
+              {/* Animated Live Bus Corridor Stage */}
+              <div className="relative w-full rounded-2xl bg-gradient-to-b from-slate-100/90 to-slate-200/70 dark:from-slate-800/60 dark:to-slate-900/80 border border-slate-200/80 dark:border-slate-800 p-2 sm:p-2.5 overflow-hidden shadow-inner">
+                {/* Top Road Corridor Label / Telemetry Info */}
+                <div className="flex items-center justify-between text-[10px] text-slate-600 dark:text-slate-400 font-mono px-1 pb-1">
+                  <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-bold">
+                    <Radio className="w-3 h-3 text-emerald-600 dark:text-emerald-400 animate-pulse" />
+                    <span>Corridor 01 • Live Transit Lane</span>
+                  </span>
+                  <span className="font-semibold text-slate-700 dark:text-slate-300">
+                    Right → Left Cruise • 38 km/h
+                  </span>
+                </div>
 
-                  {/* Ground Shadow */}
-                  <ellipse cx="230" cy="148" rx="195" ry="10" fill="rgba(0,0,0,0.25)" filter="blur(3px)" />
+                {/* Active Road Surface with Centerline & Boundary markers */}
+                <div className="bus-road-track relative w-full h-28 sm:h-32 overflow-hidden flex items-end">
+                  {/* Road Asphalt Bed */}
+                  <div className="absolute inset-x-0 bottom-0 h-11 bg-slate-300/80 dark:bg-slate-950/70 rounded-xl border-t border-slate-300/90 dark:border-slate-700/60">
+                    {/* Dashed Center Road Stripe */}
+                    <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-0.5 border-t border-dashed border-amber-400/70 dark:border-amber-400/50" />
+                  </div>
 
-                  {/* Main Coach Body */}
-                  <path
-                    d="M35 125 L45 32 Q48 16 68 16 L390 16 Q418 16 425 42 L435 125 Z"
-                    fill="url(#loginBusBodyGrad)"
-                    stroke="#94a3b8"
-                    strokeWidth="1.25"
-                  />
+                  {/* Moving Bus Container - Travels continuously from Right to Left */}
+                  <div className="bus-drive-wrapper absolute bottom-0.5 left-0 w-[270px] sm:w-[320px] md:w-[350px] pointer-events-none select-none">
+                    <svg
+                      viewBox="0 0 460 160"
+                      className="w-full h-auto drop-shadow-[0_10px_20px_rgba(0,0,0,0.18)] dark:drop-shadow-[0_14px_24px_rgba(0,0,0,0.85)]"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <defs>
+                        <linearGradient id="loginBusBodyGrad" x1="100%" y1="0%" x2="0%" y2="100%">
+                          <stop offset="0%" stopColor="#ffffff" />
+                          <stop offset="55%" stopColor="#f8fafc" />
+                          <stop offset="100%" stopColor="#e2e8f0" />
+                        </linearGradient>
+                        <linearGradient id="loginGlassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                          <stop offset="0%" stopColor="#1e293b" />
+                          <stop offset="100%" stopColor="#0f172a" />
+                        </linearGradient>
+                        <linearGradient id="loginEmeraldStripe" x1="100%" y1="0%" x2="0%" y2="0%">
+                          <stop offset="0%" stopColor="#047857" />
+                          <stop offset="50%" stopColor="#059669" />
+                          <stop offset="100%" stopColor="#0d9488" />
+                        </linearGradient>
+                      </defs>
 
-                  {/* Roof AC Pod */}
-                  <rect x="140" y="6" width="180" height="10" rx="4" fill="#64748b" />
-                  <line x1="160" y1="11" x2="300" y2="11" stroke="#cbd5e1" strokeWidth="1.5" strokeDasharray="4 4" />
+                      {/* Ground Shadow */}
+                      <ellipse cx="230" cy="148" rx="195" ry="10" fill="rgba(0,0,0,0.25)" filter="blur(3px)" />
 
-                  {/* Digital LED Route Display Visor */}
-                  <rect x="360" y="22" width="62" height="15" rx="2" fill="#020617" />
-                  <text x="391" y="33" fill="#34d399" fontSize="8" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
-                    MIT-VPU
-                  </text>
+                      {/* Main Coach Body (Facing Left towards direction of travel) */}
+                      <path
+                        d="M425 125 L415 32 Q412 16 392 16 L70 16 Q42 16 35 42 L25 125 Z"
+                        fill="url(#loginBusBodyGrad)"
+                        stroke="#94a3b8"
+                        strokeWidth="1.25"
+                      />
 
-                  {/* Windshield & Windows */}
-                  <path d="M362 42 L422 45 L418 84 L360 84 Z" fill="url(#loginGlassGrad)" stroke="#334155" strokeWidth="1" />
-                  <path d="M375 46 L410 48 L395 81 L365 81 Z" fill="rgba(255,255,255,0.08)" />
+                      {/* Roof AC Pod */}
+                      <rect x="140" y="6" width="180" height="10" rx="4" fill="#64748b" />
+                      <line x1="160" y1="11" x2="300" y2="11" stroke="#cbd5e1" strokeWidth="1.5" strokeDasharray="4 4" />
 
-                  {/* Passenger Windows */}
-                  <rect x="290" y="42" width="62" height="42" rx="2" fill="url(#loginGlassGrad)" />
-                  <rect x="220" y="42" width="62" height="42" rx="2" fill="url(#loginGlassGrad)" />
-                  <rect x="150" y="42" width="62" height="42" rx="2" fill="url(#loginGlassGrad)" />
-                  <rect x="80" y="42" width="62" height="42" rx="2" fill="url(#loginGlassGrad)" />
+                      {/* Digital LED Route Display Visor (Front Left) */}
+                      <rect x="38" y="22" width="62" height="15" rx="2" fill="#020617" />
+                      <text x="69" y="33" fill="#34d399" fontSize="8" fontFamily="monospace" fontWeight="bold" textAnchor="middle">
+                        MIT-VPU
+                      </text>
 
-                  {/* Passenger Silhouettes */}
-                  <circle cx="111" cy="59" r="4.5" fill="#64748b" />
-                  <path d="M103 72 Q111 65 119 72 Z" fill="#64748b" />
-                  <circle cx="251" cy="59" r="4.5" fill="#64748b" />
-                  <path d="M243 72 Q251 65 259 72 Z" fill="#64748b" />
+                      {/* Windshield & Windows (Front Left) */}
+                      <path d="M98 42 L38 45 L42 84 L100 84 Z" fill="url(#loginGlassGrad)" stroke="#334155" strokeWidth="1" />
+                      <path d="M85 46 L50 48 L65 81 L95 81 Z" fill="rgba(255,255,255,0.08)" />
 
-                  {/* Emerald University Livery Stripe */}
-                  <path d="M40 92 L430 92 L428 104 L41 104 Z" fill="url(#loginEmeraldStripe)" />
-                  <text x="210" y="101" fill="#ffffff" fontSize="7.2" fontWeight="bold" letterSpacing="1.8" fontFamily="sans-serif">
-                    MIT VISHWAPRAYAG UNIVERSITY • TRANSIT
-                  </text>
+                      {/* Passenger Windows */}
+                      <rect x="108" y="42" width="62" height="42" rx="2" fill="url(#loginGlassGrad)" />
+                      <rect x="178" y="42" width="62" height="42" rx="2" fill="url(#loginGlassGrad)" />
+                      <rect x="248" y="42" width="62" height="42" rx="2" fill="url(#loginGlassGrad)" />
+                      <rect x="318" y="42" width="62" height="42" rx="2" fill="url(#loginGlassGrad)" />
 
-                  {/* Lower Body Decal & Doorway */}
-                  <rect x="362" y="92" width="34" height="38" rx="1" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1" />
-                  <line x1="379" y1="92" x2="379" y2="130" stroke="#94a3b8" strokeWidth="1" />
-                  <rect x="365" y="96" width="11" height="17" fill="#1e293b" />
-                  <rect x="382" y="96" width="11" height="17" fill="#1e293b" />
-                  
-                  {/* Biometric Face Scanner Node by door */}
-                  <circle cx="356" cy="108" r="3" fill="#10b981" />
-                  <circle cx="356" cy="108" r="5" stroke="#34d399" strokeWidth="0.8" opacity="0.6" />
+                      {/* Passenger Silhouettes */}
+                      <circle cx="209" cy="59" r="4.5" fill="#64748b" />
+                      <path d="M201 72 Q209 65 217 72 Z" fill="#64748b" />
+                      <circle cx="349" cy="59" r="4.5" fill="#64748b" />
+                      <path d="M341 72 Q349 65 357 72 Z" fill="#64748b" />
 
-                  {/* Headlights & Tail lights */}
-                  <rect x="426" y="98" width="6" height="11" rx="2" fill="#38bdf8" />
-                  <rect x="42" y="98" width="4" height="11" rx="1" fill="#ef4444" />
-                  <polygon points="432,100 460,92 460,118 432,110" fill="rgba(56, 189, 248, 0.12)" />
+                      {/* Emerald University Livery Stripe */}
+                      <path d="M30 92 L420 92 L419 104 L32 104 Z" fill="url(#loginEmeraldStripe)" />
+                      <text x="225" y="101" fill="#ffffff" fontSize="7.2" fontWeight="bold" letterSpacing="1.8" fontFamily="sans-serif" textAnchor="middle">
+                        MIT VISHWAPRAYAG UNIVERSITY • TRANSIT
+                      </text>
 
-                  {/* Wheels & Fenders */}
-                  <rect x="85" y="108" width="60" height="26" rx="12" fill="#090d16" />
-                  <circle cx="115" cy="126" r="20" fill="#0f172a" stroke="#334155" strokeWidth="3" />
-                  <circle cx="115" cy="126" r="13" fill="#475569" stroke="#94a3b8" strokeWidth="2" />
-                  <circle cx="115" cy="126" r="4.5" fill="#059669" />
+                      {/* Front Entrance Doorway (Left) */}
+                      <rect x="64" y="92" width="34" height="38" rx="1" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1" />
+                      <line x1="81" y1="92" x2="81" y2="130" stroke="#94a3b8" strokeWidth="1" />
+                      <rect x="67" y="96" width="11" height="17" fill="#1e293b" />
+                      <rect x="84" y="96" width="11" height="17" fill="#1e293b" />
 
-                  <rect x="315" y="108" width="60" height="26" rx="12" fill="#090d16" />
-                  <circle cx="345" cy="126" r="20" fill="#0f172a" stroke="#334155" strokeWidth="3" />
-                  <circle cx="345" cy="126" r="13" fill="#475569" stroke="#94a3b8" strokeWidth="2" />
-                  <circle cx="345" cy="126" r="4.5" fill="#059669" />
-                </svg>
+                      {/* Biometric Face Scanner Node by door */}
+                      <circle cx="104" cy="108" r="3" fill="#10b981" />
+                      <circle cx="104" cy="108" r="5" stroke="#34d399" strokeWidth="0.8" opacity="0.6" />
+
+                      {/* Front Headlights & Cyan Beam Shining Left */}
+                      <rect x="28" y="98" width="6" height="11" rx="2" fill="#38bdf8" />
+                      <polygon points="28,100 0,92 0,118 28,110" fill="rgba(56, 189, 248, 0.22)" />
+
+                      {/* Rear Tail lights (Right) */}
+                      <rect x="414" y="98" width="4" height="11" rx="1" fill="#ef4444" />
+                      <rect x="412" y="96" width="2" height="15" rx="1" fill="rgba(239, 68, 68, 0.4)" filter="blur(2px)" />
+
+                      {/* Wheels & Fenders */}
+                      <rect x="85" y="108" width="60" height="26" rx="12" fill="#090d16" />
+                      <circle cx="115" cy="126" r="20" fill="#0f172a" stroke="#334155" strokeWidth="3" />
+                      <circle cx="115" cy="126" r="13" fill="#475569" stroke="#94a3b8" strokeWidth="2" />
+                      <circle cx="115" cy="126" r="4.5" fill="#059669" />
+
+                      <rect x="315" y="108" width="60" height="26" rx="12" fill="#090d16" />
+                      <circle cx="345" cy="126" r="20" fill="#0f172a" stroke="#334155" strokeWidth="3" />
+                      <circle cx="345" cy="126" r="13" fill="#475569" stroke="#94a3b8" strokeWidth="2" />
+                      <circle cx="345" cy="126" r="4.5" fill="#059669" />
+                    </svg>
+                  </div>
+                </div>
               </div>
 
               {/* ── Solapur GPS Corridor Route Line ── */}
               <div className="space-y-1.5 px-1">
                 <div className="flex items-center justify-between text-[11px] font-semibold">
-                  <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
-                    <MapPin className="w-3 h-3" /> Stop 1: Vimantal Gate
+                  <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-bold">
+                    <MapPin className="w-3.5 h-3.5" /> Stop 1: Vimantal Gate
                   </span>
-                  <span className="text-slate-600 dark:text-slate-400 font-mono text-[10px]">Corridor 01</span>
-                  <span className="flex items-center gap-1 text-slate-800 dark:text-slate-200">
-                    <MapPin className="w-3 h-3 text-amber-500" /> MIT-VPU Campus Terminal
+                  <span className="text-slate-600 dark:text-slate-400 font-mono text-[10px] bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
+                    Corridor 01
+                  </span>
+                  <span className="flex items-center gap-1.5 text-slate-800 dark:text-slate-200 font-bold">
+                    <MapPin className="w-3.5 h-3.5 text-amber-500" /> MIT-VPU Campus Terminal
                   </span>
                 </div>
 
-                {/* Route progress track */}
-                <div className="relative w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 overflow-hidden">
+                {/* Route progress track with animated live stream & beacon */}
+                <div className="relative w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 overflow-hidden shadow-inner">
+                  {/* Base gradient progress */}
                   <div
-                    className="h-full bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-400 rounded-full"
+                    className="h-full bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-400 rounded-full relative overflow-hidden"
                     style={{ width: '68%' }}
-                  />
+                  >
+                    {/* Live route shimmer */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent w-full animate-route-shimmer" />
+                  </div>
+
+                  {/* Moving Telemetry Signal Packet along route */}
+                  <div className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_8px_#34d399] animate-route-ping pointer-events-none" />
+
+                  {/* Current Live Waypoint Marker at 68% */}
+                  <div
+                    className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 flex items-center justify-center pointer-events-none"
+                    style={{ left: '68%' }}
+                  >
+                    <span className="absolute w-4 h-4 rounded-full bg-emerald-400/50 animate-ping" />
+                    <span className="relative w-2.5 h-2.5 rounded-full bg-emerald-300 border-2 border-white dark:border-slate-900 shadow-sm shadow-emerald-500" />
+                  </div>
                 </div>
 
                 {/* 4 Waypoints Labels */}
                 <div className="grid grid-cols-4 text-center text-[10px] font-medium pt-0.5">
                   <div className="text-left text-slate-600 dark:text-slate-400">
-                    <span className="block font-bold text-slate-700 dark:text-slate-300">Vimantal Gate</span>
-                    <span className="font-mono text-[9px]">07:15 AM (Departed)</span>
+                    <span className="block font-bold text-slate-800 dark:text-slate-200">Vimantal Gate</span>
+                    <span className="font-mono text-[9px] text-slate-500 dark:text-slate-400">07:15 AM (Departed)</span>
                   </div>
                   <div className="text-center text-emerald-700 dark:text-emerald-300 font-bold">
-                    <span className="block">Vimantal Chowk</span>
+                    <span className="block flex items-center justify-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      Vimantal Chowk
+                    </span>
                     <span className="font-mono text-[9px]">07:22 AM (Current)</span>
                   </div>
                   <div className="text-center text-slate-600 dark:text-slate-400">
-                    <span className="block font-bold text-slate-700 dark:text-slate-300">Old Pune Naka</span>
-                    <span className="font-mono text-[9px]">07:35 AM (Next)</span>
+                    <span className="block font-bold text-slate-800 dark:text-slate-200">Old Pune Naka</span>
+                    <span className="font-mono text-[9px] text-slate-500 dark:text-slate-400">07:35 AM (Next)</span>
                   </div>
                   <div className="text-right text-amber-700 dark:text-amber-300 font-bold">
                     <span className="block">Campus Terminal</span>
@@ -501,34 +548,49 @@ export function LoginPage() {
               </div>
 
               {/* ── 3 Telemetry Cards Row ── */}
-              <div className="grid grid-cols-3 gap-2.5 pt-1">
-                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700/80 flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                    <ScanFace className="w-4 h-4" />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-0.5">
+                {/* Card 1: BIOMETRIC AI */}
+                <div className="p-3 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700/80 shadow-xs hover:shadow-md hover:border-emerald-500/40 hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-3 h-full group">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                    <ScanFace className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-300">Biometric AI</p>
-                    <p className="text-xs font-black text-slate-900 dark:text-white truncate">99.4% Verified</p>
-                  </div>
-                </div>
-
-                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700/80 flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-teal-500/15 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
-                    <Navigation className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-300">GPS Tracker</p>
-                    <p className="text-xs font-black text-slate-900 dark:text-white truncate">Solapur City Grid</p>
+                  <div className="min-w-0 flex-1">
+                    <span className="block text-[11px] uppercase font-bold tracking-wider text-slate-700 dark:text-slate-300">
+                      Biometric AI
+                    </span>
+                    <p className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate tracking-tight">
+                      99.4% Verified
+                    </p>
                   </div>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700/80 flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                    <Users className="w-4 h-4" />
+                {/* Card 2: GPS TRACKER */}
+                <div className="p-3 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700/80 shadow-xs hover:shadow-md hover:border-teal-500/40 hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-3 h-full group">
+                  <div className="w-10 h-10 rounded-xl bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                    <Navigation className="w-5 h-5 text-teal-600 dark:text-teal-400" />
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-300">Bus Seating</p>
-                    <p className="text-xs font-black text-slate-900 dark:text-white truncate">42 / 50 Boarded</p>
+                  <div className="min-w-0 flex-1">
+                    <span className="block text-[11px] uppercase font-bold tracking-wider text-slate-700 dark:text-slate-300">
+                      GPS Tracker
+                    </span>
+                    <p className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate tracking-tight">
+                      Solapur City Grid
+                    </p>
+                  </div>
+                </div>
+
+                {/* Card 3: BUS SEATING */}
+                <div className="p-3 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700/80 shadow-xs hover:shadow-md hover:border-amber-500/40 hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-3 h-full group">
+                  <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                    <Users className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <span className="block text-[11px] uppercase font-bold tracking-wider text-slate-700 dark:text-slate-300">
+                      Bus Seating
+                    </span>
+                    <p className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white truncate tracking-tight">
+                      42 / 50 Boarded
+                    </p>
                   </div>
                 </div>
               </div>

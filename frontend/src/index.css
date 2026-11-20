@@ -984,6 +984,112 @@ select option {
 }
 
 ::selection {
-  background-color: #7c3aed;
+  background-color: #059669;
   color: #ffffff;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   VISIONTRACK LOGIN LIVE TRANSIT ANIMATIONS
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* 1. Continuous Bus Drive from Right to Left */
+.bus-road-track {
+  container-type: inline-size;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+}
+
+.bus-drive-wrapper {
+  animation: busDriveRightToLeft 9s linear infinite;
+  will-change: transform;
+}
+
+@keyframes busDriveRightToLeft {
+  0% {
+    transform: translate3d(calc(100cqi + 30px), 0, 0);
+  }
+  100% {
+    transform: translate3d(calc(-100% - 30px), 0, 0);
+  }
+}
+
+/* Fallback for browsers without container query inline-size support */
+@supports not (container-type: inline-size) {
+  @keyframes busDriveRightToLeft {
+    0% {
+      transform: translate3d(120%, 0, 0);
+    }
+    100% {
+      transform: translate3d(-120%, 0, 0);
+    }
+  }
+}
+
+/* 2. Live Route Shimmer / GPS Stream */
+@keyframes routeShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.animate-route-shimmer {
+  animation: routeShimmer 2.2s ease-in-out infinite;
+}
+
+/* 3. Traveling GPS Telemetry Signal Packet along Route */
+@keyframes routePingTravel {
+  0% {
+    left: 1%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    left: 68%;
+    opacity: 0;
+  }
+}
+
+.animate-route-ping {
+  animation: routePingTravel 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* 4. Live GPS Beacon Radar Pulse */
+@keyframes gpsBeaconPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 7px rgba(16, 185, 129, 0);
+  }
+}
+
+.animate-gps-beacon {
+  animation: gpsBeaconPulse 2s ease-in-out infinite;
+}
+
+/* 5. Accessibility: Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .bus-drive-wrapper,
+  .animate-route-shimmer,
+  .animate-route-ping,
+  .animate-gps-beacon {
+    animation: none !important;
+  }
+  .bus-drive-wrapper {
+    position: relative !important;
+    margin: 0 auto !important;
+    left: auto !important;
+    transform: none !important;
+  }
 }
