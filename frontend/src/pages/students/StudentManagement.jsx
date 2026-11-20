@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import {
   Users,
@@ -23,7 +24,13 @@ import {
   X,
   RotateCcw,
   SlidersHorizontal,
-  Mail
+  Mail,
+  Camera,
+  CameraOff,
+  CheckCircle2,
+  Link2,
+  UserCheck,
+  Loader2
 } from 'lucide-react';
 import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
@@ -51,6 +58,7 @@ export function StudentManagement() {
     addCourse,
     deleteCourse
   } = useTransport();
+  const navigate = useNavigate();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -71,6 +79,121 @@ export function StudentManagement() {
 
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [feedbackMessage, setFeedbackMessage] = useState(null);
+
+  // Parent Search & Selection State for Add Student Modal
+  const [parentSearchQuery, setParentSearchQuery] = useState('');
+  const [parentSearchResults, setParentSearchResults] = useState([]);
+  const [isSearchingParents, setIsSearchingParents] = useState(false);
+  const [selectedParentAccount, setSelectedParentAccount] = useState(null);
+
+  // Webcam & Biometric Capture State for Add Student Modal
+  const addVideoRef = useRef(null);
+  const addCanvasRef = useRef(null);
+  const addStreamRef = useRef(null);
+  const [isAddCameraActive, setIsAddCameraActive] = useState(false);
+  const [addCapturedPhoto, setAddCapturedPhoto] = useState(null);
+  const [addCameraError, setAddCameraError] = useState(null);
+  const [isEnrollingBiometric, setIsEnrollingBiometric] = useState(false);
+
+  // Stop camera when unmounting
+  useEffect(() => {
+    return () => {
+      stopAddCamera();
+    };
+  }, []);
+
+  const getAuthToken = () => {
+    return localStorage.getItem('visiontrack_token') || '';
+  };
+
+  const getAuthHeaders = () => {
+    const token = getAuthToken();
+    return {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    };
+  };
+
+  const startAddCamera = async () => {
+    setAddCameraError(null);
+    setAddCapturedPhoto(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          width: { ideal: 640 },
+          height: { ideal: 480 },
+          facingMode: 'user'
+        },
+        audio: false
+      });
+      addStreamRef.current = stream;
+      if (addVideoRef.current) {
+        addVideoRef.current.srcObject = stream;
+        addVideoRef.current.play();
+      }
+      setIsAddCameraActive(true);
+    } catch (err) {
+      console.error('Camera access error:', err);
+      setAddCameraError('Unable to access webcam. Please verify browser camera permissions.');
+      setIsAddCameraActive(false);
+    }
+  };
+
+  const stopAddCamera = () => {
+    if (addStreamRef.current) {
+      addStreamRef.current.getTracks().forEach(track => track.stop());
+      addStreamRef.current = null;
+    }
+    if (addVideoRef.current) {
+      addVideoRef.current.srcObject = null;
+    }
+    setIsAddCameraActive(false);
+  };
+
+  const captureAddPhoto = () => {
+    if (!addVideoRef.current || !addCanvasRef.current) return;
+    const video = addVideoRef.current;
+    const canvas = addCanvasRef.current;
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    setAddCapturedPhoto(dataUrl);
+    stopAddCamera();
+  };
+
+  const retakeAddPhoto = () => {
+    setAddCapturedPhoto(null);
+    startAddCamera();
+  };
+
+  const handleSearchParentsInAdd = async (query) => {
+    if (!query || !query.trim()) return;
+    setIsSearchingParents(true);
+    try {
+      const res = await fetch(`http://localhost:5000/api/parents/search?q=${encodeURIComponent(query.trim())}`, {
+        headers: getAuthHeaders(),
+        credentials: 'include'
+      });
+      const json = await res.json();
+      if (res.ok && json.success) {
+        setParentSearchResults(json.data?.parents || []);
+      } else {
+        setParentSearchResults([]);
+      }
+    } catch (err) {
+      console.warn('Parent search error:', err.message);
+      setParentSearchResults([]);
+    } finally {
+      setIsSearchingParents(false);
+    }
+  };
+
+  const handleCloseAddModal = () => {
+    stopAddCamera();
+    setShowAddModal(false);
+  };
 
   // Lock background body scrolling when any modal is open
   useEffect(() => {
@@ -275,6 +398,12 @@ export function StudentManagement() {
   };
 
   const handleOpenAdd = () => {
+    stopAddCamera();
+    setSelectedParentAccount(null);
+    setAddCapturedPhoto(null);
+    setAddCameraError(null);
+    setParentSearchQuery('');
+    setParentSearchResults([]);
     const defaultCourse = courses[0]?.name || 'B.Tech Computer Science and Engineering (CSE)';
     const autoDept = courses[0]?.department || 'School of Computing';
     const specs = getSpecializationOptions(defaultCourse);
@@ -289,15 +418,15 @@ export function StudentManagement() {
       specialization: specs[0] || 'Cloud & Distributed Systems',
       academicYear: '1st Year',
       semester: 'Semester 1',
-      phone: '+91 98' + Math.floor(10000000 + Math.random() * 90000000) + ' (Sample)',
-      parentContact: '+91 94' + Math.floor(10000000 + Math.random() * 90000000) + ' (Sample)',
-      parentName: 'Guardian Contact (Sample)',
+      phone: '',
+      parentContact: '',
+      parentName: '',
       assignedBus: buses[0]?.id || 'BUS-01',
       assignedRoute: buses[0]?.routeNumber || 'Route 01',
       pickupStop: buses[0]?.stops[0]?.name || 'Vimantal Gate',
       scheduledTime: buses[0]?.stops[0]?.scheduledTime || '07:15 AM',
       seatNumber: `Seat ${Math.floor(1 + Math.random() * 30)}A`,
-      biometricStatus: 'Enrolled',
+      biometricStatus: 'Pending',
       status: 'Active',
       avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
     });
@@ -325,14 +454,89 @@ export function StudentManagement() {
       return;
     }
     setIsSubmitting(true);
+    let enrollmentSuccess = false;
+    let parentLinkedSuccess = false;
+
     try {
-      await addStudent(formData);
+      // Step 1: Save student
+      const studentToSave = {
+        ...formData,
+        parentName: selectedParentAccount?.name || formData.parentName,
+        parentContact: selectedParentAccount?.phone || formData.parentContact,
+        biometricStatus: addCapturedPhoto ? 'Pending' : (formData.biometricStatus || 'Pending')
+      };
+      await addStudent(studentToSave);
+
+      // Step 2: Link parent account if chosen
+      if (selectedParentAccount?._id) {
+        try {
+          const linkRes = await fetch('http://localhost:5000/api/parents/link', {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            credentials: 'include',
+            body: JSON.stringify({
+              parentUserId: selectedParentAccount._id,
+              studentId: formData.id
+            })
+          });
+          const linkJson = await linkRes.json();
+          if (linkRes.ok && linkJson.success) {
+            parentLinkedSuccess = true;
+          }
+        } catch (err) {
+          console.warn('Parent linking warning:', err.message);
+        }
+      }
+
+      // Step 3: Enroll face biometrics if captured
+      if (addCapturedPhoto) {
+        setIsEnrollingBiometric(true);
+        try {
+          const rawBase64 = addCapturedPhoto.includes(',')
+            ? addCapturedPhoto.split(',')[1]
+            : addCapturedPhoto;
+
+          const enrollRes = await fetch('http://localhost:5000/api/biometrics/enroll', {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            credentials: 'include',
+            body: JSON.stringify({
+              studentId: formData.id,
+              image: rawBase64
+            })
+          });
+          const enrollJson = await enrollRes.json();
+          if (enrollRes.ok && enrollJson.success) {
+            enrollmentSuccess = true;
+            await updateStudent(formData.id, { biometricStatus: 'Enrolled' });
+          } else {
+            throw new Error(enrollJson.message || 'Face enrollment failed.');
+          }
+        } catch (err) {
+          console.error('Biometric enrollment error:', err);
+          showNotification(`Student registered, but face enrollment notice: ${err.message}`);
+        } finally {
+          setIsEnrollingBiometric(false);
+        }
+      }
+
+      stopAddCamera();
       setShowAddModal(false);
-      showNotification(`Student ${formData.name} successfully registered.`);
+
+      if (enrollmentSuccess && parentLinkedSuccess) {
+        showNotification(`Student ${formData.name} registered, parent linked, and ArcFace biometrics enrolled!`);
+      } else if (enrollmentSuccess) {
+        showNotification(`Student ${formData.name} registered and face biometrics enrolled into ArcFace.`);
+      } else if (parentLinkedSuccess) {
+        showNotification(`Student ${formData.name} registered and linked to parent account.`);
+      } else {
+        showNotification(`Student ${formData.name} successfully registered.`);
+      }
     } catch (err) {
       alert(`Failed to save student: ${err.message}`);
     } finally {
       setIsSubmitting(false);
+      setIsEnrollingBiometric(false);
     }
   };
 
@@ -907,6 +1111,13 @@ export function StudentManagement() {
                     <td className="py-3.5 px-4 sm:px-6 text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         <button
+                          onClick={() => navigate(`/face-enrollment?student=${student.id}`)}
+                          className="p-1.5 text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                          title="Biometric Face Enrollment"
+                        >
+                          <ScanFace className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                        </button>
+                        <button
                           onClick={() => handleOpenView(student)}
                           className="p-1.5 text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 rounded-lg transition-colors"
                           title="View Profile"
@@ -949,16 +1160,16 @@ export function StudentManagement() {
       {/* ADD NEW STUDENT MODAL */}
       {showAddModal && createPortal(
         <div className="fixed inset-0 z-[9999] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-hidden">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[calc(100dvh-32px)] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[calc(100dvh-32px)] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             {/* Sticky Header */}
             <div className="shrink-0 p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/90 dark:bg-slate-800/80">
               <div>
                 <h3 className="font-bold text-slate-900 dark:text-white text-lg">Register University Student</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Add student to MIT Vishwaprayag University transport roll</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Complete student enrollment, parent linking & face biometrics in one coherent workflow</p>
               </div>
               <button
                 type="button"
-                onClick={() => setShowAddModal(false)}
+                onClick={handleCloseAddModal}
                 className="p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 rounded-lg transition-colors"
               >
                 <X className="w-5 h-5" />
@@ -1070,7 +1281,7 @@ export function StudentManagement() {
                     </label>
                     <select
                       value={formData.semester}
-                      onChange={(e) => setFormData({ ...formData, semester: e.target.value })}
+                      onChange={(e) => handleSemesterChange ? handleSemesterChange(e.target.value) : setFormData({ ...formData, semester: e.target.value })}
                       className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
                     >
                       {formAvailableSemesters.map(s => (
@@ -1159,28 +1370,257 @@ export function StudentManagement() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Face Recognition Enrollment</label>
-                      <select
-                        value={formData.biometricStatus}
-                        onChange={(e) => setFormData({ ...formData, biometricStatus: e.target.value })}
-                        className="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm"
-                      >
-                        <option value="Enrolled">Face Enrolled</option>
-                        <option value="Pending">Pending Scan</option>
-                        <option value="Not Enrolled">Not Enrolled</option>
-                      </select>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Initial Biometric Status</label>
+                      <div className="px-3.5 py-2.5 bg-slate-100/90 dark:bg-slate-900/60 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-semibold flex items-center justify-between">
+                        <span className={addCapturedPhoto ? 'text-emerald-700 dark:text-emerald-400 font-bold' : 'text-amber-700 dark:text-amber-400'}>
+                          {addCapturedPhoto ? 'Enrolling on Save (RetinaFace)' : 'Pending Face Scan'}
+                        </span>
+                        <span className="text-[10px] text-slate-400">Strict DL verification</span>
+                      </div>
                     </div>
                   </div>
+                </div>
+
+                {/* Parent / Guardian Account Linking */}
+                <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700/80 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                      <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Linked Parent / Guardian Account
+                    </h4>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">Account Linking for Live Tracking & Alerts</span>
+                  </div>
+
+                  {selectedParentAccount ? (
+                    <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800/50 rounded-xl flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold text-sm">
+                          {selectedParentAccount.name?.charAt(0) || 'P'}
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <p className="text-xs font-bold text-slate-900 dark:text-white">{selectedParentAccount.name}</p>
+                            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-semibold">
+                              Selected for Linking
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {selectedParentAccount.email} • {selectedParentAccount.phone || 'No phone'}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedParentAccount(null)}
+                        className="px-2.5 py-1 text-xs text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors cursor-pointer"
+                      >
+                        Change
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <div className="flex gap-2">
+                        <div className="relative flex-1">
+                          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                          <input
+                            type="text"
+                            placeholder="Search registered parents by name, email, or username..."
+                            value={parentSearchQuery}
+                            onChange={(e) => setParentSearchQuery(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                handleSearchParentsInAdd(parentSearchQuery);
+                              }
+                            }}
+                            className="w-full pl-8 pr-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                          />
+                        </div>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => handleSearchParentsInAdd(parentSearchQuery)}
+                          disabled={isSearchingParents}
+                        >
+                          {isSearchingParents ? 'Searching...' : 'Search'}
+                        </Button>
+                      </div>
+
+                      {parentSearchResults.length > 0 && (
+                        <div className="max-h-36 overflow-y-auto border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800">
+                          {parentSearchResults.map(p => (
+                            <div
+                              key={p._id}
+                              onClick={() => {
+                                setSelectedParentAccount(p);
+                                setFormData(prev => ({
+                                  ...prev,
+                                  parentName: p.name || prev.parentName,
+                                  parentContact: p.phone || prev.parentContact
+                                }));
+                                setParentSearchResults([]);
+                              }}
+                              className="p-2.5 hover:bg-emerald-50 dark:hover:bg-slate-800/70 cursor-pointer flex items-center justify-between transition-colors"
+                            >
+                              <div>
+                                <p className="text-xs font-bold text-slate-900 dark:text-white">{p.name}</p>
+                                <p className="text-[10px] text-slate-500 dark:text-slate-400">{p.email} • {p.phone || 'No phone'}</p>
+                              </div>
+                              <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                                <Link2 className="w-3 h-3" /> Select
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Optional: Link this student to an existing registered parent account. Parents can also register anytime from the login page.
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Webcam Face Biometric Enrollment */}
+                <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700/80 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                      <ScanFace className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Deep Learning Face Recognition Enrollment
+                    </h4>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold">
+                      RetinaFace + ArcFace
+                    </span>
+                  </div>
+
+                  {/* Hidden canvas for snapshot rendering */}
+                  <canvas ref={addCanvasRef} className="hidden" />
+
+                  {addCameraError && (
+                    <div className="p-2.5 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
+                      <AlertTriangle className="w-4 h-4 shrink-0" />
+                      <span>{addCameraError}</span>
+                    </div>
+                  )}
+
+                  {addCapturedPhoto ? (
+                    <div className="flex flex-col sm:flex-row items-center gap-4 p-3 bg-white dark:bg-slate-900 rounded-xl border border-emerald-300 dark:border-emerald-800/60">
+                      <div className="relative w-32 h-32 rounded-xl overflow-hidden border-2 border-emerald-500 shadow-md shrink-0">
+                        <img
+                          src={addCapturedPhoto}
+                          alt="Captured face"
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute top-1.5 right-1.5 bg-emerald-500 text-white rounded-full p-0.5">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                        </div>
+                      </div>
+                      <div className="space-y-1.5 text-center sm:text-left flex-1">
+                        <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> Face Photo Captured
+                        </div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">
+                          Pretrained RetinaFace will detect & align facial landmarks, then ArcFace will generate 512-d embeddings upon saving.
+                        </p>
+                        <p className="text-[11px] text-slate-400">
+                          Biometric embeddings are encrypted with AES-256-GCM at rest.
+                        </p>
+                        <div className="pt-1">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            icon={RotateCcw}
+                            onClick={retakeAddPhoto}
+                          >
+                            Retake Photo
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : isAddCameraActive ? (
+                    <div className="space-y-2.5">
+                      <div className="relative w-full aspect-video max-h-60 rounded-2xl bg-black overflow-hidden flex items-center justify-center border-2 border-emerald-500/60 shadow-lg">
+                        <video
+                          ref={addVideoRef}
+                          autoPlay
+                          playsInline
+                          muted
+                          className="w-full h-full object-cover mirror-mode"
+                          style={{ transform: 'scaleX(-1)' }}
+                        />
+                        {/* Viewfinder HUD Overlay */}
+                        <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+                          <div className="w-36 h-44 border-2 border-dashed border-emerald-400/80 rounded-full shadow-[0_0_15px_rgba(16,185,129,0.3)] flex items-center justify-center">
+                            <span className="text-[10px] font-mono text-emerald-300 bg-black/60 px-2 py-0.5 rounded-full">
+                              Position Face Here
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                          Ensure single person, direct frontal gaze, good lighting.
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            onClick={stopAddCamera}
+                          >
+                            Cancel Camera
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="primary"
+                            icon={Camera}
+                            onClick={captureAddPhoto}
+                          >
+                            Capture Face
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
+                          <Camera className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <p className="text-xs font-bold text-slate-900 dark:text-white">
+                            Enroll Face via Webcam
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                            Biometric status is currently <span className="font-semibold text-amber-600 dark:text-amber-400">Pending</span>. Capture a face now to enroll automatically.
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        icon={Camera}
+                        onClick={startAddCamera}
+                      >
+                        Start Camera
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </div>
 
               {/* Sticky Action Footer */}
               <div className="shrink-0 p-4 sm:p-5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/90 flex items-center justify-end gap-3">
-                <Button type="button" variant="secondary" onClick={() => setShowAddModal(false)}>
+                <Button type="button" variant="secondary" onClick={handleCloseAddModal}>
                   Cancel
                 </Button>
-                <Button type="submit" variant="primary" disabled={isSubmitting}>
-                  {isSubmitting ? 'Saving Student...' : 'Save University Student'}
+                <Button type="submit" variant="primary" disabled={isSubmitting || isEnrollingBiometric}>
+                  {isEnrollingBiometric
+                    ? 'Enrolling Face Biometrics...'
+                    : (isSubmitting ? 'Registering Student...' : 'Register University Student')}
                 </Button>
               </div>
             </form>
