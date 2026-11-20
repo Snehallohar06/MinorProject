@@ -65,6 +65,11 @@ export function AdminDashboard() {
                 Live GPS Map
               </Button>
             </NavLink>
+            <NavLink to="/face-enrollment">
+              <Button variant="primary" icon={ScanFace}>
+                Face Biometrics Enrollment
+              </Button>
+            </NavLink>
             <NavLink to="/students">
               <Button variant="secondary" icon={Users}>
                 Student Directory ({students.length})

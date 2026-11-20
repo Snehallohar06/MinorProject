@@ -8,6 +8,7 @@ import { StaffDashboard } from '../pages/staff/StaffDashboard';
 import { ParentDashboard } from '../pages/parent/ParentDashboard';
 import { StudentDashboard } from '../pages/student/StudentDashboard';
 import { StudentManagement } from '../pages/students/StudentManagement';
+import { FaceEnrollment } from '../pages/admin/FaceEnrollment';
 import { BusManagement } from '../pages/buses/BusManagement';
 import { BusManifest } from '../pages/buses/BusManifest';
 import { LiveBusTracking } from '../pages/tracking/LiveBusTracking';
@@ -109,6 +110,14 @@ export function AppRoutes() {
           element={
             <RoleGuard allowedRoles={['admin']}>
               <StudentManagement />
+            </RoleGuard>
+          }
+        />
+        <Route
+          path="/face-enrollment"
+          element={
+            <RoleGuard allowedRoles={['admin']}>
+              <FaceEnrollment />
             </RoleGuard>
           }
         />
