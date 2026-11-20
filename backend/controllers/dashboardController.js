@@ -90,32 +90,39 @@ export const getStudentDashboard = async (req, res, next) => {
  */
 export const getParentDashboard = async (req, res, next) => {
   try {
-    const wardId = req.user.wardStudentId || 'MITVPU-2024-CSE-042';
-
-    // Find ward student record
-    let wardStudent = await Student.findOne({ id: wardId });
-    if (!wardStudent) {
-      wardStudent = (await Student.findOne({ id: 'MITVPU-2024-CSE-042' })) || (await Student.findOne());
+    // Collect all linked ward IDs for authenticated parent
+    const wardIds = [];
+    if (req.user.wardStudentId) wardIds.push(req.user.wardStudentId);
+    if (Array.isArray(req.user.wardStudentIds)) {
+      req.user.wardStudentIds.forEach(id => {
+        if (id && !wardIds.includes(id)) wardIds.push(id);
+      });
     }
 
-    if (!wardStudent) {
+    if (wardIds.length === 0) {
       return errorResponse(res, 404, 'No ward student profile linked to this parent account.');
     }
 
-    // Find ward's bus
-    const assignedBus = await Bus.findOne({ id: wardStudent.assignedBus }) || (await Bus.findOne());
+    // Find ward student record(s) explicitly linked to this parent
+    const wardStudent = await Student.findOne({ id: { $in: wardIds } });
 
-    // Find ward travel records
+    if (!wardStudent) {
+      return errorResponse(res, 404, 'No registered student matching your linked ward ID was found.');
+    }
+
+    // Find ward's bus
+    const assignedBus = await Bus.findOne({ id: wardStudent.assignedBus }) || null;
+
+    // Find ward travel records strictly for this parent's linked student(s)
     const wardRecords = await BoardingRecord.find({
-      studentId: wardStudent.id
+      studentId: { $in: wardIds }
     }).sort({ createdAt: -1 });
 
-    // Find ward notifications
+    // Find ward notifications strictly for this parent's linked student(s) or general parent notices
     const wardNotifications = await Notification.find({
       $or: [
-        { studentId: wardStudent.id },
-        { busId: wardStudent.assignedBus },
-        { recipientRole: { $in: ['all', 'parent'] } }
+        { studentId: { $in: wardIds } },
+        { recipientRole: { $in: ['all', 'parent'] }, studentId: { $in: ['', null] } }
       ]
     }).sort({ createdAt: -1 });
 

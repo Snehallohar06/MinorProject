@@ -40,6 +40,7 @@ export function Sidebar({ isOpen, onClose }) {
             title: 'Academic & Fleet',
             items: [
               { name: 'Student Directory', path: '/students', icon: Users, highlight: true },
+              { name: 'Face Enrollment', path: '/face-enrollment', icon: ScanFace, highlight: true },
               { name: 'Bus Management', path: '/buses', icon: Bus },
               { name: 'Bus-Wise Manifest', path: '/manifest', icon: FileSpreadsheet },
             ],
