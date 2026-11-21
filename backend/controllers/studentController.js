@@ -1,7 +1,10 @@
 import Student from '../models/Student.js';
+import User from '../models/User.js';
 import BoardingRecord from '../models/BoardingRecord.js';
 import Bus from '../models/Bus.js';
 import { successResponse, errorResponse } from '../utils/responseFormatter.js';
+
+const DEFAULT_STUDENT_PASSWORD = 'pass123';
 
 /**
  * Helper to find student by either custom university `id` (e.g. MITVPU-2024-CSE-042) or MongoDB `_id`
@@ -21,7 +24,8 @@ const findStudentByIdOrMongoId = async (idParam) => {
  */
 export const createStudent = async (req, res, next) => {
   try {
-    const studentData = req.body;
+    const studentData = { ...req.body };
+    delete studentData.password;
 
     // Generate university student ID if not provided
     let studentId = studentData.id;
@@ -30,6 +34,8 @@ export const createStudent = async (req, res, next) => {
       const coursePrefix = (studentData.course || 'GEN').slice(0, 3).toUpperCase().replace(/[^A-Z]/g, 'X');
       const randomNum = Math.floor(100 + Math.random() * 900);
       studentId = `MITVPU-${year}-${coursePrefix}-${randomNum}`;
+    } else {
+      studentId = studentId.trim();
     }
 
     // Check for existing student ID
@@ -38,9 +44,15 @@ export const createStudent = async (req, res, next) => {
       return errorResponse(res, 400, `A student with ID '${studentId}' already exists.`);
     }
 
+    const normalizedUsername = studentId.toLowerCase();
+    const rawEmail = (studentData.email || '').trim().toLowerCase();
+    const fallbackEmail = `${normalizedUsername.replace(/[^a-z0-9]/g, '')}@student.mitvpu.ac.in`;
+    const studentEmail = rawEmail || fallbackEmail;
+
     const newStudent = await Student.create({
       ...studentData,
       id: studentId,
+      email: studentEmail,
       avatar:
         studentData.avatar ||
         'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
@@ -49,6 +61,33 @@ export const createStudent = async (req, res, next) => {
       lastBoardingTime: studentData.lastBoardingTime || '—',
       lastDepartureTime: studentData.lastDepartureTime || '—'
     });
+
+    // Provision MongoDB User account with bcrypt-hashed default password 'pass123'
+    // Never overwrite an existing user's password
+    const existingUser = await User.findOne({
+      $or: [
+        { email: studentEmail },
+        { username: normalizedUsername },
+        { studentId: studentId }
+      ]
+    });
+
+    if (!existingUser) {
+      await User.create({
+        name: newStudent.name,
+        email: studentEmail,
+        username: normalizedUsername,
+        password: DEFAULT_STUDENT_PASSWORD,
+        role: 'student',
+        roleLabel: 'University Student',
+        roleTitle: [newStudent.course, newStudent.semester, newStudent.academicYear]
+          .filter(Boolean)
+          .join(' • '),
+        avatar: newStudent.avatar,
+        phone: newStudent.phone || '',
+        studentId: newStudent.id
+      });
+    }
 
     return successResponse(res, 201, 'Student created successfully', {
       student: newStudent
@@ -158,7 +197,11 @@ export const updateStudent = async (req, res, next) => {
       return errorResponse(res, 404, `Student not found with ID: ${req.params.id}`);
     }
 
-    const updated = await Student.findByIdAndUpdate(student._id, req.body, {
+    // Never allow student detail updates to overwrite passwords
+    const updatePayload = { ...req.body };
+    delete updatePayload.password;
+
+    const updated = await Student.findByIdAndUpdate(student._id, updatePayload, {
       new: true,
       runValidators: true
     });

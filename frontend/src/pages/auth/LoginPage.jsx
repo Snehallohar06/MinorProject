@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useAuth, DEMO_CREDENTIALS, getRoleDefaultPath } from '../../context/AuthContext';
 import { Button } from '../../components/common/Button';
+import { PasswordRecoveryModal } from '../../components/auth/PasswordRecoveryModal';
 
 export function LoginPage() {
   const { isAuthenticated, currentUser, currentRoleId, login, loginAsRole, logout } = useAuth();
@@ -36,6 +37,8 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [recoveryOpen, setRecoveryOpen] = useState(false);
+  const [recoveryTab, setRecoveryTab] = useState('forgot');
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
@@ -247,9 +250,16 @@ export function LoginPage() {
                   <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                     Password
                   </label>
-                  <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">
-                    Default: password123
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRecoveryTab('forgot');
+                      setRecoveryOpen(true);
+                    }}
+                    className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline transition-colors"
+                  >
+                    Forgot / Change Password?
+                  </button>
                 </div>
                 <div className="relative">
                   <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
@@ -616,6 +626,12 @@ export function LoginPage() {
         </div>
         <span>VisionTrack © 2026 • MIT Vishwaprayag University</span>
       </footer>
+
+      <PasswordRecoveryModal
+        isOpen={recoveryOpen}
+        onClose={() => setRecoveryOpen(false)}
+        initialTab={recoveryTab}
+      />
     </div>
   );
 }
