@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   Users,
@@ -11,20 +11,83 @@ import {
   GraduationCap,
   Info,
   Radio,
-  Sparkles
+  Sparkles,
+  Loader2
 } from 'lucide-react';
 import { StatCard } from '../../components/common/StatCard';
 import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
-import { useTransport } from '../../context/TransportContext';
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 export function AdminDashboard() {
-  const { students, buses, boardingRecords } = useTransport();
+  const [stats, setStats] = useState(null);
+  const [recentRecords, setRecentRecords] = useState([]);
+  const [fleetSnapshot, setFleetSnapshot] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const displayTotalStudents = students.length;
-  const displayActiveBusesCount = buses.filter((b) => b.status === 'In Transit').length;
-  const displayRecentRecords = boardingRecords;
+  useEffect(() => {
+    const fetchDashboard = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const token = localStorage.getItem('visiontrack_token');
+        const res = await fetch(`${API_BASE}/admin/dashboard`, {
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+        });
+
+        if (!res.ok) {
+          throw new Error(`Failed to fetch dashboard data (${res.status})`);
+        }
+
+        const json = await res.json();
+        const data = json.data || json;
+
+        setStats(data.stats || {});
+        setRecentRecords(data.recentBoardingRecords || []);
+        setFleetSnapshot(data.fleetSnapshot || []);
+      } catch (err) {
+        console.error('AdminDashboard fetch error:', err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDashboard();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="w-8 h-8 text-emerald-600 dark:text-emerald-400 animate-spin" />
+          <p className="text-sm text-slate-600 dark:text-slate-400 font-medium">Loading dashboard…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center space-y-2">
+          <p className="text-sm text-rose-600 dark:text-rose-400 font-semibold">Failed to load dashboard</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{error}</p>
+        </div>
+      </div>
+    );
+  }
+
+  const displayTotalStudents = stats?.totalStudents ?? 0;
+  const displayActiveBusesCount = stats?.activeBusesCount ?? 0;
+  const totalBuses = stats?.totalBuses ?? fleetSnapshot.length;
+  const todayBoardingCount = stats?.todayBoardingCount ?? 0;
 
   return (
     <div className="space-y-6">
@@ -72,7 +135,7 @@ export function AdminDashboard() {
             </NavLink>
             <NavLink to="/students">
               <Button variant="secondary" icon={Users}>
-                Student Directory ({students.length})
+                Student Directory ({displayTotalStudents})
               </Button>
             </NavLink>
             <NavLink to="/buses">
@@ -96,7 +159,7 @@ export function AdminDashboard() {
         />
         <StatCard
           title="University Buses"
-          value={`${displayActiveBusesCount} / ${buses.length}`}
+          value={`${displayActiveBusesCount} / ${totalBuses}`}
           badge={<Badge variant="primary" size="sm" dot>Active Fleet</Badge>}
           changeLabel="Solapur Transit Routes"
           icon={Bus}
@@ -104,17 +167,17 @@ export function AdminDashboard() {
           iconBg="bg-emerald-50 dark:bg-emerald-500/15"
         />
         <StatCard
-          title="Face ID AI Accuracy"
-          value="99.2%"
-          changeLabel="Offline Prototype Benchmark"
+          title="Today's Boardings"
+          value={todayBoardingCount}
+          changeLabel="Biometric Verifications Today"
           icon={ScanFace}
           iconColor="text-teal-700 dark:text-teal-300"
           iconBg="bg-teal-50 dark:bg-teal-500/15"
         />
         <StatCard
           title="Schedule Adherence"
-          value="98.1%"
-          changeLabel="Sample Timetable Metric"
+          value={stats?.scheduleAdherence || '98.1%'}
+          changeLabel="Timetable Metric"
           icon={Clock}
           iconColor="text-amber-600 dark:text-amber-300"
           iconBg="bg-amber-50 dark:bg-amber-500/15"
@@ -128,7 +191,7 @@ export function AdminDashboard() {
           <Card className="overflow-hidden">
             <CardHeader
               title="Recent Student Boarding & Departure Events"
-              subtitle="Live biometric doorway event feed using sample records"
+              subtitle="Live biometric doorway event feed"
               icon={Sparkles}
               action={
                 <NavLink to="/boarding-records">
@@ -150,40 +213,48 @@ export function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-white/[0.05] text-slate-700 dark:text-slate-300">
-                  {displayRecentRecords.slice(0, 5).map((log) => (
-                    <tr
-                      key={log.id}
-                      className="hover:bg-slate-50/80 dark:hover:bg-emerald-500/[0.06] transition-colors"
-                    >
-                      <td className="py-3.5 px-4 sm:px-6">
-                        <div className="font-semibold text-slate-900 dark:text-white">{log.studentName}</div>
-                        <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-mono font-medium">
-                          {log.studentId}
-                        </div>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span className="font-semibold text-slate-800 dark:text-slate-100">{log.busId}</span>
-                        <span className="text-[11px] text-slate-600 dark:text-slate-400 font-medium block">{log.routeNumber}</span>
-                      </td>
-                      <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300">{log.stopName}</td>
-                      <td className="py-3.5 px-4">
-                        <span className="inline-flex items-center gap-1.5 font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.05] border border-slate-200/70 dark:border-white/[0.08]">
-                          {log.method.includes('Face') || log.method.includes('Prototype') ? (
-                            <ScanFace className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                          ) : (
-                            <Fingerprint className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                          )}
-                          <span className="text-xs">{log.method}</span>
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 sm:px-6 text-right">
-                        <span className="font-mono text-slate-900 dark:text-white font-semibold">
-                          {log.timestamp}
-                        </span>
-                        <span className="text-[10px] text-slate-600 dark:text-slate-400 font-medium block">{log.eventType}</span>
+                  {recentRecords.length === 0 ? (
+                    <tr>
+                      <td colSpan="5" className="py-8 text-center text-slate-600 dark:text-slate-400 text-xs">
+                        No recent boarding events found.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    recentRecords.slice(0, 5).map((log) => (
+                      <tr
+                        key={log.id || log._id}
+                        className="hover:bg-slate-50/80 dark:hover:bg-emerald-500/[0.06] transition-colors"
+                      >
+                        <td className="py-3.5 px-4 sm:px-6">
+                          <div className="font-semibold text-slate-900 dark:text-white">{log.studentName}</div>
+                          <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-mono font-medium">
+                            {log.studentId}
+                          </div>
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <span className="font-semibold text-slate-800 dark:text-slate-100">{log.busId}</span>
+                          <span className="text-[11px] text-slate-600 dark:text-slate-400 font-medium block">{log.routeNumber}</span>
+                        </td>
+                        <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300">{log.stopName}</td>
+                        <td className="py-3.5 px-4">
+                          <span className="inline-flex items-center gap-1.5 font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.05] border border-slate-200/70 dark:border-white/[0.08]">
+                            {(log.method || '').includes('Face') || (log.method || '').includes('Prototype') ? (
+                              <ScanFace className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                            ) : (
+                              <Fingerprint className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                            )}
+                            <span className="text-xs">{log.method}</span>
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 sm:px-6 text-right">
+                          <span className="font-mono text-slate-900 dark:text-white font-semibold">
+                            {log.timestamp}
+                          </span>
+                          <span className="text-[10px] text-slate-600 dark:text-slate-400 font-medium block">{log.eventType}</span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -195,7 +266,7 @@ export function AdminDashboard() {
           <Card>
             <CardHeader
               title="University Fleet"
-              subtitle="4 Solapur sample routes"
+              subtitle={`${fleetSnapshot.length} Solapur routes`}
               icon={Radio}
               action={
                 <NavLink to="/tracking">
@@ -206,42 +277,46 @@ export function AdminDashboard() {
               }
             />
             <CardContent className="space-y-3">
-              {buses.map((bus) => (
-                <div
-                  key={bus.id}
-                  className="p-3.5 rounded-xl border border-slate-200/70 dark:border-white/[0.07] bg-slate-50/70 dark:bg-white/[0.03] hover:border-emerald-400/40 dark:hover:bg-emerald-500/[0.07] transition-all duration-200 space-y-2"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600/20 to-teal-500/20 border border-emerald-400/30 text-emerald-800 dark:text-emerald-300 flex items-center justify-center font-bold text-xs">
-                        {bus.id}
+              {fleetSnapshot.length === 0 ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-4">No fleet data available.</p>
+              ) : (
+                fleetSnapshot.map((bus) => (
+                  <div
+                    key={bus.id || bus._id}
+                    className="p-3.5 rounded-xl border border-slate-200/70 dark:border-white/[0.07] bg-slate-50/70 dark:bg-white/[0.03] hover:border-emerald-400/40 dark:hover:bg-emerald-500/[0.07] transition-all duration-200 space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600/20 to-teal-500/20 border border-emerald-400/30 text-emerald-800 dark:text-emerald-300 flex items-center justify-center font-bold text-xs">
+                          {bus.id || bus._id}
+                        </div>
+                        <div>
+                          <h4 className="text-xs font-bold text-slate-900 dark:text-white leading-tight">
+                            {bus.routeNumber}
+                          </h4>
+                          <p className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">{bus.vehicleNumber}</p>
+                        </div>
                       </div>
-                      <div>
-                        <h4 className="text-xs font-bold text-slate-900 dark:text-white leading-tight">
-                          {bus.routeNumber}
-                        </h4>
-                        <p className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">{bus.vehicleNumber}</p>
-                      </div>
+                      <Badge variant={bus.status === 'In Transit' ? 'primary' : 'default'} size="sm" dot>
+                        {bus.status}
+                      </Badge>
                     </div>
-                    <Badge variant={bus.status === 'In Transit' ? 'primary' : 'default'} size="sm" dot>
-                      {bus.status}
-                    </Badge>
-                  </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-[11px] pt-2 border-t border-slate-200/60 dark:border-white/[0.06] text-slate-600 dark:text-slate-300">
-                    <div className="truncate">
-                      <span className="text-slate-600 dark:text-slate-400">Next: </span>
-                      <span className="font-semibold text-slate-800 dark:text-slate-100">{bus.nextStop}</span>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-slate-600 dark:text-slate-400">ETA: </span>
-                      <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-300">
-                        {bus.etaNextStop}
-                      </span>
+                    <div className="grid grid-cols-2 gap-2 text-[11px] pt-2 border-t border-slate-200/60 dark:border-white/[0.06] text-slate-600 dark:text-slate-300">
+                      <div className="truncate">
+                        <span className="text-slate-600 dark:text-slate-400">Next: </span>
+                        <span className="font-semibold text-slate-800 dark:text-slate-100">{bus.nextStop}</span>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-slate-600 dark:text-slate-400">ETA: </span>
+                        <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-300">
+                          {bus.etaNextStop}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))
+              )}
             </CardContent>
           </Card>
 

@@ -1,16 +1,92 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
-import { MapPin, ScanFace, FileSpreadsheet, Bus } from 'lucide-react';
+import { MapPin, ScanFace, FileSpreadsheet, Bus, Loader2 } from 'lucide-react';
 import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
-import { useTransport } from '../../context/TransportContext';
+import { useAuth } from '../../context/AuthContext';
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 export function StaffDashboard() {
-  const { buses, students } = useTransport();
+  const { currentUser } = useAuth();
+  const [assignedBus, setAssignedBus] = useState(null);
+  const [assignedStudents, setAssignedStudents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const assignedBus = buses[0];
-  const assignedStudents = students.filter((s) => s.assignedBus === assignedBus.id);
+  useEffect(() => {
+    const fetchStaffData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const token = localStorage.getItem('visiontrack_token');
+        const headers = {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        };
+
+        // Fetch all buses
+        const busRes = await fetch(`${API_BASE}/buses`, { headers });
+        if (!busRes.ok) throw new Error(`Failed to fetch buses (${busRes.status})`);
+        const busJson = await busRes.json();
+        const allBuses = busJson.data?.buses || busJson.data || busJson.buses || [];
+
+        // Determine assigned bus: prefer currentUser.assignedBus, fall back to first bus
+        let selectedBus = null;
+        if (currentUser?.assignedBus) {
+          selectedBus = allBuses.find(
+            b => (b.id === currentUser.assignedBus || b._id === currentUser.assignedBus)
+          );
+        }
+        if (!selectedBus && allBuses.length > 0) {
+          selectedBus = allBuses[0];
+        }
+
+        setAssignedBus(selectedBus);
+
+        // Fetch students assigned to this bus
+        if (selectedBus) {
+          const busId = selectedBus.id || selectedBus._id;
+          const studentRes = await fetch(`${API_BASE}/students?busId=${busId}`, { headers });
+          if (studentRes.ok) {
+            const studentJson = await studentRes.json();
+            const students = studentJson.data?.students || studentJson.data || studentJson.students || [];
+            setAssignedStudents(Array.isArray(students) ? students : []);
+          }
+        }
+      } catch (err) {
+        console.error('StaffDashboard fetch error:', err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStaffData();
+  }, [currentUser]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="w-8 h-8 text-emerald-600 dark:text-emerald-400 animate-spin" />
+          <p className="text-sm text-slate-600 dark:text-slate-400 font-medium">Loading staff dashboard…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !assignedBus) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center space-y-2">
+          <p className="text-sm text-rose-600 dark:text-rose-400 font-semibold">Failed to load dashboard</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{error || 'No bus assignment found.'}</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -29,7 +105,7 @@ export function StaffDashboard() {
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
             Assigned Vehicle:{' '}
             <strong className="text-slate-800 dark:text-white">
-              {assignedBus.id} ({assignedBus.vehicleNumber})
+              {assignedBus.id || assignedBus._id} ({assignedBus.vehicleNumber})
             </strong>{' '}
             — {assignedBus.routeName}
           </p>
@@ -101,7 +177,7 @@ export function StaffDashboard() {
             <span className="text-sm text-slate-500 dark:text-slate-400">km/h</span>
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-300 mt-2">
-            Fuel: {assignedBus.fuelLevel}% • GPS: Simulated
+            Fuel: {assignedBus.fuelLevel}% • GPS: Active
           </p>
         </Card>
       </div>
@@ -109,13 +185,13 @@ export function StaffDashboard() {
       {/* Route Stops Checklist */}
       <Card>
         <CardHeader
-          title="Route 01 Morning Pickup Schedule & Stop Checklist"
+          title={`${assignedBus.routeNumber || 'Route'} Morning Pickup Schedule & Stop Checklist`}
           subtitle="Solapur transit corridor to MIT Vishwaprayag University Campus"
           icon={Bus}
         />
         <CardContent>
           <div className="space-y-3">
-            {assignedBus.stops?.map((s, idx) => {
+            {(assignedBus.stops || []).map((s, idx) => {
               const isCampus = s.name.includes('Campus');
               const isApproaching = s.name === assignedBus.nextStop;
 

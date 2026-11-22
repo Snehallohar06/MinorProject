@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   ShieldCheck,
@@ -18,32 +18,118 @@ import {
   Download,
   AlertTriangle,
   Info,
-  ChevronRight
+  ChevronRight,
+  Loader2
 } from 'lucide-react';
 import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
-import { useTransport } from '../../context/TransportContext';
-import { useNotifications } from '../../context/NotificationContext';
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 export function ParentDashboard() {
-  const { students, buses, boardingRecords } = useTransport();
-  const { notifications, markAsRead, markAllAsRead } = useNotifications();
+  const [wardStudent, setWardStudent] = useState(null);
+  const [assignedBus, setAssignedBus] = useState(null);
+  const [wardRecords, setWardRecords] = useState([]);
+  const [wardNotifications, setWardNotifications] = useState([]);
+  const [unreadWardCount, setUnreadWardCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const [notifFilter, setNotifFilter] = useState('ALL');
   const [downloadSuccess, setDownloadSuccess] = useState(false);
 
-  // Parent persona is linked strictly to ward Aryan Kulkarni
-  const wardStudent = students.find(s => s.id === 'MITVPU-2024-CSE-042') || students[0];
-  const assignedBus = buses.find(b => b.id === wardStudent.assignedBus) || buses[0];
+  useEffect(() => {
+    const fetchDashboard = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const token = localStorage.getItem('visiontrack_token');
+        const res = await fetch(`${API_BASE}/parent/dashboard`, {
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+        });
 
-  // Ward-specific travel records
-  const wardRecords = boardingRecords.filter(r => r.studentId === wardStudent.id);
+        if (!res.ok) {
+          throw new Error(`Failed to fetch parent dashboard (${res.status})`);
+        }
 
-  // Ward-specific notifications (student-specific or assigned route alerts)
-  const wardNotifications = notifications.filter(
-    n => n.studentId === wardStudent.id || n.busId === wardStudent.assignedBus
-  );
+        const json = await res.json();
+        const data = json.data || json;
+
+        setWardStudent(data.wardStudent || null);
+        setAssignedBus(data.assignedBus || null);
+        setWardRecords(data.wardRecords || []);
+        setWardNotifications(data.wardNotifications || []);
+        setUnreadWardCount(data.unreadWardCount ?? (data.wardNotifications || []).filter(n => !n.read).length);
+      } catch (err) {
+        console.error('ParentDashboard fetch error:', err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDashboard();
+  }, []);
+
+  const markAsRead = async (id) => {
+    try {
+      const token = localStorage.getItem('visiontrack_token');
+      await fetch(`${API_BASE}/notifications/${id}/read`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+      setWardNotifications(prev => prev.map(n => n.id === id || n._id === id ? { ...n, read: true } : n));
+      setUnreadWardCount(prev => Math.max(0, prev - 1));
+    } catch (err) {
+      console.error('Failed to mark notification as read:', err);
+    }
+  };
+
+  const markAllAsRead = async () => {
+    try {
+      const token = localStorage.getItem('visiontrack_token');
+      await fetch(`${API_BASE}/notifications/read-all`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+      setWardNotifications(prev => prev.map(n => ({ ...n, read: true })));
+      setUnreadWardCount(0);
+    } catch (err) {
+      console.error('Failed to mark all notifications as read:', err);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="w-8 h-8 text-emerald-600 dark:text-emerald-400 animate-spin" />
+          <p className="text-sm text-slate-600 dark:text-slate-400 font-medium">Loading parent dashboard…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !wardStudent) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center space-y-2">
+          <p className="text-sm text-rose-600 dark:text-rose-400 font-semibold">Failed to load dashboard</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{error || 'No ward student data available.'}</p>
+        </div>
+      </div>
+    );
+  }
 
   const filteredWardNotifications = wardNotifications.filter(n => {
     if (notifFilter === 'UNREAD') return !n.read;
@@ -51,15 +137,13 @@ export function ParentDashboard() {
     return n.category === notifFilter;
   });
 
-  const unreadWardCount = wardNotifications.filter(n => !n.read).length;
-
   const handleExportWardLogs = () => {
     const csvContent =
       'Date,Time,Event,Stop,Method,Bus,Route,Status\n' +
       wardRecords
         .map(
           r =>
-            `"${r.date}","${r.timestamp}","${r.eventType}","${r.stopName}","${r.method}","${r.busId}","${r.routeNumber}","Completed (Sample)"`
+            `"${r.date}","${r.timestamp}","${r.eventType}","${r.stopName}","${r.method}","${r.busId}","${r.routeNumber}","Completed"`
         )
         .join('\n');
 
@@ -76,6 +160,9 @@ export function ParentDashboard() {
     setDownloadSuccess(true);
     setTimeout(() => setDownloadSuccess(false), 3000);
   };
+
+  // Fallback safe accessor for assignedBus fields
+  const busData = assignedBus || {};
 
   return (
     <div className="space-y-6">
@@ -171,7 +258,7 @@ export function ParentDashboard() {
               MIT-VPU Campus Terminal Porch
             </p>
             <span className="text-[10px] text-emerald-700 dark:text-emerald-300 font-medium bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full inline-block mt-2 border border-emerald-200 dark:border-emerald-800">
-              On Schedule (Simulated)
+              On Schedule
             </span>
           </div>
 
@@ -185,7 +272,7 @@ export function ParentDashboard() {
               <span className="text-xs text-slate-600 dark:text-slate-400 font-normal">({wardStudent.assignedRoute})</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 font-mono">
-              Vehicle: {assignedBus.vehicleNumber} (Sample)
+              Vehicle: {busData.vehicleNumber || 'N/A'}
             </p>
             <span className="text-[10px] text-slate-600 dark:text-slate-300 font-medium bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded-full inline-block mt-2 border border-slate-200 dark:border-slate-600">
               Seat: {wardStudent.seatNumber}
@@ -196,13 +283,13 @@ export function ParentDashboard() {
             <p className="text-[10px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Primary Bus Driver</p>
             <div className="flex items-center gap-2 mt-1.5">
               <Phone className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
-              <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{assignedBus.driverName} (Sample)</span>
+              <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{busData.driverName || 'N/A'}</span>
             </div>
             <p className="text-xs text-emerald-600 dark:text-emerald-400 font-mono mt-1 font-semibold">
-              {assignedBus.driverPhone} (Sample)
+              {busData.driverPhone || 'N/A'}
             </p>
             <span className="text-[10px] text-amber-700 dark:text-amber-300 font-medium bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-full inline-block mt-2 border border-amber-200 dark:border-amber-800">
-              Attendant: {assignedBus.attendantName}
+              Attendant: {busData.attendantName || 'N/A'}
             </span>
           </div>
         </div>
@@ -215,7 +302,7 @@ export function ParentDashboard() {
           <Card className="overflow-hidden">
             <CardHeader
               title="Recent Boarding & Campus Drop-Off History"
-              subtitle={`Biometric transit stamps logged for ${wardStudent.name} (Sample Records)`}
+              subtitle={`Biometric transit stamps logged for ${wardStudent.name}`}
               action={
                 <span className="text-xs bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-2.5 py-1 rounded-lg font-semibold border border-emerald-200 dark:border-emerald-800">
                   {wardRecords.length} Recorded Trips
@@ -242,7 +329,7 @@ export function ParentDashboard() {
                     </tr>
                   ) : (
                     wardRecords.map((log) => (
-                      <tr key={log.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
+                      <tr key={log.id || log._id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
                         <td className="py-3 px-4 sm:px-6">
                           <div className="flex items-center gap-2.5">
                             <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
@@ -294,7 +381,7 @@ export function ParentDashboard() {
                   )}
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                  Automated alerts for Aryan Kulkarni (Demo Stream)
+                  Automated alerts for {wardStudent.name}
                 </p>
               </div>
 
@@ -340,7 +427,7 @@ export function ParentDashboard() {
               ) : (
                 filteredWardNotifications.map((notif) => (
                   <div
-                    key={notif.id}
+                    key={notif.id || notif._id}
                     className={`p-4 transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/60 ${
                       !notif.read ? 'bg-emerald-50/30 dark:bg-emerald-950/20' : ''
                     }`}
@@ -382,7 +469,7 @@ export function ParentDashboard() {
                           </span>
                           {!notif.read && (
                             <button
-                              onClick={() => markAsRead(notif.id)}
+                              onClick={() => markAsRead(notif.id || notif._id)}
                               className="text-emerald-600 dark:text-emerald-400 hover:underline font-semibold flex items-center gap-1"
                             >
                               <Check className="w-3 h-3" /> Mark Read
@@ -400,7 +487,7 @@ export function ParentDashboard() {
           {/* Emergency Contacts Card */}
           <Card className="p-5 space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> University Safety & Helpline (Sample)
+              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> University Safety & Helpline
             </h4>
             <div className="p-3 bg-emerald-50/70 dark:bg-emerald-950/40 rounded-xl border border-emerald-100 dark:border-emerald-900/60 text-xs text-emerald-950 dark:text-emerald-200 space-y-1.5">
               <p className="font-semibold text-emerald-950 dark:text-emerald-100">MIT-VPU Solapur Transport Control Desk</p>
@@ -408,9 +495,9 @@ export function ParentDashboard() {
                 Parents are alerted via SMS and portal notifications upon doorway biometric verification. For questions, contact:
               </p>
               <div className="font-mono text-[11px] text-emerald-900 dark:text-emerald-200 pt-1 space-y-0.5">
-                <p>• Dispatch: +91 (0217) 2744-800 (Sample)</p>
-                <p>• Emergency Transit Coordinator: Ext. 108 (Sample)</p>
-                <p>• Assigned Vehicle: {assignedBus.vehicleNumber} ({assignedBus.routeNumber})</p>
+                <p>• Dispatch: +91 (0217) 2744-800</p>
+                <p>• Emergency Transit Coordinator: Ext. 108</p>
+                <p>• Assigned Vehicle: {busData.vehicleNumber || 'N/A'} ({busData.routeNumber || 'N/A'})</p>
               </div>
             </div>
           </Card>

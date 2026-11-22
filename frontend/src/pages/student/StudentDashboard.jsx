@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   QrCode,
@@ -8,23 +8,86 @@ import {
   FileText,
   CheckCircle2,
   Printer,
-  ScanFace
+  ScanFace,
+  Loader2
 } from 'lucide-react';
 import { Card, CardHeader } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
-import { useTransport } from '../../context/TransportContext';
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 export function StudentDashboard() {
-  const { students, buses, boardingRecords } = useTransport();
+  const [student, setStudent] = useState(null);
+  const [bus, setBus] = useState(null);
+  const [digitalPass, setDigitalPass] = useState(null);
+  const [studentRecords, setStudentRecords] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const student = students.find((s) => s.id === 'MITVPU-2024-CSE-042') || students[0];
-  const bus = buses.find((b) => b.id === student.assignedBus) || buses[0];
-  const studentRecords = boardingRecords.filter((r) => r.studentId === student.id);
+  useEffect(() => {
+    const fetchDashboard = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const token = localStorage.getItem('visiontrack_token');
+        const res = await fetch(`${API_BASE}/student/dashboard`, {
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+        });
+
+        if (!res.ok) {
+          throw new Error(`Failed to fetch student dashboard (${res.status})`);
+        }
+
+        const json = await res.json();
+        const data = json.data || json;
+
+        setStudent(data.student || null);
+        setBus(data.bus || null);
+        setDigitalPass(data.digitalPass || null);
+        setStudentRecords(data.boardingRecords || []);
+      } catch (err) {
+        console.error('StudentDashboard fetch error:', err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDashboard();
+  }, []);
 
   const handlePrintPass = () => {
     window.print();
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="w-8 h-8 text-emerald-600 dark:text-emerald-400 animate-spin" />
+          <p className="text-sm text-slate-600 dark:text-slate-400 font-medium">Loading student dashboard…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !student) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center space-y-2">
+          <p className="text-sm text-rose-600 dark:text-rose-400 font-semibold">Failed to load dashboard</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{error || 'No student data available.'}</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Safe fallback for bus data
+  const busData = bus || {};
 
   return (
     <div className="space-y-6 max-w-5xl">
@@ -118,7 +181,7 @@ export function StudentDashboard() {
             <span className="text-teal-300/60 block text-[10px] uppercase font-bold">Assigned Bus</span>
             <span className="font-bold text-white text-sm">{student.assignedBus}</span>
             <span className="text-[11px] text-emerald-300 block">{student.assignedRoute}</span>
-            <span className="text-[10px] text-teal-200/60 font-mono">{bus.vehicleNumber}</span>
+            <span className="text-[10px] text-teal-200/60 font-mono">{busData.vehicleNumber || 'N/A'}</span>
           </div>
 
           <div>
@@ -185,10 +248,10 @@ export function StudentDashboard() {
           </p>
           <div className="flex items-center gap-2 mt-2">
             <Bus className="w-5 h-5 text-indigo-500 dark:text-indigo-400 shrink-0" />
-            <span className="text-sm font-bold text-slate-800 dark:text-white">{bus.driverName}</span>
+            <span className="text-sm font-bold text-slate-800 dark:text-white">{busData.driverName || 'N/A'}</span>
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-300 font-mono mt-1">
-            Phone: {bus.driverPhone}
+            Phone: {busData.driverPhone || 'N/A'}
           </p>
         </Card>
       </div>
@@ -228,11 +291,11 @@ export function StudentDashboard() {
               ) : (
                 studentRecords.map((r) => (
                   <tr
-                    key={r.id}
+                    key={r.id || r._id}
                     className="hover:bg-slate-50/80 dark:hover:bg-violet-500/[0.06] transition-colors"
                   >
                     <td className="py-3.5 px-4 sm:px-6 font-mono text-xs text-slate-600 dark:text-slate-400 font-medium">
-                      {r.id}
+                      {r.id || r._id}
                     </td>
                     <td className="py-3.5 px-4">
                       <div className="font-bold text-slate-900 dark:text-white">{r.eventType}</div>
