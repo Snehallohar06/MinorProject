@@ -265,6 +265,41 @@ export const toggleStudentStatus = async (req, res, next) => {
 };
 
 /**
+ * @desc    Get profile for currently logged-in student
+ * @route   GET /api/students/me
+ * @access  Private (Student / Admin)
+ */
+export const getMyProfile = async (req, res, next) => {
+  try {
+    const studentId = req.user.studentId || req.user.username;
+    let student = await Student.findOne({
+      $or: [
+        { id: studentId },
+        { id: (studentId || '').toUpperCase() },
+        { email: req.user.email }
+      ]
+    });
+
+    if (!student && req.user.role === 'admin') {
+      student = await Student.findOne();
+    }
+
+    if (!student) {
+      return errorResponse(res, 404, 'No student record associated with this account.');
+    }
+
+    const bus = await Bus.findOne({ id: student.assignedBus }) || null;
+
+    return successResponse(res, 200, 'Student profile retrieved successfully', {
+      student,
+      bus
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
  * @desc    Get travel history for currently logged-in student
  * @route   GET /api/students/me/travel-history
  * @access  Private (Student)

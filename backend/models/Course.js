@@ -29,7 +29,8 @@ const courseSchema = new mongoose.Schema(
     }
   },
   {
-    timestamps: true
+    timestamps: true,
+    id: false
   }
 );
 

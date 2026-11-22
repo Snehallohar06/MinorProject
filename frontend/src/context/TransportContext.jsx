@@ -1,323 +1,243 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import {
-  INITIAL_STUDENTS,
-  INITIAL_BUSES,
-  INITIAL_COURSES,
-  INITIAL_BOARDING_RECORDS
-} from '../data/mockData';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 const TransportContext = createContext();
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
+const getToken = () => localStorage.getItem('visiontrack_token');
+
+const apiRequest = async (path, { method = 'GET', body } = {}) => {
+  const headers = { 'Content-Type': 'application/json' };
+  const token = getToken();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const response = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers,
+    credentials: 'include',
+    body: body ? JSON.stringify(body) : undefined
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data.success === false) {
+    const message =
+      data.message ||
+      (Array.isArray(data.errors) && data.errors.join(', ')) ||
+      `Request failed (${response.status})`;
+    throw new Error(message);
+  }
+
+  return data;
+};
+
 export function TransportProvider({ children }) {
-  // Courses State - Uses audited course catalogue (versioned to v3)
-  const [courses, setCourses] = useState(() => {
-    const saved = localStorage.getItem('visiontrack_courses_v3');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        const parsedNames = new Set(parsed.map(c => c.name));
-        const missing = INITIAL_COURSES.filter(c => !parsedNames.has(c.name));
-        return [...parsed, ...missing];
-      } catch (e) {
-        return INITIAL_COURSES;
-      }
+  // Data states
+  const [students, setStudents] = useState([]);
+  const [buses, setBuses] = useState([]);
+  const [courses, setCourses] = useState([]);
+  const [boardingRecords, setBoardingRecords] = useState([]);
+
+  // Loading states
+  const [loadingStudents, setLoadingStudents] = useState(true);
+  const [loadingBuses, setLoadingBuses] = useState(true);
+  const [loadingCourses, setLoadingCourses] = useState(true);
+  const [loadingRecords, setLoadingRecords] = useState(true);
+
+  // Error states
+  const [studentError, setStudentError] = useState(null);
+  const [busError, setBusError] = useState(null);
+  const [courseError, setCourseError] = useState(null);
+  const [recordError, setRecordError] = useState(null);
+
+  // Fetch helpers
+  const fetchStudents = useCallback(async () => {
+    setLoadingStudents(true);
+    setStudentError(null);
+    try {
+      const res = await apiRequest('/students');
+      setStudents(res.data?.students || res.data || []);
+    } catch (err) {
+      setStudentError(err.message);
+    } finally {
+      setLoadingStudents(false);
     }
-    return INITIAL_COURSES;
-  });
+  }, []);
 
-  // Students State (versioned to v3)
-  const [students, setStudents] = useState(() => {
-    const saved = localStorage.getItem('visiontrack_students_v3');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        const parsedIds = new Set(parsed.map(s => s.id));
-        const missing = INITIAL_STUDENTS.filter(s => !parsedIds.has(s.id));
-        return [...parsed, ...missing];
-      } catch (e) {
-        return INITIAL_STUDENTS;
-      }
+  const fetchBuses = useCallback(async () => {
+    setLoadingBuses(true);
+    setBusError(null);
+    try {
+      const res = await apiRequest('/buses');
+      setBuses(res.data?.buses || res.data || []);
+    } catch (err) {
+      setBusError(err.message);
+    } finally {
+      setLoadingBuses(false);
     }
-    return INITIAL_STUDENTS;
-  });
+  }, []);
 
-  // Buses & Routes State
-  const [buses, setBuses] = useState(() => {
-    const saved = localStorage.getItem('visiontrack_buses_v3');
-    return saved ? JSON.parse(saved) : INITIAL_BUSES;
-  });
+  const fetchCourses = useCallback(async () => {
+    setLoadingCourses(true);
+    setCourseError(null);
+    try {
+      const res = await apiRequest('/courses');
+      setCourses(res.data?.courses || res.data || []);
+    } catch (err) {
+      setCourseError(err.message);
+    } finally {
+      setLoadingCourses(false);
+    }
+  }, []);
 
-  // Boarding & Departure Records State
-  const [boardingRecords, setBoardingRecords] = useState(() => {
-    const saved = localStorage.getItem('visiontrack_records_v3');
-    return saved ? JSON.parse(saved) : INITIAL_BOARDING_RECORDS;
-  });
+  const fetchBoardingRecords = useCallback(async () => {
+    setLoadingRecords(true);
+    setRecordError(null);
+    try {
+      const res = await apiRequest('/boarding-records');
+      setBoardingRecords(res.data?.records || res.data || []);
+    } catch (err) {
+      setRecordError(err.message);
+    } finally {
+      setLoadingRecords(false);
+    }
+  }, []);
 
-  // Save to LocalStorage with versioned keys
+  // Initial data load — refetch when token changes
   useEffect(() => {
-    localStorage.setItem('visiontrack_students_v3', JSON.stringify(students));
-  }, [students]);
+    const token = getToken();
+    if (!token) return;
 
-  useEffect(() => {
-    localStorage.setItem('visiontrack_courses_v3', JSON.stringify(courses));
-  }, [courses]);
+    fetchStudents();
+    fetchBuses();
+    fetchCourses();
+    fetchBoardingRecords();
+  }, [fetchStudents, fetchBuses, fetchCourses, fetchBoardingRecords]);
 
-  useEffect(() => {
-    localStorage.setItem('visiontrack_buses_v3', JSON.stringify(buses));
-  }, [buses]);
-
-  useEffect(() => {
-    localStorage.setItem('visiontrack_records_v3', JSON.stringify(boardingRecords));
-  }, [boardingRecords]);
-
-  // Student Actions (synced to backend MongoDB so new students get bcrypt-hashed pass123)
-  const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+  // ── Student mutations ──
 
   const addStudent = async (studentData) => {
-    const newStudentPayload = {
-      ...studentData,
-      id: studentData.id || `MITVPU-${new Date().getFullYear()}-${studentData.course.slice(0, 3).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`,
-      avatar: studentData.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-      status: studentData.status || 'Active',
-      currentTripStatus: 'Pending',
-      lastBoardingTime: '—',
-      lastDepartureTime: '—',
-    };
-
-    const token = localStorage.getItem('visiontrack_token');
-    let savedStudent = newStudentPayload;
-
-    if (token) {
-      const response = await fetch(`${API_BASE}/students`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        credentials: 'include',
-        body: JSON.stringify(newStudentPayload)
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || result.success === false) {
-        throw new Error(result.message || 'Failed to register student on backend.');
-      }
-      if (result.data?.student) {
-        savedStudent = result.data.student;
-      }
-    }
-
-    setStudents(prev => [savedStudent, ...prev]);
-    return savedStudent;
+    const result = await apiRequest('/students', {
+      method: 'POST',
+      body: studentData
+    });
+    const saved = result.data?.student || result.data;
+    setStudents(prev => [saved, ...prev]);
+    return saved;
   };
 
   const updateStudent = async (id, updatedFields) => {
     const safeFields = { ...updatedFields };
     delete safeFields.password;
 
-    const token = localStorage.getItem('visiontrack_token');
-    if (token) {
-      try {
-        await fetch(`${API_BASE}/students/${encodeURIComponent(id)}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`
-          },
-          credentials: 'include',
-          body: JSON.stringify(safeFields)
-        });
-      } catch {
-        // Keep local UI state responsive if backend is temporarily unreachable
-      }
-    }
-
+    const result = await apiRequest(`/students/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: safeFields
+    });
+    const updated = result.data?.student || result.data;
     setStudents(prev =>
-      prev.map(s => (s.id === id ? { ...s, ...safeFields } : s))
+      prev.map(s => (s.id === id ? { ...s, ...updated } : s))
     );
+    return updated;
   };
 
-  const toggleStudentStatus = (id) => {
-    setStudents(prev =>
-      prev.map(s =>
-        s.id === id ? { ...s, status: s.status === 'Active' ? 'Inactive' : 'Active' } : s
-      )
-    );
+  const toggleStudentStatus = async (id) => {
+    const student = students.find(s => s.id === id);
+    if (!student) return;
+    const newStatus = student.status === 'Active' ? 'Inactive' : 'Active';
+    await updateStudent(id, { status: newStatus });
   };
 
-  const deleteStudent = (id) => {
+  const deleteStudent = async (id) => {
+    await apiRequest(`/students/${encodeURIComponent(id)}`, { method: 'DELETE' });
     setStudents(prev => prev.filter(s => s.id !== id));
   };
 
-  // Course Actions
-  const addCourse = (courseData) => {
-    const newCourse = {
-      ...courseData,
-      id: courseData.id || courseData.name.toLowerCase().replace(/[^a-z0-9]/g, '-'),
-      level: courseData.level || 'UG',
-      department: courseData.department || 'School of Computing',
-      durationYears: courseData.durationYears || (courseData.level === 'UG' ? 4 : 2)
-    };
-    setCourses(prev => [...prev, newCourse]);
-    return newCourse;
+  // ── Course mutations ──
+
+  const addCourse = async (courseData) => {
+    const result = await apiRequest('/courses', {
+      method: 'POST',
+      body: courseData
+    });
+    const saved = result.data?.course || result.data;
+    setCourses(prev => [...prev, saved]);
+    return saved;
   };
 
-  const deleteCourse = (id) => {
-    setCourses(prev => prev.filter(c => c.id !== id));
+  const deleteCourse = async (id) => {
+    await apiRequest(`/courses/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    setCourses(prev => prev.filter(c => c.id !== id && c._id !== id));
   };
 
-  // Bus Actions
-  const addBus = (busData) => {
-    const newBus = {
-      ...busData,
-      id: busData.id || `BUS-0${buses.length + 1}`,
-      stops: busData.stops || [],
-      currentOccupancy: 0,
-      status: 'Parked',
-      speed: 0,
-      fuelLevel: 100,
-    };
-    setBuses(prev => [...prev, newBus]);
-    return newBus;
+  // ── Bus mutations ──
+
+  const addBus = async (busData) => {
+    const result = await apiRequest('/buses', {
+      method: 'POST',
+      body: busData
+    });
+    const saved = result.data?.bus || result.data;
+    setBuses(prev => [...prev, saved]);
+    return saved;
   };
 
-  const updateBus = (busId, updatedFields) => {
+  const updateBus = async (busId, updatedFields) => {
+    const result = await apiRequest(`/buses/${encodeURIComponent(busId)}`, {
+      method: 'PUT',
+      body: updatedFields
+    });
+    const updated = result.data?.bus || result.data;
     setBuses(prev =>
-      prev.map(b => (b.id === busId ? { ...b, ...updatedFields } : b))
+      prev.map(b => (b.id === busId || b._id === busId ? { ...b, ...updated } : b))
     );
+    return updated;
   };
 
   const updateBusStop = (busId, stopId, updatedFields) => {
     setBuses(prev =>
       prev.map(b => {
-        if (b.id !== busId) return b;
-        const newStops = b.stops.map(st => (st.id === stopId ? { ...st, ...updatedFields } : st));
+        if (b.id !== busId && b._id !== busId) return b;
+        const newStops = (b.stops || []).map(st =>
+          st.id === stopId ? { ...st, ...updatedFields } : st
+        );
         return { ...b, stops: newStops };
       })
     );
   };
 
-  // Boarding & Departure Operations
-  const activeTripDate = new Date().toISOString().slice(0, 10);
+  // ── Boarding & Departure ──
 
-  const recordBoarding = ({ studentId, busId, stopName, method = 'Prototype Identification', confidence = '99.2% (Demo)' }) => {
-    const student = students.find(s => s.id === studentId);
-    if (!student) {
-      return { success: false, message: 'Student ID not found in university directory.' };
+  const recordBoarding = async (payload) => {
+    const result = await apiRequest('/boarding', {
+      method: 'POST',
+      body: payload
+    });
+    const record = result.data?.record || result.data;
+    if (record) {
+      setBoardingRecords(prev => [record, ...prev]);
     }
-
-    if (student.status !== 'Active') {
-      return { success: false, message: 'Cannot record boarding: Student profile is currently Inactive.' };
-    }
-
-    // Check duplicate boarding for current active trip
-    const alreadyBoarded = boardingRecords.some(
-      r => r.studentId === studentId && r.date === activeTripDate && r.eventType === 'Boarding'
-    );
-
-    if (alreadyBoarded && student.currentTripStatus === 'Boarded') {
-      return {
-        success: false,
-        message: `Duplicate boarding prevented: ${student.name} is already recorded as boarded on today's trip (Demo).`
-      };
-    }
-
-    const targetBus = buses.find(b => b.id === busId) || buses[0];
-    const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-    const newRecord = {
-      id: `REC-${Date.now().toString().slice(-6)}`,
-      studentId: student.id,
-      studentName: student.name,
-      course: student.course,
-      busId: targetBus.id,
-      routeNumber: targetBus.routeNumber,
-      stopName: stopName || student.pickupStop || targetBus.stops[0]?.name || 'Campus Stop',
-      eventType: 'Boarding',
-      method,
-      confidence,
-      timestamp: timeNow,
-      date: activeTripDate,
-      verified: true,
-      tripId: `TRIP-${activeTripDate}-${targetBus.id}`
-    };
-
-    setBoardingRecords(prev => [newRecord, ...prev]);
-
-    // Update student transit status
-    setStudents(prev =>
-      prev.map(s =>
-        s.id === studentId
-          ? { ...s, currentTripStatus: 'Boarded', lastBoardingTime: timeNow }
-          : s
-      )
-    );
-
-    // Update bus occupancy
-    setBuses(prev =>
-      prev.map(b =>
-        b.id === targetBus.id
-          ? { ...b, currentOccupancy: Math.min(b.capacity, b.currentOccupancy + 1) }
-          : b
-      )
-    );
-
     return {
       success: true,
-      message: `Sample boarding recorded for ${student.name} via ${method}.`,
-      record: newRecord
+      message: result.message || 'Boarding recorded successfully.',
+      record
     };
   };
 
-  const recordDeparture = ({ studentId, busId, stopName, method = 'Prototype Identification' }) => {
-    const student = students.find(s => s.id === studentId);
-    if (!student) {
-      return { success: false, message: 'Student ID not found.' };
+  const recordDeparture = async (payload) => {
+    const result = await apiRequest('/departure', {
+      method: 'POST',
+      body: payload
+    });
+    const record = result.data?.record || result.data;
+    if (record) {
+      setBoardingRecords(prev => [record, ...prev]);
     }
-
-    const targetBus = buses.find(b => b.id === busId) || buses[0];
-    const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-    const newRecord = {
-      id: `REC-${Date.now().toString().slice(-6)}`,
-      studentId: student.id,
-      studentName: student.name,
-      course: student.course,
-      busId: targetBus.id,
-      routeNumber: targetBus.routeNumber,
-      stopName: stopName || 'MIT-VPU Campus',
-      eventType: 'Departure',
-      method,
-      confidence: '99.5% (Demo)',
-      timestamp: timeNow,
-      date: activeTripDate,
-      verified: true,
-      tripId: `TRIP-${activeTripDate}-${targetBus.id}`
-    };
-
-    setBoardingRecords(prev => [newRecord, ...prev]);
-
-    // Update student transit status
-    setStudents(prev =>
-      prev.map(s =>
-        s.id === studentId
-          ? { ...s, currentTripStatus: 'Departed', lastDepartureTime: timeNow }
-          : s
-      )
-    );
-
-    // Decrement bus occupancy if greater than 0
-    setBuses(prev =>
-      prev.map(b =>
-        b.id === targetBus.id
-          ? { ...b, currentOccupancy: Math.max(0, b.currentOccupancy - 1) }
-          : b
-      )
-    );
-
     return {
       success: true,
-      message: `Sample campus drop-off recorded for ${student.name}.`,
-      record: newRecord
+      message: result.message || 'Departure recorded successfully.',
+      record
     };
   };
 
@@ -328,6 +248,17 @@ export function TransportProvider({ children }) {
         courses,
         buses,
         boardingRecords,
+        loadingStudents,
+        loadingBuses,
+        loadingCourses,
+        loadingRecords,
+        studentError,
+        busError,
+        courseError,
+        recordError,
+        fetchStudents,
+        fetchBuses,
+        fetchBoardingRecords,
         addStudent,
         updateStudent,
         toggleStudentStatus,

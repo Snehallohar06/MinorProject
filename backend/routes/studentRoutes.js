@@ -6,14 +6,16 @@ import {
   updateStudent,
   deleteStudent,
   toggleStudentStatus,
-  getMyTravelHistory
+  getMyTravelHistory,
+  getMyProfile
 } from '../controllers/studentController.js';
 import { protect, authorize } from '../middlewares/authMiddleware.js';
 import { validateStudent } from '../middlewares/validationMiddleware.js';
 
 const router = express.Router();
 
-// 25. GET /api/students/me/travel-history (Must be defined before /:id)
+// 25. GET /api/students/me/travel-history and /api/students/me (Must be defined before /:id)
+router.get('/me', protect, getMyProfile);
 router.get('/me/travel-history', protect, authorize('student', 'admin'), getMyTravelHistory);
 
 // 8. POST /api/students

@@ -5,7 +5,7 @@ import { createBus, getAllBuses, getBusById, updateBus, deleteBus, updateBusStop
 const router = express.Router();
 
 router.post('/', protect, authorize('admin'), createBus);
-router.get('/', protect, authorize('admin', 'staff'), getAllBuses);
+router.get('/', protect, getAllBuses);
 router.get('/:id', protect, getBusById);
 router.put('/:id', protect, authorize('admin'), updateBus);
 router.delete('/:id', protect, authorize('admin'), deleteBus);

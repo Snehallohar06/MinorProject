@@ -106,7 +106,8 @@ const studentSchema = new mongoose.Schema(
     }
   },
   {
-    timestamps: true
+    timestamps: true,
+    id: false
   }
 );
 

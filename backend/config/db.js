@@ -4,7 +4,9 @@ let mongoMemoryServerInstance = null;
 
 export const connectDB = async () => {
   const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/visiontrack';
-  const autoFallback = process.env.USE_IN_MEMORY_DB === 'auto' || process.env.USE_IN_MEMORY_DB === 'true';
+  const isProduction = process.env.NODE_ENV === 'production';
+  // In production, never fall back to in-memory DB; strictly require the configured MongoDB Atlas / URI
+  const autoFallback = !isProduction && (process.env.USE_IN_MEMORY_DB === 'true' || process.env.USE_IN_MEMORY_DB === 'auto');
 
   try {
     // Attempt connecting to the configured MongoDB URI

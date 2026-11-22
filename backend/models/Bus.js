@@ -95,7 +95,8 @@ const busSchema = new mongoose.Schema(
     stops: [busStopSchema]
   },
   {
-    timestamps: true
+    timestamps: true,
+    id: false
   }
 );
 

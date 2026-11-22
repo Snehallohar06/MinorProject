@@ -56,42 +56,46 @@ export function BoardingRecords() {
     setSelectedStop(bus?.stops[0]?.name || '');
   };
 
-  const handleRecordSubmit = (e) => {
+  const handleRecordSubmit = async (e) => {
     e.preventDefault();
     if (!selectedStudentId) {
       setFeedback({ type: 'error', message: 'Please select a university student.' });
       return;
     }
 
-    if (eventType === 'Boarding') {
-      const payload = {
-        studentId: selectedStudentId,
-        busId: selectedBusId,
-        stopName: selectedStop,
-        method,
-        confidence: method.includes('Face') ? '99.4%' : '99.8%'
-      };
+    try {
+      if (eventType === 'Boarding') {
+        const payload = {
+          studentId: selectedStudentId,
+          busId: selectedBusId,
+          stopName: selectedStop,
+          method,
+          confidence: method.includes('Face') ? '99.4%' : '99.8%'
+        };
 
-      const res = recordBoarding(payload);
-      if (res.success) {
-        setFeedback({ type: 'success', message: res.message });
+        const res = await recordBoarding(payload);
+        if (res.success) {
+          setFeedback({ type: 'success', message: res.message });
+        } else {
+          setFeedback({ type: 'error', message: res.message });
+        }
       } else {
-        setFeedback({ type: 'error', message: res.message });
-      }
-    } else {
-      const payload = {
-        studentId: selectedStudentId,
-        busId: selectedBusId,
-        stopName: selectedStop || 'MIT-VPU Campus',
-        method
-      };
+        const payload = {
+          studentId: selectedStudentId,
+          busId: selectedBusId,
+          stopName: selectedStop || 'MIT-VPU Campus',
+          method
+        };
 
-      const res = recordDeparture(payload);
-      if (res.success) {
-        setFeedback({ type: 'success', message: res.message });
-      } else {
-        setFeedback({ type: 'error', message: res.message });
+        const res = await recordDeparture(payload);
+        if (res.success) {
+          setFeedback({ type: 'success', message: res.message });
+        } else {
+          setFeedback({ type: 'error', message: res.message });
+        }
       }
+    } catch (err) {
+      setFeedback({ type: 'error', message: err.message || 'Operation failed.' });
     }
   };
 

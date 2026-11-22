@@ -67,7 +67,8 @@ const boardingRecordSchema = new mongoose.Schema(
     }
   },
   {
-    timestamps: true
+    timestamps: true,
+    id: false
   }
 );
 

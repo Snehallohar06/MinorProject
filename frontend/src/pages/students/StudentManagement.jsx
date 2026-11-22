@@ -43,6 +43,8 @@ import {
   ALL_SEMESTERS
 } from '../../data/mockData';
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
 export function StudentManagement() {
   const {
     students,
@@ -172,7 +174,7 @@ export function StudentManagement() {
     if (!query || !query.trim()) return;
     setIsSearchingParents(true);
     try {
-      const res = await fetch(`http://localhost:5000/api/parents/search?q=${encodeURIComponent(query.trim())}`, {
+      const res = await fetch(`${API_BASE}/parents/search?q=${encodeURIComponent(query.trim())}`, {
         headers: getAuthHeaders(),
         credentials: 'include'
       });
@@ -470,7 +472,7 @@ export function StudentManagement() {
       // Step 2: Link parent account if chosen
       if (selectedParentAccount?._id) {
         try {
-          const linkRes = await fetch('http://localhost:5000/api/parents/link', {
+          const linkRes = await fetch(`${API_BASE}/parents/link`, {
             method: 'POST',
             headers: getAuthHeaders(),
             credentials: 'include',
@@ -496,7 +498,7 @@ export function StudentManagement() {
             ? addCapturedPhoto.split(',')[1]
             : addCapturedPhoto;
 
-          const enrollRes = await fetch('http://localhost:5000/api/biometrics/enroll', {
+          const enrollRes = await fetch(`${API_BASE}/biometrics/enroll`, {
             method: 'POST',
             headers: getAuthHeaders(),
             credentials: 'include',
