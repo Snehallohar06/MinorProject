@@ -15,9 +15,24 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Middleware configuration
+const allowedOrigins = [
+  'http://localhost:3000',
+  'http://localhost:5173',
+  'http://127.0.0.1:3000',
+  'http://127.0.0.1:5173',
+  process.env.CLIENT_URL
+].filter(Boolean);
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like curl, postman) or matching allowed origins
+      if (!origin || allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production') {
+        callback(null, true);
+      } else {
+        callback(new Error('Blocked by CORS'));
+      }
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization']
@@ -32,6 +47,15 @@ if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
 
+// Process exception handlers to ensure server resilience
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('[Unhandled Rejection at Promise]:', reason);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('[Uncaught Exception]:', err);
+});
+
 // Welcome route
 app.get('/', (req, res) => {
   res.status(200).json({
@@ -41,6 +65,24 @@ app.get('/', (req, res) => {
     status: 'Active',
     endpointsBase: '/api',
     documentation: 'See Postman Collection or /api/health for system status'
+  });
+});
+
+// Top-level health and api index
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'VisionTrack API is healthy and operational',
+    timestamp: new Date().toISOString()
+  });
+});
+
+app.get('/api', (req, res) => {
+  res.status(200).json({
+    success: true,
+    name: 'VisionTrack API',
+    version: '1.0.0',
+    endpointsBase: '/api'
   });
 });
 

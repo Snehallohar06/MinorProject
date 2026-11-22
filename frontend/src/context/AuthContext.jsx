@@ -3,7 +3,7 @@ import { CURRENT_USER_ROLES } from '../data/mockData';
 
 const AuthContext = createContext();
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const TOKEN_STORAGE_KEY = 'visiontrack_token';
 const USER_STORAGE_KEY = 'visiontrack_user';
 
@@ -177,31 +177,6 @@ export function AuthProvider({ children }) {
   const login = async (identifier, password) => {
     if (!identifier || !password) {
       return { success: false, message: 'Please enter both User ID / Email and password.' };
-    }
-
-    // Attempt real backend authentication first
-    try {
-      const res = await fetch('http://localhost:5000/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ identifier, password })
-      });
-      const data = await res.json();
-      if (res.ok && data.success && data.data?.token) {
-        const u = data.data.user;
-        const role = u.roleId || u.role;
-        localStorage.setItem('visiontrack_token', data.data.token);
-        localStorage.setItem('visiontrack_auth_session', 'true');
-        localStorage.setItem('visiontrack_role', role);
-        localStorage.setItem('visiontrack_user', JSON.stringify(u));
-        setDbUser(u);
-        setCurrentRoleId(role);
-        setIsAuthenticated(true);
-        return { success: true, roleId: role, user: u };
-      }
-    } catch {
-      // Backend unavailable or error; fall through to local demo credentials
     }
 
     try {
