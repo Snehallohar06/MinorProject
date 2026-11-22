@@ -90,7 +90,8 @@ export const register = async (req, res, next) => {
       avatar: avatar || undefined,
       roleTitle: roleTitle || '',
       studentId: studentId || (role === 'student' ? normalizedUsername.toUpperCase() : ''),
-      wardStudentId: wardStudentId || ''
+      wardStudentId: wardStudentId || '',
+      wardStudentIds: wardStudentId ? [wardStudentId.trim()] : []
     });
 
     const token = generateToken(res, {
@@ -216,6 +217,7 @@ export const getMe = async (req, res) => {
       phone: user.phone,
       studentId: user.studentId,
       wardStudentId: user.wardStudentId,
+      wardStudentIds: user.wardStudentIds || (user.wardStudentId ? [user.wardStudentId] : []),
       createdAt: user.createdAt
     }
   });
