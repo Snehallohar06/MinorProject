@@ -50,6 +50,46 @@ export const updateBusLocation = async (req, res) => {
   }
 };
 
+// GET /api/tracking
+export const getAllTracking = async (req, res) => {
+  try {
+    const buses = await Bus.find({}).sort({ id: 1 });
+    const trackingDocs = await Tracking.find({});
+    const trackingMap = new Map(trackingDocs.map(t => [t.busId, t]));
+
+    const fleetTelemetry = buses.map(bus => {
+      const tracking = trackingMap.get(bus.id);
+      const hasLiveGps = Boolean(tracking?.currentLat && tracking?.currentLng);
+      return {
+        busId: bus.id,
+        routeNumber: bus.routeNumber,
+        routeName: bus.routeName,
+        vehicleNumber: bus.vehicleNumber,
+        driverName: bus.driverName,
+        driverPhone: bus.driverPhone,
+        attendantName: bus.attendantName,
+        lat: tracking?.currentLat ?? bus.lat ?? null,
+        lng: tracking?.currentLng ?? bus.lng ?? null,
+        speed: tracking?.currentSpeed ?? bus.speed ?? 0,
+        status: tracking?.status || bus.status || 'Parked',
+        nextStop: tracking?.nextStop || bus.nextStop || 'Campus Terminal',
+        etaNextStop: tracking?.etaNextStop || bus.etaNextStop || '—',
+        currentStopIndex: tracking?.currentStopIndex ?? bus.currentStopIndex ?? 0,
+        fuelLevel: tracking?.fuelLevel ?? bus.fuelLevel ?? 100,
+        currentOccupancy: bus.currentOccupancy || 0,
+        capacity: bus.capacity || 50,
+        lastGpsUpdate: tracking?.lastGpsUpdate || bus.lastGpsUpdate || 'Not Available',
+        hasLiveGps,
+        stops: bus.stops || []
+      };
+    });
+
+    return successResponse(res, 200, 'Fleet tracking telemetry fetched.', fleetTelemetry);
+  } catch (err) {
+    return errorResponse(res, 500, err.message);
+  }
+};
+
 // GET /api/tracking/:busId
 export const getBusTracking = async (req, res) => {
   try {
