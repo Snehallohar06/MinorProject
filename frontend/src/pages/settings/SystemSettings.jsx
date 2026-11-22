@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Settings,
   Shield,
@@ -16,13 +16,16 @@ import {
   Sliders,
   Palette,
   Check,
-  AlertTriangle
+  AlertTriangle,
+  Loader2
 } from 'lucide-react';
 import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { ThemeToggle } from '../../components/common/ThemeToggle';
 import { UNIVERSITY_INFO } from '../../data/mockData';
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const DEFAULT_SETTINGS = {
   // 1. University Information
@@ -70,49 +73,105 @@ const DEFAULT_SETTINGS = {
 };
 
 export function SystemSettings() {
-  const [settings, setSettings] = useState(() => {
-    try {
-      const saved = localStorage.getItem('visiontrack_settings_v3');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {
-      console.warn('Could not load saved settings', e);
-    }
-    return DEFAULT_SETTINGS;
-  });
-
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [loading, setLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
   const [activeTab, setActiveTab] = useState('university');
   const [feedback, setFeedback] = useState(null);
+
+  // Fetch persisted settings from MongoDB
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        setLoading(true);
+        const token = localStorage.getItem('visiontrack_token');
+        const res = await fetch(`${API_BASE}/settings`, {
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {})
+          }
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.data) {
+            setSettings({ ...DEFAULT_SETTINGS, ...json.data });
+          }
+        }
+      } catch (e) {
+        console.warn('Could not load settings from backend', e);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchSettings();
+  }, []);
 
   const handleInputChange = (field, value) => {
     setSettings(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
+    setIsSaving(true);
     try {
-      localStorage.setItem('visiontrack_settings_v3', JSON.stringify(settings));
+      const token = localStorage.getItem('visiontrack_token');
+      const res = await fetch(`${API_BASE}/settings`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify(settings)
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.message || 'Failed saving settings');
+
+      if (json.data) {
+        setSettings({ ...DEFAULT_SETTINGS, ...json.data });
+      }
       setFeedback({
         type: 'success',
-        message: 'System demonstration settings successfully saved to local storage.'
+        message: 'System settings successfully saved and persisted to MongoDB.'
       });
       setTimeout(() => setFeedback(null), 4000);
     } catch (err) {
       setFeedback({
         type: 'error',
-        message: 'Failed saving settings.'
+        message: err.message || 'Failed saving settings to MongoDB.'
       });
+    } finally {
+      setIsSaving(false);
     }
   };
 
-  const handleReset = () => {
-    if (confirm('Reset all demonstration settings back to factory defaults?')) {
-      setSettings(DEFAULT_SETTINGS);
-      localStorage.setItem('visiontrack_settings_v3', JSON.stringify(DEFAULT_SETTINGS));
-      setFeedback({
-        type: 'success',
-        message: 'All settings have been restored to initial prototype defaults.'
-      });
-      setTimeout(() => setFeedback(null), 4000);
+  const handleReset = async () => {
+    if (confirm('Reset all settings back to factory defaults in MongoDB?')) {
+      try {
+        const token = localStorage.getItem('visiontrack_token');
+        const res = await fetch(`${API_BASE}/settings/reset`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {})
+          }
+        });
+        const json = await res.json();
+        if (json.data) {
+          setSettings({ ...DEFAULT_SETTINGS, ...json.data });
+        } else {
+          setSettings(DEFAULT_SETTINGS);
+        }
+        setFeedback({
+          type: 'success',
+          message: 'All settings have been restored to initial defaults in MongoDB.'
+        });
+        setTimeout(() => setFeedback(null), 4000);
+      } catch (err) {
+        setFeedback({
+          type: 'error',
+          message: 'Failed to reset settings.'
+        });
+      }
     }
   };
 

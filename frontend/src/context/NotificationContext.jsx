@@ -1,41 +1,101 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { MOCK_NOTIFICATIONS } from '../data/mockData';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 const NotificationContext = createContext();
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
+const getToken = () => localStorage.getItem('visiontrack_token');
+
 export function NotificationProvider({ children }) {
-  const [notifications, setNotifications] = useState(() => {
-    try {
-      const saved = localStorage.getItem('visiontrack_notifications_v3');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {
-      console.warn('Failed reading notifications from storage', e);
-    }
-    return MOCK_NOTIFICATIONS;
-  });
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [loading, setLoading] = useState(true);
 
+  const fetchNotifications = useCallback(async () => {
+    const token = getToken();
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_BASE}/notifications`, {
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        credentials: 'include'
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (response.ok && data.data) {
+        setNotifications(data.data.notifications || []);
+        setUnreadCount(data.data.unreadCount ?? (data.data.notifications || []).filter(n => !n.read).length);
+      }
+    } catch {
+      // Backend unreachable — keep current state
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Fetch on mount
   useEffect(() => {
+    fetchNotifications();
+  }, [fetchNotifications]);
+
+  const markAsRead = async (id) => {
+    const token = getToken();
     try {
-      localStorage.setItem('visiontrack_notifications_v3', JSON.stringify(notifications));
-    } catch (e) {
-      console.warn('Failed saving notifications to storage', e);
+      if (token) {
+        await fetch(`${API_BASE}/notifications/${id}/read`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          credentials: 'include'
+        });
+      }
+    } catch {
+      // proceed with optimistic update
     }
-  }, [notifications]);
-
-  const unreadCount = notifications.filter(n => !n.read).length;
-
-  const markAsRead = (id) => {
     setNotifications(prev =>
-      prev.map(item => item.id === id ? { ...item, read: true } : item)
+      prev.map(item => (item.id === id || item._id === id ? { ...item, read: true } : item))
     );
+    setUnreadCount(prev => Math.max(0, prev - 1));
   };
 
-  const markAllAsRead = () => {
+  const markAllAsRead = async () => {
+    const token = getToken();
+    try {
+      if (token) {
+        await fetch(`${API_BASE}/notifications/read-all`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          credentials: 'include'
+        });
+      }
+    } catch {
+      // proceed with optimistic update
+    }
     setNotifications(prev => prev.map(item => ({ ...item, read: true })));
+    setUnreadCount(0);
   };
 
   const clearNotification = (id) => {
-    setNotifications(prev => prev.filter(item => item.id !== id));
+    setNotifications(prev => {
+      const item = prev.find(n => n.id === id || n._id === id);
+      const wasUnread = item && !item.read;
+      if (wasUnread) {
+        setUnreadCount(c => Math.max(0, c - 1));
+      }
+      return prev.filter(n => n.id !== id && n._id !== id);
+    });
   };
 
   const addNotification = (item) => {
@@ -48,11 +108,11 @@ export function NotificationProvider({ children }) {
       ...item
     };
     setNotifications(prev => [newNotif, ...prev]);
+    setUnreadCount(prev => prev + 1);
   };
 
   const resetNotifications = () => {
-    setNotifications(MOCK_NOTIFICATIONS);
-    localStorage.setItem('visiontrack_notifications_v3', JSON.stringify(MOCK_NOTIFICATIONS));
+    fetchNotifications();
   };
 
   return (
@@ -60,11 +120,13 @@ export function NotificationProvider({ children }) {
       value={{
         notifications,
         unreadCount,
+        loading,
         markAsRead,
         markAllAsRead,
         clearNotification,
         addNotification,
-        resetNotifications
+        resetNotifications,
+        fetchNotifications
       }}
     >
       {children}
