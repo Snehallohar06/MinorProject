@@ -13,6 +13,12 @@ const studentSchema = new mongoose.Schema(
       required: [true, 'Student name is required'],
       trim: true
     },
+    email: {
+      type: String,
+      lowercase: true,
+      trim: true,
+      default: ''
+    },
     avatar: {
       type: String,
       default: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'

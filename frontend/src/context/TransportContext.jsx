@@ -70,9 +70,11 @@ export function TransportProvider({ children }) {
     localStorage.setItem('visiontrack_records_v3', JSON.stringify(boardingRecords));
   }, [boardingRecords]);
 
-  // Student Actions
-  const addStudent = (studentData) => {
-    const newStudent = {
+  // Student Actions (synced to backend MongoDB so new students get bcrypt-hashed pass123)
+  const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+
+  const addStudent = async (studentData) => {
+    const newStudentPayload = {
       ...studentData,
       id: studentData.id || `MITVPU-${new Date().getFullYear()}-${studentData.course.slice(0, 3).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`,
       avatar: studentData.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
@@ -81,13 +83,56 @@ export function TransportProvider({ children }) {
       lastBoardingTime: '—',
       lastDepartureTime: '—',
     };
-    setStudents(prev => [newStudent, ...prev]);
-    return newStudent;
+
+    const token = localStorage.getItem('visiontrack_token');
+    let savedStudent = newStudentPayload;
+
+    if (token) {
+      const response = await fetch(`${API_BASE}/students`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        credentials: 'include',
+        body: JSON.stringify(newStudentPayload)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.success === false) {
+        throw new Error(result.message || 'Failed to register student on backend.');
+      }
+      if (result.data?.student) {
+        savedStudent = result.data.student;
+      }
+    }
+
+    setStudents(prev => [savedStudent, ...prev]);
+    return savedStudent;
   };
 
-  const updateStudent = (id, updatedFields) => {
+  const updateStudent = async (id, updatedFields) => {
+    const safeFields = { ...updatedFields };
+    delete safeFields.password;
+
+    const token = localStorage.getItem('visiontrack_token');
+    if (token) {
+      try {
+        await fetch(`${API_BASE}/students/${encodeURIComponent(id)}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          credentials: 'include',
+          body: JSON.stringify(safeFields)
+        });
+      } catch {
+        // Keep local UI state responsive if backend is temporarily unreachable
+      }
+    }
+
     setStudents(prev =>
-      prev.map(s => (s.id === id ? { ...s, ...updatedFields } : s))
+      prev.map(s => (s.id === id ? { ...s, ...safeFields } : s))
     );
   };
 

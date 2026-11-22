@@ -3,6 +3,10 @@ import { CURRENT_USER_ROLES } from '../data/mockData';
 
 const AuthContext = createContext();
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+const TOKEN_STORAGE_KEY = 'visiontrack_token';
+const USER_STORAGE_KEY = 'visiontrack_user';
+
 export const DEMO_CREDENTIALS = [
   {
     roleId: 'admin',
@@ -53,21 +57,63 @@ export const getRoleDefaultPath = (roleId) => {
   }
 };
 
+const normalizeUser = (apiUser) => {
+  if (!apiUser) return null;
+  const roleId = apiUser.roleId || apiUser.role || 'student';
+  const fallbackRole = CURRENT_USER_ROLES.find((r) => r.id === roleId);
+  return {
+    ...fallbackRole,
+    ...apiUser,
+    id: roleId,
+    roleId,
+    role: roleId,
+    label: apiUser.roleLabel || fallbackRole?.label || roleId,
+    roleLabel: apiUser.roleLabel || fallbackRole?.label || roleId,
+    name: apiUser.name || fallbackRole?.name || 'VisionTrack User',
+    avatar: apiUser.avatar || fallbackRole?.avatar
+  };
+};
+
+const apiRequest = async (path, { method = 'GET', body, token } = {}) => {
+  const headers = { 'Content-Type': 'application/json' };
+  const authToken = token || localStorage.getItem(TOKEN_STORAGE_KEY);
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`;
+  }
+
+  const response = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers,
+    credentials: 'include',
+    body: body ? JSON.stringify(body) : undefined
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data.success === false) {
+    const message =
+      data.message ||
+      (Array.isArray(data.errors) && data.errors.join(', ')) ||
+      `Request failed (${response.status})`;
+    return { success: false, status: response.status, message, data: data.data };
+  }
+
+  return { success: true, status: response.status, message: data.message, data: data.data };
+};
+
 export function AuthProvider({ children }) {
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+  const [token, setToken] = useState(() => {
     try {
-      const savedAuth = localStorage.getItem('visiontrack_auth_session');
-      return savedAuth === 'true';
+      return localStorage.getItem(TOKEN_STORAGE_KEY) || null;
     } catch {
-      return false;
+      return null;
     }
   });
 
-  const [currentRoleId, setCurrentRoleId] = useState(() => {
+  const [currentUser, setCurrentUser] = useState(() => {
     try {
-      const savedAuth = localStorage.getItem('visiontrack_auth_session');
-      if (savedAuth === 'true') {
-        return localStorage.getItem('visiontrack_role') || null;
+      const savedUser = localStorage.getItem(USER_STORAGE_KEY);
+      if (savedUser) {
+        return normalizeUser(JSON.parse(savedUser));
       }
       return null;
     } catch {
@@ -75,16 +121,58 @@ export function AuthProvider({ children }) {
     }
   });
 
-  const [dbUser, setDbUser] = useState(() => {
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
     try {
-      const saved = localStorage.getItem('visiontrack_user');
-      return saved ? JSON.parse(saved) : null;
+      return Boolean(localStorage.getItem(TOKEN_STORAGE_KEY) && localStorage.getItem(USER_STORAGE_KEY));
     } catch {
-      return null;
+      return false;
     }
   });
 
-  const currentUser = dbUser || CURRENT_USER_ROLES.find(r => r.id === currentRoleId) || null;
+  const currentRoleId = currentUser?.roleId || currentUser?.role || null;
+
+  // Verify persisted session token against backend on mount
+  useEffect(() => {
+    const savedToken = localStorage.getItem(TOKEN_STORAGE_KEY);
+    if (!savedToken) return;
+
+    let cancelled = false;
+    apiRequest('/auth/me', { method: 'GET', token: savedToken }).then((res) => {
+      if (cancelled) return;
+      if (res.success && res.data?.user) {
+        const normalized = normalizeUser(res.data.user);
+        setCurrentUser(normalized);
+        setIsAuthenticated(true);
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(normalized));
+        localStorage.setItem('visiontrack_auth_session', 'true');
+        localStorage.setItem('visiontrack_role', normalized.roleId);
+      } else if (res.status === 401) {
+        setToken(null);
+        setCurrentUser(null);
+        setIsAuthenticated(false);
+        localStorage.removeItem(TOKEN_STORAGE_KEY);
+        localStorage.removeItem(USER_STORAGE_KEY);
+        localStorage.removeItem('visiontrack_auth_session');
+        localStorage.removeItem('visiontrack_role');
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const persistSession = (newToken, apiUser) => {
+    const normalized = normalizeUser(apiUser);
+    setToken(newToken);
+    setCurrentUser(normalized);
+    setIsAuthenticated(true);
+    localStorage.setItem(TOKEN_STORAGE_KEY, newToken);
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(normalized));
+    localStorage.setItem('visiontrack_auth_session', 'true');
+    localStorage.setItem('visiontrack_role', normalized.roleId);
+    return normalized;
+  };
 
   const login = async (identifier, password) => {
     if (!identifier || !password) {
@@ -116,75 +204,123 @@ export function AuthProvider({ children }) {
       // Backend unavailable or error; fall through to local demo credentials
     }
 
-    const trimmedId = identifier.trim().toLowerCase();
-    const matchedAccount = DEMO_CREDENTIALS.find(
-      acc =>
-        (acc.email.toLowerCase() === trimmedId || acc.username.toLowerCase() === trimmedId) &&
-        (acc.password === password || password === 'demo123' || password === 'password123')
-    );
+    try {
+      const res = await apiRequest('/auth/login', {
+        method: 'POST',
+        body: { identifier: identifier.trim(), password }
+      });
 
-    if (matchedAccount) {
-      setDbUser(null);
-      setCurrentRoleId(matchedAccount.roleId);
-      setIsAuthenticated(true);
-      localStorage.setItem('visiontrack_auth_session', 'true');
-      localStorage.setItem('visiontrack_role', matchedAccount.roleId);
-      return { success: true, roleId: matchedAccount.roleId };
+      if (res.success && res.data?.token && res.data?.user) {
+        const normalized = persistSession(res.data.token, res.data.user);
+        return { success: true, roleId: normalized.roleId, user: normalized };
+      }
+
+      return {
+        success: false,
+        message: res.message || 'Invalid credentials. Please verify your User ID / Email and password.'
+      };
+    } catch {
+      return {
+        success: false,
+        message: 'Unable to connect to authentication server. Please ensure the backend is running.'
+      };
     }
-
-    return {
-      success: false,
-      message: 'Invalid credentials. Please enter valid registered credentials or use one-click demo login.'
-    };
   };
 
   const loginAsRole = async (roleId) => {
-    const roleExists = CURRENT_USER_ROLES.some(r => r.id === roleId);
-    if (!roleExists) return { success: false, message: 'Role does not exist.' };
-
-    const demoCred = DEMO_CREDENTIALS.find(c => c.roleId === roleId);
-    if (demoCred) {
-      // Try backend login with demo credentials to obtain real JWT
-      try {
-        const res = await fetch('http://localhost:5000/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ identifier: demoCred.email, password: demoCred.password })
-        });
-        const data = await res.json();
-        if (res.ok && data.success && data.data?.token) {
-          const u = data.data.user;
-          localStorage.setItem('visiontrack_token', data.data.token);
-          localStorage.setItem('visiontrack_auth_session', 'true');
-          localStorage.setItem('visiontrack_role', roleId);
-          localStorage.setItem('visiontrack_user', JSON.stringify(u));
-          setDbUser(u);
-          setCurrentRoleId(roleId);
-          setIsAuthenticated(true);
-          return { success: true, roleId };
-        }
-      } catch {
-        // Fall back to offline session
-      }
+    const demoAccount = DEMO_CREDENTIALS.find((acc) => acc.roleId === roleId);
+    if (!demoAccount) {
+      return { success: false, message: 'Demo role does not exist.' };
     }
-
-    setDbUser(null);
-    setCurrentRoleId(roleId);
-    setIsAuthenticated(true);
-    localStorage.setItem('visiontrack_auth_session', 'true');
-    localStorage.setItem('visiontrack_role', roleId);
-    return { success: true, roleId };
+    return await login(demoAccount.email, demoAccount.password);
   };
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      await apiRequest('/auth/logout', { method: 'POST', token });
+    } catch {
+      // Ignore network errors during logout cleanup
+    }
+    setToken(null);
     setIsAuthenticated(false);
-    setCurrentRoleId(null);
-    setDbUser(null);
+    setCurrentUser(null);
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
+    localStorage.removeItem(USER_STORAGE_KEY);
     localStorage.removeItem('visiontrack_auth_session');
     localStorage.removeItem('visiontrack_role');
-    localStorage.removeItem('visiontrack_token');
-    localStorage.removeItem('visiontrack_user');
+  };
+
+  const changePassword = async ({ identifier, currentPassword, newPassword, confirmPassword }) => {
+    try {
+      return await apiRequest('/auth/change-password', {
+        method: 'POST',
+        token,
+        body: {
+          identifier: identifier?.trim(),
+          currentPassword,
+          newPassword,
+          confirmPassword
+        }
+      });
+    } catch {
+      return {
+        success: false,
+        message: 'Unable to reach server. Please ensure the backend server is running.'
+      };
+    }
+  };
+
+  const requestPasswordReset = async ({ identifier, reason }) => {
+    try {
+      return await apiRequest('/auth/forgot-password', {
+        method: 'POST',
+        body: {
+          identifier: identifier?.trim(),
+          reason: reason?.trim()
+        }
+      });
+    } catch {
+      return {
+        success: false,
+        message: 'Unable to reach server. Please ensure the backend server is running.'
+      };
+    }
+  };
+
+  const getPasswordResetRequests = async (status) => {
+    try {
+      const qs = status ? `?status=${encodeURIComponent(status)}` : '';
+      return await apiRequest(`/auth/password-reset-requests${qs}`, {
+        method: 'GET',
+        token
+      });
+    } catch {
+      return {
+        success: false,
+        message: 'Unable to load password reset requests.'
+      };
+    }
+  };
+
+  const adminResetPassword = async ({ requestId, identifier, newPassword, confirmPassword, adminNote }) => {
+    try {
+      return await apiRequest('/auth/admin-reset-password', {
+        method: 'POST',
+        token,
+        body: {
+          requestId,
+          identifier: identifier?.trim(),
+          newPassword,
+          confirmPassword,
+          adminNote: adminNote?.trim()
+        }
+      });
+    } catch {
+      return {
+        success: false,
+        message: 'Unable to reach server while resetting password.'
+      };
+    }
   };
 
   return (
@@ -193,9 +329,14 @@ export function AuthProvider({ children }) {
         isAuthenticated,
         currentUser,
         currentRoleId,
+        token,
         login,
         loginAsRole,
         logout,
+        changePassword,
+        requestPasswordReset,
+        getPasswordResetRequests,
+        adminResetPassword,
         allRoles: CURRENT_USER_ROLES,
         demoCredentials: DEMO_CREDENTIALS,
         getRoleDefaultPath

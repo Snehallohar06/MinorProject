@@ -9,11 +9,13 @@ import {
   AlertTriangle,
   Info,
   X,
-  Check
+  Check,
+  KeyRound
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
 import { ThemeToggle } from '../common/ThemeToggle';
+import { PasswordRecoveryModal } from '../auth/PasswordRecoveryModal';
 
 export function Topbar({ onMenuClick }) {
   const { currentUser } = useAuth();
@@ -21,6 +23,7 @@ export function Topbar({ onMenuClick }) {
   const location = useLocation();
 
   const [notificationDropdownOpen, setNotificationDropdownOpen] = useState(false);
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const [notifFilter, setNotifFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [popoverCoords, setPopoverCoords] = useState({ top: 72, right: 20 });
@@ -324,6 +327,19 @@ export function Topbar({ onMenuClick }) {
             )}
         </div>
 
+        {/* Password Management Trigger */}
+        {currentUser && (
+          <button
+            type="button"
+            onClick={() => setPasswordModalOpen(true)}
+            className="p-2 text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-white/60 dark:hover:bg-white/[0.08] rounded-full transition-colors focus:outline-none"
+            title="Change Password / Password Recovery"
+            aria-label="Password management"
+          >
+            <KeyRound className="w-4 h-4" />
+          </button>
+        )}
+
         {/* User Profile Info */}
         {currentUser && (
           <div className="flex items-center gap-2.5 pl-2.5 border-l border-slate-300/60 dark:border-white/[0.08]">
@@ -346,6 +362,12 @@ export function Topbar({ onMenuClick }) {
           </div>
         )}
       </div>
+
+      <PasswordRecoveryModal
+        isOpen={passwordModalOpen}
+        onClose={() => setPasswordModalOpen(false)}
+        initialTab="change"
+      />
     </header>
   );
 }
