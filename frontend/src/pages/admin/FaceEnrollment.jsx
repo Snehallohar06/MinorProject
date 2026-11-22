@@ -24,6 +24,8 @@ import { Button } from '../../components/common/Button';
 import { useTransport } from '../../context/TransportContext';
 import { useAuth } from '../../context/AuthContext';
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
 export function FaceEnrollment() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -96,7 +98,7 @@ export function FaceEnrollment() {
 
   const fetchStats = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/biometrics/stats', { credentials: 'include', headers: getHeaders() });
+      const res = await fetch(`${API_BASE}/biometrics/stats`, { credentials: 'include', headers: getHeaders() });
       if (res.ok) {
         const json = await res.json();
         if (json.data) {
@@ -115,7 +117,7 @@ export function FaceEnrollment() {
 
   const fetchLinkedParents = async (studentId) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/parents/linked/${studentId}`, {
+      const res = await fetch(`${API_BASE}/parents/linked/${studentId}`, {
         credentials: 'include',
         headers: getHeaders()
       });
@@ -202,7 +204,7 @@ export function FaceEnrollment() {
     try {
       const base64Data = capturedImage.includes(',') ? capturedImage.split(',')[1] : capturedImage;
 
-      const res = await fetch('http://localhost:5000/api/biometrics/enroll', {
+      const res = await fetch(`${API_BASE}/biometrics/enroll`, {
         method: 'POST',
         headers: getHeaders(),
         credentials: 'include',
@@ -240,7 +242,7 @@ export function FaceEnrollment() {
 
     setIsProcessing(true);
     try {
-      const res = await fetch(`http://localhost:5000/api/biometrics/enroll/${selectedStudent.id}`, {
+      const res = await fetch(`${API_BASE}/biometrics/enroll/${selectedStudent.id}`, {
         method: 'DELETE',
         headers: getHeaders(),
         credentials: 'include'
@@ -269,7 +271,7 @@ export function FaceEnrollment() {
     e.preventDefault();
     if (!parentSearchQuery.trim()) return;
     try {
-      const res = await fetch(`http://localhost:5000/api/parents/search?q=${encodeURIComponent(parentSearchQuery.trim())}`, {
+      const res = await fetch(`${API_BASE}/parents/search?q=${encodeURIComponent(parentSearchQuery.trim())}`, {
         headers: getHeaders(),
         credentials: 'include'
       });
@@ -285,7 +287,7 @@ export function FaceEnrollment() {
     if (!selectedStudent) return;
     setIsLinkingParent(true);
     try {
-      const res = await fetch('http://localhost:5000/api/parents/link', {
+      const res = await fetch(`${API_BASE}/parents/link`, {
         method: 'POST',
         headers: getHeaders(),
         credentials: 'include',
@@ -313,7 +315,7 @@ export function FaceEnrollment() {
     if (!selectedStudent) return;
     if (!confirm('Remove this parent account link?')) return;
     try {
-      const res = await fetch('http://localhost:5000/api/parents/unlink', {
+      const res = await fetch(`${API_BASE}/parents/unlink`, {
         method: 'POST',
         headers: getHeaders(),
         credentials: 'include',

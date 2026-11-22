@@ -2,7 +2,10 @@
 VisionTrack Face Recognition ML Service — FastAPI Application.
 
 Endpoints:
-  GET  /health                   → service & model health check
+  GET  /health                   → service & model health check (503 if model unloaded)
+  GET  /api/v1/model/status      → detailed model loading and execution providers status
+  POST /api/v1/face/detect       → detect faces and return bounding boxes & landmarks
+  POST /api/v1/face/embedding    → generate 512-d normalized face embedding
   POST /api/v1/face/enroll       → enroll a student face (returns embedding)
   POST /api/v1/face/recognize    → recognise a student from enrolled embeddings
 """
@@ -12,20 +15,28 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.models.schemas import (
+    DetectRequest,
+    DetectResponse,
+    EmbeddingRequest,
+    EmbeddingResponse,
     EnrollRequest,
     EnrollResponse,
+    FaceBox,
     HealthResponse,
+    ModelStatusResponse,
     RecognizeRequest,
     RecognizeResponse,
 )
 from app.services.face_service import (
     compare_embeddings,
+    detect_and_align,
     generate_embedding,
+    get_model_status,
     is_model_loaded,
     load_model,
 )
@@ -82,19 +93,150 @@ app.add_middleware(
 
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-#  HEALTH
+#  HEALTH & MODEL STATUS
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 @app.get("/health", response_model=HealthResponse, tags=["Health"])
-async def health_check():
-    """Return current service health and model readiness."""
+async def health_check(response: Response):
+    """Return current service health and model readiness.
+
+    A running FastAPI server is NOT considered healthy unless the required models
+    are successfully loaded. Returns HTTP 503 if model is not loaded.
+    """
+    loaded = is_model_loaded()
+    if not loaded:
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+        return HealthResponse(
+            status="unhealthy",
+            model_loaded=False,
+            model_name=settings.MODEL_NAME,
+            detection_model="RetinaFace",
+            recognition_model="ArcFace",
+            version=APP_VERSION,
+        )
+
     return HealthResponse(
-        status="healthy" if is_model_loaded() else "degraded",
-        model_loaded=is_model_loaded(),
+        status="healthy",
+        model_loaded=True,
         model_name=settings.MODEL_NAME,
         detection_model="RetinaFace",
         recognition_model="ArcFace",
         version=APP_VERSION,
+    )
+
+
+@app.get("/api/v1/model/status", response_model=ModelStatusResponse, tags=["Health"])
+async def model_status():
+    """Return detailed status of the underlying Deep Learning models."""
+    info = get_model_status()
+    return ModelStatusResponse(
+        status=info["status"],
+        model_loaded=info["model_loaded"],
+        model_name=info["model_name"],
+        detection_model=info["detection_model"],
+        recognition_model=info["recognition_model"],
+        providers=info["providers"],
+        embedding_dimension=info["embedding_dimension"],
+        threshold=info["threshold"],
+        version=APP_VERSION,
+    )
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+#  FACE DETECTION
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+@app.post(
+    "/api/v1/face/detect",
+    response_model=DetectResponse,
+    tags=["Face Recognition"],
+)
+async def detect_faces(request: DetectRequest):
+    """Detect faces in an image and return bounding boxes and landmarks."""
+    try:
+        image = decode_base64_image(request.image)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    quality = validate_image_quality(image)
+    if not quality["valid"]:
+        return DetectResponse(
+            success=False,
+            face_detected=False,
+            face_count=0,
+            faces=[],
+            message=f"Image quality issues: {'; '.join(quality['issues'])}",
+        )
+
+    try:
+        faces = detect_and_align(image)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    face_boxes: list[FaceBox] = []
+    for f in faces:
+        bbox = f.bbox.tolist() if hasattr(f, "bbox") and f.bbox is not None else []
+        score = float(f.det_score) if hasattr(f, "det_score") and f.det_score is not None else 0.0
+        landmarks = f.kps.tolist() if hasattr(f, "kps") and f.kps is not None else None
+        face_boxes.append(FaceBox(bbox=bbox, score=round(score, 4), landmarks=landmarks))
+
+    return DetectResponse(
+        success=True,
+        face_detected=len(faces) > 0,
+        face_count=len(faces),
+        faces=face_boxes,
+        message=f"Detected {len(faces)} face(s)." if len(faces) > 0 else "No face detected.",
+    )
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+#  FACE EMBEDDING
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+@app.post(
+    "/api/v1/face/embedding",
+    response_model=EmbeddingResponse,
+    tags=["Face Recognition"],
+)
+async def generate_face_embedding(request: EmbeddingRequest):
+    """Generate 512-dimensional ArcFace normalized embedding vector."""
+    try:
+        image = decode_base64_image(request.image)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    quality = validate_image_quality(image)
+    if not quality["valid"]:
+        return EmbeddingResponse(
+            success=False,
+            face_detected=False,
+            face_count=0,
+            embedding=None,
+            embedding_dim=512,
+            message=f"Image quality issues: {'; '.join(quality['issues'])}",
+        )
+
+    try:
+        embedding, face_count = generate_embedding(image)
+    except ValueError as exc:
+        return EmbeddingResponse(
+            success=False,
+            face_detected="No face" not in str(exc),
+            face_count=0 if "No face" in str(exc) else -1,
+            embedding=None,
+            embedding_dim=512,
+            message=str(exc),
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    return EmbeddingResponse(
+        success=True,
+        face_detected=True,
+        face_count=face_count,
+        embedding=embedding.tolist(),
+        embedding_dim=len(embedding),
+        message="Face embedding generated successfully.",
     )
 
 

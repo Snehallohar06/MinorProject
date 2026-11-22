@@ -71,6 +71,27 @@ def is_model_loaded() -> bool:
     return _model_loaded
 
 
+def get_model_status() -> dict:
+    """Return detailed status information about loaded models and runtime providers."""
+    providers = []
+    if _face_app is not None and hasattr(_face_app, "models"):
+        for sub_name, sub_model in _face_app.models.items():
+            if hasattr(sub_model, "session") and hasattr(sub_model.session, "get_providers"):
+                providers = sub_model.session.get_providers()
+                break
+
+    return {
+        "status": "healthy" if _model_loaded else "unhealthy",
+        "model_loaded": _model_loaded,
+        "model_name": settings.MODEL_NAME,
+        "detection_model": "RetinaFace",
+        "recognition_model": "ArcFace",
+        "providers": providers or settings.ALLOWED_PROVIDERS,
+        "embedding_dimension": 512,
+        "threshold": settings.RECOGNITION_THRESHOLD,
+    }
+
+
 # ── Detection & Alignment ───────────────────────────────────────────────
 
 def detect_and_align(image: np.ndarray) -> list:

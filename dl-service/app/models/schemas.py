@@ -65,7 +65,61 @@ class RecognizeResponse(BaseModel):
     face_count: int
 
 
-# ── Health ───────────────────────────────────────────────────────────────
+# ── Face Detection ───────────────────────────────────────────────────────
+
+class FaceBox(BaseModel):
+    """Detected face bounding box and landmarks."""
+
+    bbox: list[float] = Field(..., description="[x1, y1, x2, y2] coordinates")
+    score: float = Field(..., description="Detection confidence score")
+    landmarks: list[list[float]] | None = Field(
+        default=None,
+        description="Facial landmark 2D coordinates [[x, y], ...]",
+    )
+
+
+class DetectRequest(BaseModel):
+    """Payload for face detection."""
+
+    image: str = Field(
+        ...,
+        description="Base64-encoded image (JPEG / PNG).",
+    )
+
+
+class DetectResponse(BaseModel):
+    """Result of face detection."""
+
+    success: bool
+    face_detected: bool
+    face_count: int
+    faces: list[FaceBox] = Field(default_factory=list)
+    message: str
+
+
+# ── Face Embedding ───────────────────────────────────────────────────────
+
+class EmbeddingRequest(BaseModel):
+    """Payload to generate 512-d embedding vector for an image containing one face."""
+
+    image: str = Field(
+        ...,
+        description="Base64-encoded image (JPEG / PNG).",
+    )
+
+
+class EmbeddingResponse(BaseModel):
+    """Result of face embedding generation."""
+
+    success: bool
+    face_detected: bool
+    face_count: int
+    embedding: list[float] | None = None
+    embedding_dim: int = 512
+    message: str
+
+
+# ── Health & Model Status ────────────────────────────────────────────────
 
 class HealthResponse(BaseModel):
     """Service health / readiness probe response."""
@@ -75,4 +129,18 @@ class HealthResponse(BaseModel):
     model_name: str
     detection_model: str
     recognition_model: str
+    version: str
+
+
+class ModelStatusResponse(BaseModel):
+    """Detailed model status."""
+
+    status: str
+    model_loaded: bool
+    model_name: str
+    detection_model: str
+    recognition_model: str
+    providers: list[str]
+    embedding_dimension: int
+    threshold: float
     version: str
