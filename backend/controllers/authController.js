@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import Student from '../models/Student.js';
 import PasswordResetRequest from '../models/PasswordResetRequest.js';
 import { generateToken } from '../utils/generateToken.js';
 import { successResponse, errorResponse } from '../utils/responseFormatter.js';
@@ -61,38 +62,63 @@ export const register = async (req, res, next) => {
   try {
     const { name, email, username, password, role, phone, avatar, roleTitle, studentId, wardStudentId } = req.body;
 
-    const normalizedEmail = email.toLowerCase().trim();
-    const normalizedUsername = username.toLowerCase().trim();
+    const normalizedEmail = (email || '').toLowerCase().trim();
+    const userRole = role || 'student';
 
-    // Check if user already exists
-    const userExists = await User.findOne({
-      $or: [{ email: normalizedEmail }, { username: normalizedUsername }]
-    });
-
-    if (userExists) {
-      return errorResponse(
-        res,
-        400,
-        userExists.email === normalizedEmail
-          ? 'An account with this email address already exists.'
-          : 'An account with this username / ID already exists.'
-      );
+    // Always reject duplicate email addresses
+    const existingByEmail = await User.findOne({ email: normalizedEmail });
+    if (existingByEmail) {
+      return errorResponse(res, 400, 'An account with this email address already exists.');
     }
 
-    // Create user
+    // Derive or normalize username; for parent registration, ensure uniqueness if derived/colliding
+    let normalizedUsername = (username || normalizedEmail.split('@')[0].replace(/[^a-z0-9]/g, '') || 'user')
+      .toLowerCase()
+      .trim();
+
+    const existingByUsername = await User.findOne({ username: normalizedUsername });
+    if (existingByUsername) {
+      if (userRole === 'parent') {
+        normalizedUsername = `${normalizedUsername}_${Date.now().toString().slice(-5)}`;
+      } else {
+        return errorResponse(res, 400, 'An account with this username / ID already exists.');
+      }
+    }
+
+    // Resolve canonical wardStudentId for parent accounts if provided
+    let resolvedWardId = (wardStudentId || '').trim();
+    let linkedStudent = null;
+    if (userRole === 'parent' && resolvedWardId) {
+      linkedStudent = await Student.findOne({
+        id: new RegExp(`^${escapeRegex(resolvedWardId)}$`, 'i')
+      });
+      if (linkedStudent) {
+        resolvedWardId = linkedStudent.id;
+      }
+    }
+
+    // Create user (User schema pre-save hook hashes password with bcrypt)
     const user = await User.create({
       name: name.trim(),
       email: normalizedEmail,
       username: normalizedUsername,
       password,
-      role: role || 'student',
-      phone: phone || '',
+      role: userRole,
+      phone: (phone || '').trim(),
       avatar: avatar || undefined,
       roleTitle: roleTitle || '',
-      studentId: studentId || (role === 'student' ? normalizedUsername.toUpperCase() : ''),
-      wardStudentId: wardStudentId || '',
-      wardStudentIds: wardStudentId ? [wardStudentId.trim()] : []
+      studentId: studentId || (userRole === 'student' ? normalizedUsername.toUpperCase() : ''),
+      wardStudentId: resolvedWardId,
+      wardStudentIds: resolvedWardId ? [resolvedWardId] : []
     });
+
+    // Keep linked Student's parentEmail synced if empty
+    if (linkedStudent && !linkedStudent.parentEmail) {
+      linkedStudent.parentEmail = normalizedEmail;
+      if (!linkedStudent.parentName) linkedStudent.parentName = user.name;
+      if (!linkedStudent.parentContact && user.phone) linkedStudent.parentContact = user.phone;
+      await linkedStudent.save();
+    }
 
     const token = generateToken(res, {
       id: user._id,

@@ -63,12 +63,25 @@ const notificationSchema = new mongoose.Schema(
     recipientRole: {
       type: String,
       default: 'all'
+    },
+    // Private targeting: MongoDB User._id string for parent-specific notifications
+    recipientUserId: {
+      type: String,
+      default: ''
+    },
+    // Trip reference for boarding/departure notifications
+    tripId: {
+      type: String,
+      default: ''
     }
   },
   {
     timestamps: true
   }
 );
+
+// Index for efficient parent-specific queries
+notificationSchema.index({ recipientUserId: 1, createdAt: -1 });
 
 const Notification = mongoose.model('Notification', notificationSchema);
 export default Notification;

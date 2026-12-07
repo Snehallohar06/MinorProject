@@ -4,7 +4,7 @@ import BoardingRecord from '../models/BoardingRecord.js';
 import Bus from '../models/Bus.js';
 import { successResponse, errorResponse } from '../utils/responseFormatter.js';
 
-const DEFAULT_STUDENT_PASSWORD = 'pass123';
+const DEFAULT_STUDENT_PASSWORD = 'password123';
 
 /**
  * Helper to find student by either custom university `id` (e.g. MITVPU-2024-CSE-042) or MongoDB `_id`
@@ -25,7 +25,10 @@ const findStudentByIdOrMongoId = async (idParam) => {
 export const createStudent = async (req, res, next) => {
   try {
     const studentData = { ...req.body };
+    const rawStudentPassword = typeof studentData.password === 'string' ? studentData.password : '';
+    const rawParentPassword = typeof studentData.parentPassword === 'string' ? studentData.parentPassword : '';
     delete studentData.password;
+    delete studentData.parentPassword;
 
     // Generate university student ID if not provided
     let studentId = studentData.id;
@@ -48,11 +51,30 @@ export const createStudent = async (req, res, next) => {
     const rawEmail = (studentData.email || '').trim().toLowerCase();
     const fallbackEmail = `${normalizedUsername.replace(/[^a-z0-9]/g, '')}@student.mitvpu.ac.in`;
     const studentEmail = rawEmail || fallbackEmail;
+    const normalizedParentEmail = (studentData.parentEmail || '').trim().toLowerCase();
+    if (rawParentPassword && rawParentPassword.length < 6) {
+      return errorResponse(res, 400, 'Parent password must be at least 6 characters long.');
+    }
+    const studentPasswordToUse = rawStudentPassword.length >= 6 ? rawStudentPassword : DEFAULT_STUDENT_PASSWORD;
+    const parentPasswordToUse = rawParentPassword.length >= 6 ? rawParentPassword : DEFAULT_STUDENT_PASSWORD;
+
+    // Validate existing parent email role conflict before creating records
+    if (normalizedParentEmail) {
+      const conflictUser = await User.findOne({ email: normalizedParentEmail });
+      if (conflictUser && conflictUser.role !== 'parent') {
+        return errorResponse(
+          res,
+          400,
+          `Parent email '${normalizedParentEmail}' is already registered under a '${conflictUser.role}' account.`
+        );
+      }
+    }
 
     const newStudent = await Student.create({
       ...studentData,
       id: studentId,
       email: studentEmail,
+      parentEmail: normalizedParentEmail,
       avatar:
         studentData.avatar ||
         'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
@@ -62,7 +84,7 @@ export const createStudent = async (req, res, next) => {
       lastDepartureTime: studentData.lastDepartureTime || '—'
     });
 
-    // Provision MongoDB User account with bcrypt-hashed default password 'pass123'
+    // Provision MongoDB User account for student with bcrypt-hashed password
     // Never overwrite an existing user's password
     const existingUser = await User.findOne({
       $or: [
@@ -77,7 +99,7 @@ export const createStudent = async (req, res, next) => {
         name: newStudent.name,
         email: studentEmail,
         username: normalizedUsername,
-        password: DEFAULT_STUDENT_PASSWORD,
+        password: studentPasswordToUse,
         role: 'student',
         roleLabel: 'University Student',
         roleTitle: [newStudent.course, newStudent.semester, newStudent.academicYear]
@@ -89,8 +111,52 @@ export const createStudent = async (req, res, next) => {
       });
     }
 
+    // Provision or link parent User account if parentEmail was provided during student creation
+    let parentCreatedOrLinked = null;
+    if (normalizedParentEmail) {
+      const existingParentUser = await User.findOne({ email: normalizedParentEmail });
+      if (existingParentUser) {
+        if (existingParentUser.role === 'parent') {
+          if (!Array.isArray(existingParentUser.wardStudentIds)) {
+            existingParentUser.wardStudentIds = [];
+          }
+          if (!existingParentUser.wardStudentIds.includes(newStudent.id)) {
+            existingParentUser.wardStudentIds.push(newStudent.id);
+          }
+          if (!existingParentUser.wardStudentId) {
+            existingParentUser.wardStudentId = newStudent.id;
+          }
+          await existingParentUser.save();
+          parentCreatedOrLinked = { email: existingParentUser.email, created: false, linked: true };
+        }
+      } else {
+        const baseParentUsername = (normalizedParentEmail.split('@')[0].replace(/[^a-z0-9]/g, '') || 'parent').toLowerCase();
+        const usernameTaken = await User.findOne({ username: baseParentUsername });
+        const parentUsername = usernameTaken ? `${baseParentUsername}_${Date.now().toString().slice(-5)}` : baseParentUsername;
+
+        const createdParent = await User.create({
+          name: (newStudent.parentName || '').trim() || 'Parent / Guardian',
+          email: normalizedParentEmail,
+          username: parentUsername,
+          password: parentPasswordToUse,
+          role: 'parent',
+          roleLabel: 'Parent / Guardian',
+          phone: newStudent.parentContact || '',
+          wardStudentId: newStudent.id,
+          wardStudentIds: [newStudent.id]
+        });
+        parentCreatedOrLinked = { email: createdParent.email, password: parentPasswordToUse, created: true, linked: true };
+      }
+    }
+
     return successResponse(res, 201, 'Student created successfully', {
-      student: newStudent
+      student: newStudent,
+      loginCredentials: {
+        email: studentEmail,
+        password: studentPasswordToUse,
+        ...(parentCreatedOrLinked ? { parent: parentCreatedOrLinked } : {}),
+        note: 'Student can log in with these credentials. Password should be changed after first login.'
+      }
     });
   } catch (error) {
     next(error);

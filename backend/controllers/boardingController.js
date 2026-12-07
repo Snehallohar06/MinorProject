@@ -3,6 +3,7 @@ import Student from '../models/Student.js';
 import Bus from '../models/Bus.js';
 import Trip from '../models/Trip.js';
 import { successResponse, errorResponse } from '../utils/responseFormatter.js';
+import { emitTransportNotification } from '../utils/notificationHelper.js';
 
 // POST /api/boarding
 export const recordBoarding = async (req, res) => {
@@ -50,6 +51,16 @@ export const recordBoarding = async (req, res) => {
     // Update trip totals if trip exists
     await Trip.findOneAndUpdate({ tripId }, { $inc: { totalBoarded: 1 } });
 
+    // Emit real-time notification to parent(s) of this student
+    await emitTransportNotification({
+      student,
+      eventType: 'Boarding',
+      busId: bus.id,
+      routeNumber: bus.routeNumber || '',
+      stopName: record.stopName,
+      tripId
+    });
+
     return successResponse(res, 201, `Boarding recorded for ${student.name}.`, record);
   } catch (err) {
     return errorResponse(res, 500, err.message);
@@ -91,6 +102,16 @@ export const recordDeparture = async (req, res) => {
 
     // Update trip totals
     await Trip.findOneAndUpdate({ tripId }, { $inc: { totalDeparted: 1 } });
+
+    // Emit real-time notification to parent(s) of this student
+    await emitTransportNotification({
+      student,
+      eventType: 'Departure',
+      busId: bus.id,
+      routeNumber: bus.routeNumber || '',
+      stopName: record.stopName,
+      tripId
+    });
 
     return successResponse(res, 201, `Departure recorded for ${student.name}.`, record);
   } catch (err) {

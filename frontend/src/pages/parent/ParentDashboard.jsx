@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { io as socketIO } from 'socket.io-client';
 import { NavLink } from 'react-router-dom';
 import {
   ShieldCheck,
@@ -19,7 +21,8 @@ import {
   AlertTriangle,
   Info,
   ChevronRight,
-  Loader2
+  Loader2,
+  X
 } from 'lucide-react';
 import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
@@ -38,6 +41,7 @@ export function ParentDashboard() {
 
   const [notifFilter, setNotifFilter] = useState('ALL');
   const [downloadSuccess, setDownloadSuccess] = useState(false);
+  const [arrivalPopup, setArrivalPopup] = useState(null);
 
   useEffect(() => {
     const fetchDashboard = async () => {
@@ -64,6 +68,33 @@ export function ParentDashboard() {
         setWardRecords(data.wardRecords || []);
         setWardNotifications(data.wardNotifications || []);
         setUnreadWardCount(data.unreadWardCount ?? (data.wardNotifications || []).filter(n => !n.read).length);
+
+        // Pop arrival message on Parent Dashboard open when student has arrived/boarded
+        if (data.wardStudent) {
+          const student = data.wardStudent;
+          const notifs = data.wardNotifications || [];
+          const arrivalNotif =
+            notifs.find(
+              n => !n.read && (n.category === 'arrival' || n.category === 'boarding') && (!n.studentId || n.studentId === student.id)
+            ) ||
+            notifs.find(
+              n => (n.category === 'arrival' || n.category === 'boarding') && n.studentId === student.id
+            );
+
+          if (arrivalNotif || student.currentTripStatus === 'Boarded') {
+            setArrivalPopup({
+              studentName: student.name,
+              studentId: student.id,
+              busId: arrivalNotif?.busId || student.assignedBus || '',
+              stopName: student.pickupStop || '',
+              time: arrivalNotif?.timestamp || (student.lastBoardingTime && student.lastBoardingTime !== '—' ? student.lastBoardingTime : ''),
+              description:
+                arrivalNotif?.description ||
+                `${student.name} has arrived and boarded ${student.assignedBus || 'the university bus'}${student.pickupStop ? ` at ${student.pickupStop}` : ''}.`,
+              notificationId: arrivalNotif && !arrivalNotif.read ? (arrivalNotif.id || arrivalNotif._id) : null
+            });
+          }
+        }
       } catch (err) {
         console.error('ParentDashboard fetch error:', err);
         setError(err.message);
@@ -74,6 +105,44 @@ export function ParentDashboard() {
 
     fetchDashboard();
   }, []);
+
+  // ── Socket.IO: real-time transport notifications ──────────────────────────
+  useEffect(() => {
+    const token = localStorage.getItem('visiontrack_token');
+    if (!token) return;
+
+    const socket = socketIO('http://localhost:5000', {
+      auth: { token },
+      transports: ['websocket', 'polling'],
+      reconnection: true,
+      reconnectionDelay: 2000,
+    });
+
+    socket.on('transport_notification', ({ notification }) => {
+      setWardNotifications(prev => [notification, ...prev]);
+      setUnreadWardCount(prev => prev + 1);
+      if (notification && (notification.category === 'arrival' || notification.category === 'boarding')) {
+        setArrivalPopup({
+          studentName: notification.studentName || 'Your Ward',
+          studentId: notification.studentId || '',
+          busId: notification.busId || '',
+          stopName: '',
+          time: notification.timestamp || notification.time || 'Just now',
+          description: notification.description || `${notification.studentName || 'Student'} has arrived.`,
+          notificationId: notification.id || notification._id || null
+        });
+      }
+    });
+
+    socket.on('connect_error', (err) => {
+      console.warn('[Socket.IO] Connection error:', err.message);
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, []);
+  // ─────────────────────────────────────────────────────────────────────────
 
   const markAsRead = async (id) => {
     try {
@@ -109,6 +178,14 @@ export function ParentDashboard() {
     }
   };
 
+  const dismissArrivalPopup = () => {
+    const notifId = arrivalPopup?.notificationId;
+    setArrivalPopup(null);
+    if (notifId) {
+      markAsRead(notifId);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -120,13 +197,68 @@ export function ParentDashboard() {
     );
   }
 
-  if (error || !wardStudent) {
+  if (error) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center space-y-2">
           <p className="text-sm text-rose-600 dark:text-rose-400 font-semibold">Failed to load dashboard</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">{error || 'No ward student data available.'}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{error}</p>
         </div>
+      </div>
+    );
+  }
+
+  if (!wardStudent) {
+    return (
+      <div className="space-y-6">
+        <div className="liquid-glass rounded-3xl p-6 sm:p-8 border border-amber-200/70 dark:border-amber-700/40">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <AlertCircle className="w-6 h-6" />
+            </div>
+            <div className="space-y-1">
+              <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                No Ward Student Linked Yet
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                Your parent account is active, but no university student ID is currently linked to this account. Please ask the MIT-VPU Transport Administrator to link your child&apos;s student profile to your parent account.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <Card className="overflow-hidden">
+          <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-950/50">
+            <h4 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base flex items-center gap-1.5">
+              <Bell className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Announcements &amp; Alerts
+            </h4>
+            {unreadWardCount > 0 && (
+              <button
+                onClick={markAllAsRead}
+                className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline font-semibold"
+              >
+                Mark All Read
+              </button>
+            )}
+          </div>
+          <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-[360px] overflow-y-auto">
+            {wardNotifications.length === 0 ? (
+              <div className="p-8 text-center text-xs text-slate-600 dark:text-slate-400">
+                No announcements or notifications at this time.
+              </div>
+            ) : (
+              wardNotifications.map((notif) => (
+                <div key={notif.id || notif._id} className="p-4 flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold text-slate-900 dark:text-white">{notif.title}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{notif.description}</p>
+                  </div>
+                  <span className="text-[10px] text-slate-500 font-mono shrink-0">{notif.date}</span>
+                </div>
+              ))
+            )}
+          </div>
+        </Card>
       </div>
     );
   }
@@ -503,6 +635,51 @@ export function ParentDashboard() {
           </Card>
         </div>
       </div>
+
+      {/* Student Arrival Popup Modal */}
+      {arrivalPopup && createPortal(
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+          <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-emerald-200 dark:border-emerald-700/60 p-6 animate-in fade-in zoom-in-95 duration-150">
+            <button
+              type="button"
+              onClick={dismissArrivalPopup}
+              className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              aria-label="Close arrival message"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-6 h-6" />
+              </div>
+              <div className="space-y-1.5 pr-4">
+                <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                  Student Arrival Alert
+                </span>
+                <h3 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                  {arrivalPopup.studentName} has arrived
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {arrivalPopup.description}
+                </p>
+                {(arrivalPopup.busId || arrivalPopup.time) && (
+                  <p className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 pt-1">
+                    {[arrivalPopup.busId, arrivalPopup.time].filter(Boolean).join(' • ')}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-5 flex justify-end">
+              <Button variant="primary" onClick={dismissArrivalPopup}>
+                OK
+              </Button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }

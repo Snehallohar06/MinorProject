@@ -1,4 +1,7 @@
 import express from 'express';
+import { createServer } from 'http';
+import { Server } from 'socket.io';
+import jwt from 'jsonwebtoken';
 import dotenv from 'dotenv';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -8,6 +11,7 @@ import { seedDatabase } from './config/seed.js';
 import apiRoutes from './routes/index.js';
 import { notFound, errorHandler } from './middlewares/errorMiddleware.js';
 import User from './models/User.js';
+import { setIO } from './utils/socketInstance.js';
 
 dotenv.config();
 
@@ -109,13 +113,68 @@ const startServer = async () => {
       }
     }
 
-    const server = app.listen(PORT, () => {
+    // Create HTTP server and attach Socket.IO
+    const httpServer = createServer(app);
+    const io = new Server(httpServer, {
+      cors: {
+        origin: allowedOrigins,
+        credentials: true,
+        methods: ['GET', 'POST']
+      }
+    });
+
+    // Socket.IO JWT authentication middleware
+    io.use(async (socket, next) => {
+      try {
+        const token =
+          socket.handshake.auth?.token ||
+          socket.handshake.headers?.authorization?.replace('Bearer ', '');
+        if (!token) return next(new Error('No auth token'));
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'visiontrack_super_secret_jwt_key_2026_secure');
+        const user = await User.findById(decoded.id).select('-password');
+        if (!user) return next(new Error('User not found'));
+        socket.user = user;
+        next();
+      } catch (err) {
+        next(new Error('Invalid token'));
+      }
+    });
+
+    io.on('connection', (socket) => {
+      const roomId = `user_${socket.user._id}`;
+      socket.join(roomId);
+      console.log(`[Socket.IO] ${socket.user.name} (${socket.user.role}) connected → room ${roomId}`);
+      socket.on('disconnect', () => {
+        console.log(`[Socket.IO] ${socket.user.name} disconnected`);
+      });
+    });
+
+    // Register the io instance so controllers can reach it
+    setIO(io);
+
+    const server = httpServer.listen(PORT, () => {
       console.log(`=======================================================`);
       console.log(`  VisionTrack Backend Server running on port ${PORT}`);
       console.log(`  Environment: ${process.env.NODE_ENV || 'development'}`);
       console.log(`  API Base URL: http://localhost:${PORT}/api`);
+      console.log(`  Socket.IO: enabled`);
       console.log(`=======================================================`);
     });
+
+    server.on('error', (err) => {
+      if (err.code === 'EADDRINUSE') {
+        console.error(`[Server Error] Port ${PORT} is already in use. Stop the process using port ${PORT} and restart.`);
+      } else {
+        console.error(`[Server Error] ${err.message}`);
+      }
+      process.exit(1);
+    });
+
+    const shutdown = () => {
+      server.close(() => process.exit(0));
+    };
+    process.once('SIGINT', shutdown);
+    process.once('SIGTERM', shutdown);
 
     return server;
   } catch (error) {

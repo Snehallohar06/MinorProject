@@ -43,6 +43,15 @@ export function LoginPage() {
   const [recoveryOpen, setRecoveryOpen] = useState(false);
   const [recoveryTab, setRecoveryTab] = useState('forgot');
 
+  // Parent self-registration modal state
+  const [showParentRegister, setShowParentRegister] = useState(false);
+  const [regError, setRegError] = useState(null);
+  const [regSuccess, setRegSuccess] = useState(null);
+  const [regLoading, setRegLoading] = useState(false);
+  const [regForm, setRegForm] = useState({
+    name: '', email: '', username: '', password: '', confirmPassword: '', wardStudentId: '', phone: ''
+  });
+
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     setError(null);
@@ -86,6 +95,60 @@ export function LoginPage() {
     setIdentifier(email);
     setPassword(pass);
     setError(null);
+  };
+
+  // Parent self-registration handler
+  const handleParentRegister = async (e) => {
+    e.preventDefault();
+    setRegError(null);
+    setRegSuccess(null);
+
+    if (!regForm.name.trim() || !regForm.email.trim() || !regForm.password) {
+      setRegError('Name, email, and password are required.');
+      return;
+    }
+    if (regForm.password.length < 6) {
+      setRegError('Password must be at least 6 characters.');
+      return;
+    }
+    if (regForm.password !== regForm.confirmPassword) {
+      setRegError('Passwords do not match.');
+      return;
+    }
+
+    const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+    setRegLoading(true);
+    try {
+      const username = regForm.username.trim() ||
+        regForm.email.toLowerCase().trim().split('@')[0].replace(/[^a-z0-9]/g, '');
+
+      const res = await fetch(`${API_BASE}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: regForm.name.trim(),
+          email: regForm.email.toLowerCase().trim(),
+          username,
+          password: regForm.password,
+          role: 'parent',
+          phone: regForm.phone.trim() || '',
+          wardStudentId: regForm.wardStudentId.trim() || ''
+        })
+      });
+
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        setRegError(json.message || 'Registration failed. Please try again.');
+        return;
+      }
+
+      setRegSuccess(`Account created! You can now log in with ${regForm.email.toLowerCase().trim()}`);
+      setRegForm({ name: '', email: '', username: '', password: '', confirmPassword: '', wardStudentId: '', phone: '' });
+    } catch (err) {
+      setRegError('Unable to connect to the server. Please ensure the backend is running.');
+    } finally {
+      setRegLoading(false);
+    }
   };
 
   const getRoleIcon = (roleId) => {
@@ -652,6 +715,150 @@ export function LoginPage() {
         onClose={() => setRecoveryOpen(false)}
         initialTab={recoveryTab}
       />
+
+      {/* ── Parent Self-Registration Modal ── */}
+      {showParentRegister && createPortal(
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-6">
+            {/* Header */}
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">Register Parent Account</h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Create a new Parent / Guardian account</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => { setShowParentRegister(false); setRegError(null); setRegSuccess(null); }}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {regSuccess ? (
+              <div className="space-y-4">
+                <div className="flex items-start gap-3 p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-700 rounded-xl">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                  <p className="text-sm text-emerald-800 dark:text-emerald-300">{regSuccess}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { setShowParentRegister(false); setRegSuccess(null); }}
+                  className="w-full py-2.5 px-4 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors"
+                >
+                  Go to Login
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleParentRegister} className="space-y-3">
+                {regError && (
+                  <div className="flex items-start gap-2 p-3 bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-700 rounded-xl text-xs text-rose-700 dark:text-rose-400">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{regError}</span>
+                  </div>
+                )}
+
+                {/* Full Name */}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Full Name <span className="text-rose-500">*</span></label>
+                  <input
+                    type="text"
+                    value={regForm.name}
+                    onChange={e => setRegForm(f => ({ ...f, name: e.target.value }))}
+                    placeholder="e.g. Mrs. Ananya Kulkarni"
+                    required
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500"
+                  />
+                </div>
+
+                {/* Email */}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Email Address <span className="text-rose-500">*</span></label>
+                  <input
+                    type="email"
+                    value={regForm.email}
+                    onChange={e => setRegForm(f => ({ ...f, email: e.target.value }))}
+                    placeholder="e.g. parent@example.com"
+                    required
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500"
+                  />
+                </div>
+
+                {/* Phone */}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Phone Number</label>
+                  <input
+                    type="tel"
+                    value={regForm.phone}
+                    onChange={e => setRegForm(f => ({ ...f, phone: e.target.value }))}
+                    placeholder="e.g. +91 98765 43210"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500"
+                  />
+                </div>
+
+                {/* Ward Student ID */}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Ward Student ID <span className="text-slate-400 font-normal">(optional)</span></label>
+                  <input
+                    type="text"
+                    value={regForm.wardStudentId}
+                    onChange={e => setRegForm(f => ({ ...f, wardStudentId: e.target.value }))}
+                    placeholder="e.g. MITVPU-2024-CSE-042"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500"
+                  />
+                  <p className="text-[10px] text-slate-400 mt-1">Enter your child's university student ID to link the account.</p>
+                </div>
+
+                {/* Password */}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Password <span className="text-rose-500">*</span></label>
+                  <input
+                    type="password"
+                    value={regForm.password}
+                    onChange={e => setRegForm(f => ({ ...f, password: e.target.value }))}
+                    placeholder="At least 6 characters"
+                    required
+                    minLength={6}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500"
+                  />
+                </div>
+
+                {/* Confirm Password */}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Confirm Password <span className="text-rose-500">*</span></label>
+                  <input
+                    type="password"
+                    value={regForm.confirmPassword}
+                    onChange={e => setRegForm(f => ({ ...f, confirmPassword: e.target.value }))}
+                    placeholder="Re-enter your password"
+                    required
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={regLoading}
+                  className="w-full py-2.5 px-4 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-70 shadow-md transition-all flex items-center justify-center gap-2"
+                >
+                  {regLoading ? (
+                    <>
+                      <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                      Creating Account…
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus className="w-4 h-4" />
+                      Create Parent Account
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }

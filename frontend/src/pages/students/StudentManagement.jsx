@@ -222,6 +222,8 @@ export function StudentManagement() {
     phone: '',
     parentContact: '',
     parentName: '',
+    parentEmail: '',
+    parentPassword: '',
     assignedBus: buses[0]?.id || 'BUS-01',
     assignedRoute: buses[0]?.routeNumber || 'Route 01',
     pickupStop: buses[0]?.stops[0]?.name || 'Campus Stop',
@@ -423,6 +425,8 @@ export function StudentManagement() {
       phone: '',
       parentContact: '',
       parentName: '',
+      parentEmail: '',
+      parentPassword: '',
       assignedBus: buses[0]?.id || 'BUS-01',
       assignedRoute: buses[0]?.routeNumber || 'Route 01',
       pickupStop: buses[0]?.stops[0]?.name || 'Vimantal Gate',
@@ -460,14 +464,20 @@ export function StudentManagement() {
     let parentLinkedSuccess = false;
 
     try {
-      // Step 1: Save student
+      // Step 1: Save student (and auto-provision/link parent User if parentEmail entered)
+      const effectiveParentEmail = (selectedParentAccount?.email || formData.parentEmail || '').trim().toLowerCase();
       const studentToSave = {
         ...formData,
         parentName: selectedParentAccount?.name || formData.parentName,
         parentContact: selectedParentAccount?.phone || formData.parentContact,
+        parentEmail: effectiveParentEmail,
+        parentPassword: !selectedParentAccount && formData.parentPassword ? formData.parentPassword : '',
         biometricStatus: addCapturedPhoto ? 'Pending' : (formData.biometricStatus || 'Pending')
       };
-      await addStudent(studentToSave);
+      const savedStudent = await addStudent(studentToSave);
+      if (!selectedParentAccount?._id && effectiveParentEmail) {
+        parentLinkedSuccess = true;
+      }
 
       // Step 2: Link parent account if chosen
       if (selectedParentAccount?._id) {
@@ -525,14 +535,15 @@ export function StudentManagement() {
       stopAddCamera();
       setShowAddModal(false);
 
+      const credNote = savedStudent?.email ? ` (Student login: ${savedStudent.email}${effectiveParentEmail ? `, Parent login: ${effectiveParentEmail}` : ''})` : '';
       if (enrollmentSuccess && parentLinkedSuccess) {
-        showNotification(`Student ${formData.name} registered, parent linked, and ArcFace biometrics enrolled!`);
+        showNotification(`Student ${formData.name} registered, parent linked, and ArcFace biometrics enrolled!${credNote}`);
       } else if (enrollmentSuccess) {
-        showNotification(`Student ${formData.name} registered and face biometrics enrolled into ArcFace.`);
+        showNotification(`Student ${formData.name} registered and face biometrics enrolled into ArcFace.${credNote}`);
       } else if (parentLinkedSuccess) {
-        showNotification(`Student ${formData.name} registered and linked to parent account.`);
+        showNotification(`Student ${formData.name} registered and parent account linked.${credNote}`);
       } else {
-        showNotification(`Student ${formData.name} successfully registered.`);
+        showNotification(`Student ${formData.name} successfully registered.${credNote}`);
       }
     } catch (err) {
       alert(`Failed to save student: ${err.message}`);
@@ -1477,8 +1488,42 @@ export function StudentManagement() {
                       )}
 
                       <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        Optional: Link this student to an existing registered parent account. Parents can also register anytime from the login page.
+                        Optional: Link this student to an existing registered parent account, or enter new parent details below to register &amp; link automatically.
                       </p>
+
+                      {/* Create & Link New Parent Account inline */}
+                      <div className="pt-2 border-t border-slate-200 dark:border-slate-700/70 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Parent Full Name</label>
+                          <input
+                            type="text"
+                            value={formData.parentName}
+                            onChange={(e) => setFormData({ ...formData, parentName: e.target.value })}
+                            placeholder="e.g. Mrs. Ananya Kulkarni"
+                            className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Parent Email (Login ID)</label>
+                          <input
+                            type="email"
+                            value={formData.parentEmail}
+                            onChange={(e) => setFormData({ ...formData, parentEmail: e.target.value })}
+                            placeholder="e.g. parent@example.com"
+                            className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Parent Password</label>
+                          <input
+                            type="password"
+                            value={formData.parentPassword}
+                            onChange={(e) => setFormData({ ...formData, parentPassword: e.target.value })}
+                            placeholder="Default: password123"
+                            className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                          />
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>

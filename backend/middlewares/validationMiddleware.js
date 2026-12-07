@@ -4,12 +4,12 @@ import { errorResponse } from '../utils/responseFormatter.js';
  * Validate registration input
  */
 export const validateRegister = (req, res, next) => {
-  const { name, email, username, password } = req.body;
+  const { name, email, username, password, role } = req.body;
   const errors = [];
 
   if (!name || name.trim() === '') errors.push('Name is required');
   if (!email || email.trim() === '') errors.push('Email is required');
-  if (!username || username.trim() === '') errors.push('Username or ID is required');
+  if (role !== 'parent' && (!username || username.trim() === '')) errors.push('Username or ID is required');
   if (!password || password.length < 6) errors.push('Password must be at least 6 characters long');
 
   if (errors.length > 0) {

@@ -92,22 +92,55 @@ export const getParentDashboard = async (req, res, next) => {
   try {
     // Collect all linked ward IDs for authenticated parent
     const wardIds = [];
-    if (req.user.wardStudentId) wardIds.push(req.user.wardStudentId);
+    if (req.user.wardStudentId) wardIds.push(req.user.wardStudentId.trim());
     if (Array.isArray(req.user.wardStudentIds)) {
       req.user.wardStudentIds.forEach(id => {
-        if (id && !wardIds.includes(id)) wardIds.push(id);
+        if (id && id.trim() && !wardIds.includes(id.trim())) wardIds.push(id.trim());
       });
     }
 
-    if (wardIds.length === 0) {
-      return errorResponse(res, 404, 'No ward student profile linked to this parent account.');
+    // Match ward student record(s) case-insensitively, or fallback to parentEmail on Student
+    let wardStudent = null;
+    if (wardIds.length > 0) {
+      const wardRegexes = wardIds.map(
+        id => new RegExp(`^${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i')
+      );
+      wardStudent = await Student.findOne({ id: { $in: wardRegexes } });
     }
 
-    // Find ward student record(s) explicitly linked to this parent
-    const wardStudent = await Student.findOne({ id: { $in: wardIds } });
+    if (!wardStudent && req.user.email) {
+      const parentEmail = req.user.email.toLowerCase().trim();
+      wardStudent = await Student.findOne({ parentEmail });
+      if (wardStudent && !wardIds.includes(wardStudent.id)) {
+        wardIds.push(wardStudent.id);
+      }
+    }
+
+    const parentUserId = req.user._id.toString();
 
     if (!wardStudent) {
-      return errorResponse(res, 404, 'No registered student matching your linked ward ID was found.');
+      const generalNotifications = await Notification.find({
+        $or: [
+          { recipientUserId: parentUserId },
+          { recipientRole: { $in: ['all', 'parent'] }, studentId: { $in: ['', null] } }
+        ]
+      }).sort({ createdAt: -1 }).limit(50);
+
+      const unreadWardCount = generalNotifications.filter(n => !n.read).length;
+
+      return successResponse(res, 200, 'Parent dashboard retrieved (no linked ward yet)', {
+        wardStudent: null,
+        assignedBus: null,
+        wardRecords: [],
+        wardNotifications: generalNotifications,
+        unreadWardCount,
+        linked: false
+      });
+    }
+
+    // Ensure canonical wardStudent.id is included for records/notifications queries
+    if (!wardIds.includes(wardStudent.id)) {
+      wardIds.push(wardStudent.id);
     }
 
     // Find ward's bus
@@ -118,13 +151,14 @@ export const getParentDashboard = async (req, res, next) => {
       studentId: { $in: wardIds }
     }).sort({ createdAt: -1 });
 
-    // Find ward notifications strictly for this parent's linked student(s) or general parent notices
+    // Find ward notifications: by studentId, by this parent's recipientUserId, or general parent notices
     const wardNotifications = await Notification.find({
       $or: [
         { studentId: { $in: wardIds } },
+        { recipientUserId: parentUserId },
         { recipientRole: { $in: ['all', 'parent'] }, studentId: { $in: ['', null] } }
       ]
-    }).sort({ createdAt: -1 });
+    }).sort({ createdAt: -1 }).limit(50);
 
     const unreadWardCount = wardNotifications.filter(n => !n.read).length;
 
@@ -133,7 +167,8 @@ export const getParentDashboard = async (req, res, next) => {
       assignedBus,
       wardRecords,
       wardNotifications,
-      unreadWardCount
+      unreadWardCount,
+      linked: true
     });
   } catch (error) {
     next(error);
