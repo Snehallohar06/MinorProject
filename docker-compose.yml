@@ -29,15 +29,43 @@ services:
       CLIENT_URL: http://localhost:3000
       AUTO_SEED: "true"
       USE_IN_MEMORY_DB: "false"
+      ML_SERVICE_URL: http://dl-service:8001
     depends_on:
       mongo:
         condition: service_healthy
+      dl-service:
+        condition: service_started
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:5000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 20s
+
+  dl-service:
+    build:
+      context: ./dl-service
+      dockerfile: Dockerfile
+    container_name: visiontrack-dl-service
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      ML_SERVICE_HOST: 0.0.0.0
+      ML_SERVICE_PORT: 8001
+      INSIGHTFACE_MODEL: buffalo_l
+      DETECTION_THRESHOLD: "0.5"
+      RECOGNITION_THRESHOLD: "0.4"
+      MAX_IMAGE_SIZE_MB: "10"
+      LOG_LEVEL: INFO
+    volumes:
+      - insightface_models:/root/.insightface
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; r = urllib.request.urlopen('http://localhost:8001/health'); exit(0 if r.status == 200 else 1)"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
 
   frontend:
     build:
@@ -55,3 +83,4 @@ services:
 
 volumes:
   mongo_data:
+  insightface_models:
