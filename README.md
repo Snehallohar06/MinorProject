@@ -1,5 +1,7 @@
 # VisionTrack — Vision-Based Student Monitoring & Campus Transit System
 
+[![VisionTrack CI/CD Pipeline](https://github.com/Snehallohar06/MinorProject/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/Snehallohar06/MinorProject/actions/workflows/ci-cd.yml)
+
 > **MIT Vishwaprayag University (MIT-VPU), Solapur**  
 > An intelligent university bus tracking, fleet operations, and biometric student boarding verification platform built with **React**, **Node.js/Express**, **MongoDB**, **Socket.IO**, and **InsightFace (FastAPI)**.
 
@@ -18,6 +20,7 @@
 - [Demo Credentials](#demo-credentials)
 - [API Endpoints & Documentation](#api-endpoints--documentation)
 - [Testing](#testing)
+- [CI/CD Pipeline](#cicd-pipeline)
 
 ---
 
@@ -83,7 +86,8 @@ flowchart LR
 
 ```text
 MinorProject/
-├── docker-compose.yml              # Multi-container orchestration (mongo, backend, frontend)
+├── .github/workflows/ci-cd.yml     # GitHub Actions CI/CD pipeline (Tests, Docker, GHCR CD)
+├── docker-compose.yml              # Multi-container orchestration (mongo, backend, frontend, dl-service)
 ├── backend/                        # Node.js + Express + Socket.IO REST API
 │   ├── config/                     # MongoDB connection (db.js) & database seeder (seed.js)
 │   ├── controllers/                # Route business logic & AES-256-GCM biometric encryption
@@ -123,7 +127,7 @@ MinorProject/
 
 ### Option 1: Run with Docker Compose
 
-Docker Compose builds and starts **MongoDB**, **Backend (`:5000`)**, and **Frontend (`:3000`)** automatically with `AUTO_SEED=true`.
+Docker Compose builds and starts **MongoDB**, **DL Service (`:8001`)**, **Backend (`:5000`)**, and **Frontend (`:3000`)** automatically with `AUTO_SEED=true`.
 
 1. **Prerequisites**: Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) (with Docker Compose).
 2. **Start containers** from the project root:
@@ -133,8 +137,7 @@ Docker Compose builds and starts **MongoDB**, **Backend (`:5000`)**, and **Front
 3. **Access the application**:
    - **Frontend**: `http://localhost:3000`
    - **Backend Health Check**: `http://localhost:5000/api/health`
-
-*(To enable live AI face recognition alongside Docker, run `dl-service` locally on port `8001` or point `ML_SERVICE_URL` to your running FastAPI instance.)*
+   - **DL Service Health & Docs**: `http://localhost:8001/health` (`http://localhost:8001/docs`)
 
 ---
 
@@ -255,6 +258,20 @@ python test_dl_pipeline.py
 cd frontend
 npm run build
 ```
+
+---
+
+## CI/CD Pipeline
+
+The repository includes an automated **GitHub Actions CI/CD** workflow at [.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml) triggered on pushes to `main`, `backend-1`, and `frontend`, pull requests to `main`, and manual runs (`workflow_dispatch`).
+
+| Stage / Job | What It Runs |
+|---|---|
+| **`frontend-ci`** | Installs dependencies (`npm ci`), builds the React + Vite production bundle, verifies `dist/index.html`, and uploads the `frontend-dist` artifact. |
+| **`backend-ci`** | Spins up a live `mongo:7` service container; runs biometric AES-256-GCM & parent RBAC security tests (`test:security`), offline ML resilience tests, the 26-endpoint live API test suite (`test:api`), and the password suite (`passwordSuite.js`). |
+| **`dl-service-ci`** | Sets up Python 3.11 + OpenCV/ONNX libs, compiles FastAPI modules, verifies `app.main` initialization, and runs cosine similarity & image validation tests (`test_dl_pipeline.py`, `test_validation_scenarios.py`). |
+| **`docker-build-and-push`** | Validates `docker-compose.yml` and builds all 3 containers (`frontend`, `backend`, `dl-service`) with BuildKit GHA layer caching. On `push` to `main`, automatically publishes tagged images to **GitHub Container Registry (`ghcr.io`)**. |
+| **`cd-deploy`** | Runs on `main` after container publishing completes, posts an optional rollout trigger if `DEPLOY_WEBHOOK_URL` secret is configured, and writes a deployment summary to GitHub Actions. |
 
 ---
 
