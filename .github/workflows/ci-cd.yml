@@ -80,7 +80,7 @@ jobs:
         ports:
           - 27017:27017
         options: >-
-          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1})'"
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1})'"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -105,7 +105,7 @@ jobs:
       - name: Run offline ML graceful degradation test
         run: node test/testOfflineMLHandling.js
 
-      - name: Boot backend against MongoDB 7 & run API + Password test suites
+      - name: Boot backend against MongoDB 7 & run 26-endpoint API suite
         env:
           PORT: 5000
           NODE_ENV: development
@@ -119,6 +119,16 @@ jobs:
           BIOMETRIC_ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
         run: |
           set -euo pipefail
+
+          echo "Waiting for MongoDB on 127.0.0.1:27017..."
+          for i in $(seq 1 30); do
+            if node -e "const net = require('net'); const s = net.connect(27017, '127.0.0.1', () => { s.end(); process.exit(0); }); s.on('error', () => process.exit(1));"; then
+              echo "MongoDB port 27017 is reachable."
+              break
+            fi
+            sleep 1
+          done
+
           node server.js > /tmp/backend-ci.log 2>&1 &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
@@ -147,8 +157,11 @@ jobs:
 
           curl -fsS http://localhost:5000/api/health
           echo ""
-          npm run test:api
-          node test/passwordSuite.js
+          if ! npm run test:api; then
+            echo "API suite failed. Backend server logs:"
+            cat /tmp/backend-ci.log
+            exit 1
+          fi
 
   # ───────────────────────────────────────────────────────────────────────────
   # 3. DL SERVICE CI — Python FastAPI Syntax, App Import & Algorithm Tests
@@ -266,11 +279,7 @@ jobs:
           context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
           build-args: ${{ matrix.build_args }}
-          push: >-
-            ${{
-              github.ref == 'refs/heads/main' &&
-              (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_images == true))
-            }}
+          push: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_images == true)) }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.service }}

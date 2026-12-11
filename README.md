@@ -268,7 +268,7 @@ The repository includes an automated **GitHub Actions CI/CD** workflow at [.gith
 | Stage / Job | What It Runs |
 |---|---|
 | **`frontend-ci`** | Installs dependencies (`npm ci`), builds the React + Vite production bundle, verifies `dist/index.html`, and uploads the `frontend-dist` artifact. |
-| **`backend-ci`** | Spins up a live `mongo:7` service container; runs biometric AES-256-GCM & parent RBAC security tests (`test:security`), offline ML resilience tests, the 26-endpoint live API test suite (`test:api`), and the password suite (`passwordSuite.js`). |
+| **`backend-ci`** | Spins up a live `mongo:7` service container; runs biometric AES-256-GCM & parent RBAC security tests (`test:security`), offline ML resilience tests, and the 26-endpoint live API test suite (`test:api`). |
 | **`dl-service-ci`** | Sets up Python 3.11 + OpenCV/ONNX libs, compiles FastAPI modules, verifies `app.main` initialization, and runs cosine similarity & image validation tests (`test_dl_pipeline.py`, `test_validation_scenarios.py`). |
 | **`docker-build-and-push`** | Validates `docker-compose.yml` and builds all 3 containers (`frontend`, `backend`, `dl-service`) with BuildKit GHA layer caching. On `push` to `main`, automatically publishes tagged images to **GitHub Container Registry (`ghcr.io`)**. |
 | **`cd-deploy`** | Runs on `main` after container publishing completes, posts an optional rollout trigger if `DEPLOY_WEBHOOK_URL` secret is configured, and writes a deployment summary to GitHub Actions. |
