@@ -24,8 +24,7 @@ import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { ThemeToggle } from '../../components/common/ThemeToggle';
 import { UNIVERSITY_INFO } from '../../data/mockData';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { API_BASE } from '../../services/api';
 
 const DEFAULT_SETTINGS = {
   // 1. University Information

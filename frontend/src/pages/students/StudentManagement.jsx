@@ -42,8 +42,7 @@ import {
   ALL_ACADEMIC_YEARS,
   ALL_SEMESTERS
 } from '../../data/mockData';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { API_BASE } from '../../services/api';
 
 export function StudentManagement() {
   const {

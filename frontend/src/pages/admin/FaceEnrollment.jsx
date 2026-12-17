@@ -23,8 +23,7 @@ import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { useTransport } from '../../context/TransportContext';
 import { useAuth } from '../../context/AuthContext';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { API_BASE } from '../../services/api';
 
 export function FaceEnrollment() {
   const [searchParams] = useSearchParams();

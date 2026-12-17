@@ -27,8 +27,7 @@ import {
 import { Card, CardHeader, CardContent } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { API_BASE, SOCKET_URL } from '../../services/api';
 
 export function ParentDashboard() {
   const [wardStudent, setWardStudent] = useState(null);
@@ -111,7 +110,7 @@ export function ParentDashboard() {
     const token = localStorage.getItem('visiontrack_token');
     if (!token) return;
 
-    const socket = socketIO('http://localhost:5000', {
+    const socket = socketIO(SOCKET_URL, {
       auth: { token },
       transports: ['websocket', 'polling'],
       reconnection: true,

@@ -1,9 +1,9 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { CURRENT_USER_ROLES } from '../data/mockData';
+import api from '../services/api';
 
 const AuthContext = createContext();
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const TOKEN_STORAGE_KEY = 'visiontrack_token';
 const USER_STORAGE_KEY = 'visiontrack_user';
 
@@ -75,29 +75,35 @@ const normalizeUser = (apiUser) => {
 };
 
 const apiRequest = async (path, { method = 'GET', body, token } = {}) => {
-  const headers = { 'Content-Type': 'application/json' };
-  const authToken = token || localStorage.getItem(TOKEN_STORAGE_KEY);
-  if (authToken) {
-    headers.Authorization = `Bearer ${authToken}`;
+  try {
+    const response = await api.request({
+      url: path,
+      method,
+      data: body,
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined
+    });
+
+    const data = response.data || {};
+    if (data.success === false) {
+      const message =
+        data.message ||
+        (Array.isArray(data.errors) && data.errors.join(', ')) ||
+        `Request failed (${response.status})`;
+      return { success: false, status: response.status, message, data: data.data };
+    }
+
+    return { success: true, status: response.status, message: data.message, data: data.data };
+  } catch (err) {
+    if (err.response) {
+      const data = err.response.data || {};
+      const message =
+        data.message ||
+        (Array.isArray(data.errors) && data.errors.join(', ')) ||
+        `Request failed (${err.response.status})`;
+      return { success: false, status: err.response.status, message, data: data.data };
+    }
+    throw err;
   }
-
-  const response = await fetch(`${API_BASE}${path}`, {
-    method,
-    headers,
-    credentials: 'include',
-    body: body ? JSON.stringify(body) : undefined
-  });
-
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok || data.success === false) {
-    const message =
-      data.message ||
-      (Array.isArray(data.errors) && data.errors.join(', ')) ||
-      `Request failed (${response.status})`;
-    return { success: false, status: response.status, message, data: data.data };
-  }
-
-  return { success: true, status: response.status, message: data.message, data: data.data };
 };
 
 export function AuthProvider({ children }) {

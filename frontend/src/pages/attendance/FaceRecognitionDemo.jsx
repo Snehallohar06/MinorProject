@@ -25,8 +25,7 @@ import { Button } from '../../components/common/Button';
 import { useTransport } from '../../context/TransportContext';
 import { useAuth } from '../../context/AuthContext';
 import { UNIVERSITY_INFO } from '../../data/mockData';
-
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { API_BASE } from '../../services/api';
 
 export function FaceRecognitionDemo() {
   const { students, buses, boardingRecords, recordBoarding, fetchBoardingRecords } = useTransport();

@@ -19,13 +19,29 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Middleware configuration
-const allowedOrigins = [
-  'http://localhost:3000',
-  'http://localhost:5173',
-  'http://127.0.0.1:3000',
-  'http://127.0.0.1:5173',
-  process.env.CLIENT_URL
-].filter(Boolean);
+const normalizeOrigin = (value) =>
+  (value || '')
+    .trim()
+    .replace(/^['"`]+|['"`]+$/g, '')
+    .replace(/^[-\s•*]+/, '')
+    .trim()
+    .replace(/\/+$/, '');
+
+const envOrigins = (process.env.CLIENT_URL || '')
+  .split(',')
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
+const allowedOrigins = Array.from(
+  new Set([
+    'http://localhost:3000',
+    'http://localhost:5173',
+    'http://127.0.0.1:3000',
+    'http://127.0.0.1:5173',
+    'https://minor-project-bay-five.vercel.app',
+    ...envOrigins
+  ])
+);
 
 app.use(
   cors({

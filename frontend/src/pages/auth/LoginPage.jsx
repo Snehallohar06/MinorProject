@@ -34,6 +34,7 @@ import {
   DEMO_CREDENTIALS,
   getRoleDefaultPath
 } from '../../context/AuthContext';
+import api from '../../services/api';
 
 import { Button } from '../../components/common/Button';
 import { PasswordRecoveryModal } from '../../components/auth/PasswordRecoveryModal';
@@ -124,28 +125,23 @@ export function LoginPage() {
       return;
     }
 
-    const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
     setRegLoading(true);
     try {
       const username = regForm.username.trim() ||
         regForm.email.toLowerCase().trim().split('@')[0].replace(/[^a-z0-9]/g, '');
 
-      const res = await fetch(`${API_BASE}/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: regForm.name.trim(),
-          email: regForm.email.toLowerCase().trim(),
-          username,
-          password: regForm.password,
-          role: 'parent',
-          phone: regForm.phone.trim() || '',
-          wardStudentId: regForm.wardStudentId.trim() || ''
-        })
+      const res = await api.post('/auth/register', {
+        name: regForm.name.trim(),
+        email: regForm.email.toLowerCase().trim(),
+        username,
+        password: regForm.password,
+        role: 'parent',
+        phone: regForm.phone.trim() || '',
+        wardStudentId: regForm.wardStudentId.trim() || ''
       });
 
-      const json = await res.json();
-      if (!res.ok || !json.success) {
+      const json = res.data || {};
+      if (!json.success) {
         setRegError(json.message || 'Registration failed. Please try again.');
         return;
       }
@@ -153,7 +149,11 @@ export function LoginPage() {
       setRegSuccess(`Account created! You can now log in with ${regForm.email.toLowerCase().trim()}`);
       setRegForm({ name: '', email: '', username: '', password: '', confirmPassword: '', wardStudentId: '', phone: '' });
     } catch (err) {
-      setRegError('Unable to connect to the server. Please ensure the backend is running.');
+      if (err.response?.data?.message) {
+        setRegError(err.response.data.message);
+      } else {
+        setRegError('Unable to connect to the server. Please ensure the backend is running.');
+      }
     } finally {
       setRegLoading(false);
     }
